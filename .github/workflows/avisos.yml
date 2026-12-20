@@ -1,0 +1,34 @@
+name: Notificações
+on:
+  schedule:
+    - cron: '31 7 * * *'   # 7h30 em Lisboa (8h30 no verão): treino do dia
+    - cron: '31 19 * * *'  # 19h30 (20h30 no verão): proteína e treino por marcar
+    - cron: '3 18 * * 0'   # domingo 18h (19h no verão): compras da semana
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'teste, manha, noite ou compras'
+        default: 'teste'
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3
+      - name: Enviar
+        env:
+          AVISOS_CODIGO: ${{ secrets.AVISOS_CODIGO }}
+          VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
+        run: |
+          case "${{ github.event.schedule }}" in
+            '31 7 * * *') M=manha ;;
+            '31 19 * * *') M=noite ;;
+            '3 18 * * 0') M=compras ;;
+            *) M="${{ github.event.inputs.modo }}" ;;
+          esac
+          node avisos/enviar.mjs "${M:-teste}"
