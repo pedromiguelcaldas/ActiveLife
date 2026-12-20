@@ -54,13 +54,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <style>
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:env(safe-area-inset-top)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-.top b{font-weight:600;font-size:16px;letter-spacing:-.02em}
-.top b i{font-style:normal;color:var(--or)}
+.logo{height:26px;width:auto;color:var(--ink);overflow:visible}
+.logo text{fill:currentColor}
+@media (prefers-reduced-motion:no-preference){.logo .ghost{animation:none}}
 .acc-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;position:relative}
 .acc-btn i{position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:var(--mute);border:2px solid var(--bg)}
 .acc-btn i.ok{background:#2fb36b}.acc-btn i.off{background:var(--or)}
 </style>
-<header class="top"><div class="wrap"><b>Active<i>Life</i></b><button class="acc-btn" id="accBtn" aria-label="Conta e sincronização"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><i id="dot"></i></button></div></header>
+<header class="top"><div class="wrap"><svg class="logo" viewBox="0 0 190 32" role="img" aria-label="ActiveLife"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M2 11h15" opacity=".9"/><path d="M7 17h11" opacity=".55"/><path d="M11 23h8" opacity=".3"/></g><g transform="skewX(-13)" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-weight="800" font-size="25" letter-spacing="-1.1"><text x="22" y="25" opacity=".1">Active<tspan>Life</tspan></text><text x="25.5" y="25" opacity=".22">Active<tspan>Life</tspan></text><text x="29" y="25" fill="currentColor">Active<tspan fill="#ff5b14">Life</tspan></text></g></svg><button class="acc-btn" id="accBtn" aria-label="Conta e sincronização"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><i id="dot"></i></button></div></header>
 
 <style>
 /* atividade */
@@ -338,11 +339,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .it.done .nm,.it.done .by{text-decoration:line-through;text-decoration-color:var(--or);color:var(--mute)}
 .it.skip{opacity:.55}
 .it.skip .by{font-style:italic}
+.pricec{margin-top:10px}
+.pricec .pv{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pricec .pv b{font-size:28px;font-weight:400;letter-spacing:-.03em}
+.pricec .pv b.up{color:var(--or)}
+.pricec ul{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.pricec li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.pricec li span:last-child{white-space:nowrap;font-weight:600}
+.it .dlt{display:block;font-size:11px;font-weight:700;color:var(--mute)}
+.it .dlt.up{color:var(--or)}
 .resetb{min-height:48px;border-radius:99px;border:1.5px solid var(--ink);padding:0 20px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-top:18px}
 </style>
 <section class="view" id="v-compras" hidden>
   <h1 class="ptitle">Compras</h1>
   <div class="shead"><div class="card"><span class="lab" id="shWhen">Próxima compra</span><b class="or" id="shTot">–</b><span id="shSub"></span></div><div class="card"><span class="lab">Por mês</span><b id="shMo">–</b><span>média, com os preços de dez 2026</span></div></div>
+  <div class="card pricec" id="priceCard"></div>
   <div id="shopList"></div>
   <button class="resetb" id="shopReset">Nova semana: desmarcar tudo</button>
 </section>
@@ -796,7 +807,7 @@ function renderHoje(){
   // compras
   const sh=FOOD.nextShop(new Date()),dds=Math.round((sh.pl.mon-new Date(new Date().setHours(12,0,0,0)))/864e5);
   const left=sh.items.filter(r=>!r.pantry&&!r.skip&&!F.checked[r.p]).length;
-  $('shopTile').innerHTML=`<span class="t1">Compras</span><span><span class="t2">${e0(sh.tot)}</span><span class="t3" style="display:block;margin-top:6px">${dds===0?'Hoje é dia de compras':dds===1?'Amanhã, segunda':`Segunda, ${fmt(sh.pl.mon)}`}<br>${left} de ${sh.n} por comprar</span></span>`;
+  $('shopTile').innerHTML=`<span class="t1">Compras</span><span><span class="t2">${e0(sh.tot)}</span><span class="t3" style="display:block;margin-top:6px">${dds===0?'Hoje é dia de compras':dds===1?'Amanhã, segunda':`Segunda, ${fmt(sh.pl.mon)}`}<br>${left} de ${sh.n} por comprar${(()=>{const v=variation(sh);return v&&Math.abs(v.tot)>.004?`<br><b style="color:${v.tot>0?'var(--or)':'var(--ink)'};font-weight:600">${sign(v.tot)} desde seg</b>`:''})()}</span></span>`;
   // a seguir
   const after=f?WORK.filter(d=>d.date>f.d.date).slice(0,3):[];
   $('nextList').innerHTML=after.map(rowHTML).join('')||'<p class="g">Nada mais por agora.</p>';
@@ -849,11 +860,30 @@ function renderCompras(){
       g+=`<div class="grp"><div class="lab">${esc(label)}</div><div class="card" style="padding:2px 16px">`;
       for(const r of rs){if(!r.pantry&&!r.skip){if(r.cost==null)miss=true;else stot+=r.cost}
         const ck=!!F.checked[r.p];
-        g+=`<label class="it${ck?' done':''}${r.skip?' skip':''}"><input type="checkbox" data-ck="${r.p}"${ck?' checked':''} aria-label="No carrinho: ${esc(r.c.n)}"><div><div class="nm">${esc(r.c.n)}</div><div class="es">${esc(r.c.es)}</div><div class="by">${r.skip?'Esta semana não: ainda tens em casa':`Levar <b>${esc(r.buy)}</b>`}</div></div><div class="pr">${r.skip?'–':r.cost==null?'<span class="g" style="font-size:13px">a confirmar</span>':eur(r.cost)}${r.c.id?`<a href="https://tienda.mercadona.es/product/${r.c.id}/" target="_blank" rel="noopener">Ver foto</a>`:''}</div></label>`}
+        g+=`<label class="it${ck?' done':''}${r.skip?' skip':''}"><input type="checkbox" data-ck="${r.p}"${ck?' checked':''} aria-label="No carrinho: ${esc(r.c.n)}"><div><div class="nm">${esc(r.c.n)}</div><div class="es">${esc(r.c.es)}</div><div class="by">${r.skip?'Esta semana não: ainda tens em casa':`Levar <b>${esc(r.buy)}</b>`}</div></div><div class="pr">${r.skip?'–':r.cost==null?'<span class="g" style="font-size:13px">a confirmar</span>':eur(r.cost)}${(()=>{const dl=deltaOf(r.p);return !r.skip&&Math.abs(dl)>.004?`<span class="dlt ${dl>0?'up':''}">${dl>0?'▲':'▼'} ${eur(Math.abs(dl))}</span>`:''})()}${r.c.id?`<a href="https://tienda.mercadona.es/product/${r.c.id}/" target="_blank" rel="noopener">Ver foto</a>`:''}</div></label>`}
       g+='</div></div>'}
     h+=`<div class="store"><h2>${sn}<small>${eur(stot)}${miss?' + a confirmar':''}</small></h2>${g}</div>`}
   $('shopList').innerHTML=h;
+  const v=variation(sh),up=PR&&PR.atualizado?new Date(PR.atualizado):null;
+  const when=up?(dkey(up)===TK?'hoje às '+up.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):dShort(up)):'';
+  $('priceCard').innerHTML=!PR?'<div class="lab">Preços</div><p class="g" style="margin:6px 0 0">A usar os preços de 19 dez. Assim que a atualização diária correr, aparecem aqui os preços do dia.</p>'
+   :`<div class="lab">Preços do Mercadona · atualizados ${esc(when)}</div><div class="pv" style="margin-top:6px"><b class="${v&&v.tot>0.004?'up':''}">${v&&Math.abs(v.tot)>.004?sign(v.tot):'Preços iguais'}</b><span class="g" style="font-size:13px">desde ${v?esc(dShort(pd(v.since))):'segunda'}</span></div>
+     ${v&&v.ch.length?`<ul>${v.ch.sort((a,b)=>Math.abs(b.b-b.a)-Math.abs(a.b-a.a)).slice(0,8).map(c=>`<li><span>${c.b>c.a?'▲':'▼'} ${esc(c.n)}</span><span>${eur(c.a)} → ${eur(c.b)}</span></li>`).join('')}</ul>`:''}
+     ${PR.falhou&&PR.falhou.length?`<p class="g" style="font-size:12.5px;margin:8px 0 0">${PR.falhou.length} produtos não responderam hoje: ficam com o último preço.</p>`:''}`;
 }
+
+// ---------- preços do dia ----------
+let PR=null; // {atualizado, precos, ref:{data,precos}, falhou}
+const setPrice=(k,v)=>{const c=FOOD.C;if(k==='ovos')c.ovos.packs[0][1]=v;else if(k==='ovos6')c.ovos.packs[1][1]=v;else if(c[k])c[k].p=v};
+const priceOf=(k,src)=>src&&src[k]!=null?src[k]:null;
+function variation(sh){
+  if(!PR||!PR.ref)return null;const R=PR.ref.precos||{},N=PR.precos||{};let tot=0;const ch=[];
+  for(const r of sh.items){if(r.pantry||r.skip)continue;const n=sh.pl.buy[r.p]||0,a=priceOf(r.p,R),b=priceOf(r.p,N);if(a==null||b==null||!n)continue;if(Math.abs(b-a)>.004){tot+=(b-a)*n;ch.push({n:r.c.n,a,b})}}
+  return {tot,ch,since:PR.ref.data};
+}
+const deltaOf=k=>{if(!PR||!PR.ref)return 0;const a=priceOf(k,PR.ref.precos),b=priceOf(k,PR.precos);return a==null||b==null?0:b-a};
+fetch('precos/atual.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.precos)return;PR=j;for(const [k,v] of Object.entries(j.precos))if(v>0)setPrice(k,v);renderHoje();renderCompras()}).catch(()=>{});
+const sign=v=>(v>0?'▲ +':v<0?'▼ −':'')+eur(Math.abs(v)).replace(/\s/g,' ');
 
 // ---------- folhas ----------
 let lastFocus=null,pickCtx=null;

@@ -1,0 +1,23 @@
+name: Atualizar preços
+on:
+  schedule:
+    - cron: '17 5 * * *'   # todos os dias às 5:17 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node precos/atualizar.mjs
+      - name: Guardar
+        run: |
+          git config user.name "precos-bot"
+          git config user.email "precos-bot@users.noreply.github.com"
+          git add precos
+          git diff --cached --quiet || git commit -m "Preços de $(date -u +%F)"
+          git push
