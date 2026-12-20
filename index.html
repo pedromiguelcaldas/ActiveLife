@@ -101,7 +101,7 @@ main{padding-top:6px}
 .tcard::before,.tcard::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(26px);pointer-events:none}
 .tcard::before{width:240px;height:170px;left:-110px;bottom:-80px;background:radial-gradient(closest-side,var(--or),transparent);opacity:.6}
 .tcard::after{width:260px;height:180px;right:-120px;bottom:-110px;background:radial-gradient(closest-side,var(--or),transparent);opacity:.5}
-.tcard{box-shadow:none;--img:url(hero.jpg);--pos:center top;--tint:rgba(0,0,0,.3);background:linear-gradient(180deg,var(--tint),rgba(0,0,0,0) 120px) top/100% 240px no-repeat,linear-gradient(180deg,rgba(0,0,0,0) 70px,var(--card) 212px) top/100% 240px no-repeat,var(--img) var(--pos)/100% auto no-repeat,var(--card)}
+.tcard{box-shadow:none;--img:url(hero.jpg);--pos:center top;--tint:rgba(0,0,0,.3);background:linear-gradient(180deg,var(--tint),rgba(0,0,0,0) 120px) top/100% 100% no-repeat,linear-gradient(180deg,rgba(0,0,0,0) 70px,var(--card) 212px) top/100% 100% no-repeat,var(--img) var(--pos)/100% auto no-repeat,var(--card)}
 .tcard.af{--img:url(gym.jpg)}
 .tcard.rest{--img:url(rest.jpg);--tint:rgba(0,0,0,.5)}
 .tcard .ph{position:relative;min-height:176px;padding:16px 18px 40px;color:#fff}
@@ -741,12 +741,12 @@ const R=(title,desc,pace,time,t)=>[t||'run',title,desc,pace,time];
 const L=(title,desc,pace,time)=>R(title,desc,pace,time,'long');
 const W=[
  {s:'2026-12-28',p:'Arranque',lr:10,n:'Semana curta para começar o ano: só sexta, sábado e domingo.',d:[null,null,null,null,R('6 km fácil','Dia de Ano Novo: primeira corrida do plano, tranquila e a conversar.','7:00','≈ 42 min'),REST,L('10 km fácil','Corrida longa, sem pressa. Serve para veres onde estás.','7:00','≈ 1h10')]},
- {s:'2027-01-04',p:'Base',lr:12,d:[AF(),R('Séries: 4 × 1 km','2 km a aquecer → 4 × 1 km rápido, com 2 min a trotar entre cada → 1 km a soltar. Total ≈ 7 km.','5:50 nas séries','≈ 50 min'),AF(),REST,AF(),REST,L('12 km fácil','Corrida longa, sem pressa.','7:00','≈ 1h24')]},
- {s:'2027-01-11',p:'Construir',lr:14,d:[AF(),R('3 km em ritmo forte','2 km a aquecer → 3 km forte → 2 km a soltar. Total 7 km.','6:10 no bloco forte','≈ 47 min'),AF(),REST,AF(),REST,L('14 km fácil','Leva água ou um gel e experimenta a meio.','7:00','≈ 1h38')]},
- {s:'2027-01-18',p:'Construir',lr:16,d:[AF(),R('Séries: 5 × 1 km','2 km a aquecer → 5 × 1 km rápido, com 2 min a trotar entre cada → 1 km a soltar. Total ≈ 8 km.','5:50 nas séries','≈ 58 min'),AF(),REST,AF(),REST,L('16 km fácil','Toma o pequeno-almoço que vais tomar no dia da prova.','7:00','≈ 1h52')]},
- {s:'2027-01-25',p:'Pico',lr:18,n:'A semana mais dura. Se chegares muito cansado a quinta, faz o ActiveFlow de sexta mais leve.',d:[AF(),R('5 km em ritmo de prova','2 km a aquecer → 5 km em ritmo de prova → 2 km a soltar. Total 9 km.','6:20 no bloco','≈ 1h00'),AF(),REST,AF(),REST,L('18 km: 15 fácil + 3 em ritmo de prova','A corrida mais longa do plano.','7:00 → 6:20','≈ 2h04')]},
- {s:'2027-02-01',p:'Aliviar',lr:12,lt:1,n:'Começa a descer o volume. No ActiveFlow usa cerca de 30% menos carga.',d:[AF(),R('3 × 2 km forte','2 km a aquecer → 3 × 2 km forte, com 3 min a trotar entre cada → 1 km a soltar. Total ≈ 9 km.','6:05–6:10 nos blocos','≈ 1h04'),AF(),REST,AF(),REST,L('12 km: 6 fácil + 6 em ritmo de prova','O último ensaio do ritmo de prova.','7:00 → 6:20','≈ 1h20')]},
- {s:'2027-02-08',p:'Semana da prova',lr:21.1,rc:1,n:'Só 2 treinos ActiveFlow e ambos leves, sem nada pesado para as pernas. Dorme bem.',d:[AF('Treino leve: bodyweight ou mobilidade.'),R('5 km fácil + 4 × 1 min','No meio da corrida, 4 × 1 minuto em ritmo de prova.','7:00','≈ 36 min'),AF('Treino leve, sem pernas.'),REST,REST,R('3 km de soltura (opcional)','Bem devagar. Levanta o dorsal.','7:00+','≈ 20 min'),['race','Meia Maratona de Barcelona · 21,1 km','Primeiros 5 km a 6:30 para não saíres rápido demais, depois 6:20.','6:20–6:30','≈ 2h15']]}
+ {s:'2027-01-04',p:'Base',lr:12,d:[AF(),R('Séries: 4 × 1 km','2 km a aquecer → 4 × 1 km rápido, com 2 min a correr muito devagar entre cada, para recuperar → 1 km muito leve para arrefecer. Total ≈ 7 km.','5:50 nas séries','≈ 50 min'),AF(),REST,AF(),REST,L('12 km fácil','Corrida longa, sem pressa.','7:00','≈ 1h24')]},
+ {s:'2027-01-11',p:'Construir',lr:14,d:[AF(),R('3 km em ritmo forte','2 km a aquecer → 3 km forte → 2 km muito leves para arrefecer. Total 7 km.','6:10 no bloco forte','≈ 47 min'),AF(),REST,AF(),REST,L('14 km fácil','Leva água ou um gel e experimenta a meio.','7:00','≈ 1h38')]},
+ {s:'2027-01-18',p:'Construir',lr:16,d:[AF(),R('Séries: 5 × 1 km','2 km a aquecer → 5 × 1 km rápido, com 2 min a correr muito devagar entre cada, para recuperar → 1 km muito leve para arrefecer. Total ≈ 8 km.','5:50 nas séries','≈ 58 min'),AF(),REST,AF(),REST,L('16 km fácil','Toma o pequeno-almoço que vais tomar no dia da prova.','7:00','≈ 1h52')]},
+ {s:'2027-01-25',p:'Pico',lr:18,n:'A semana mais dura. Se chegares muito cansado a quinta, faz o ActiveFlow de sexta mais leve.',d:[AF(),R('5 km em ritmo de prova','2 km a aquecer → 5 km em ritmo de prova → 2 km muito leves para arrefecer. Total 9 km.','6:20 no bloco','≈ 1h00'),AF(),REST,AF(),REST,L('18 km: 15 fácil + 3 em ritmo de prova','A corrida mais longa do plano.','7:00 → 6:20','≈ 2h04')]},
+ {s:'2027-02-01',p:'Aliviar',lr:12,lt:1,n:'Começa a descer o volume. No ActiveFlow usa cerca de 30% menos carga.',d:[AF(),R('3 × 2 km forte','2 km a aquecer → 3 × 2 km forte, com 3 min a correr muito devagar entre cada, para recuperar → 1 km muito leve para arrefecer. Total ≈ 9 km.','6:05–6:10 nos blocos','≈ 1h04'),AF(),REST,AF(),REST,L('12 km: 6 fácil + 6 em ritmo de prova','O último ensaio do ritmo de prova.','7:00 → 6:20','≈ 1h20')]},
+ {s:'2027-02-08',p:'Semana da prova',lr:21.1,rc:1,n:'Só 2 treinos ActiveFlow e ambos leves, sem nada pesado para as pernas. Dorme bem.',d:[AF('Treino leve: bodyweight ou mobilidade.'),R('5 km fácil + 4 × 1 min','No meio da corrida, 4 × 1 minuto em ritmo de prova.','7:00','≈ 36 min'),AF('Treino leve, sem pernas.'),REST,REST,R('3 km de recuperação (opcional)','Bem devagar. Levanta o dorsal.','7:00+','≈ 20 min'),['race','Meia Maratona de Barcelona · 21,1 km','Primeiros 5 km a 6:30 para não saíres rápido demais, depois 6:20.','6:20–6:30','≈ 2h15']]}
 ];
 const CL=[
  ['Levantar o dorsal e o chip','Na feira do corredor, sexta 12 ou sábado 13 de fevereiro'],
@@ -790,13 +790,13 @@ const kmT=d=>d.km?String(d.km).replace('.',',')+' km':'';
 const head=d=>d.type==='af'?'Força':d.type==='rest'?'Descanso':kmT(d);
 const tagN={af:'Força',run:'Corrida',long:'Longa',race:'Prova',rest:'Descanso'};
 const kind=d=>{if(d.type==='af')return 'ActiveFlow';if(d.type==='race')return 'Meia maratona';if(d.type==='long')return 'Corrida longa';if(d.type==='rest')return 'Descanso';
-  const t=d.title.toLowerCase();return t.includes('séries')?'Séries':t.includes('ritmo de prova')?'Ritmo de prova':t.includes('forte')?'Ritmo forte':t.includes('soltura')?'Soltura':'Corrida fácil'};
+  const t=d.title.toLowerCase();return t.includes('séries')?'Séries':t.includes('ritmo de prova')?'Ritmo de prova':t.includes('forte')?'Ritmo forte':t.includes('recuperação')?'Recuperação':'Corrida fácil'};
 const goal=d=>{
   if(d.type==='af')return d.desc&&!d.desc.startsWith('O treino do plano')?'ActiveFlow · '+d.desc.replace(/\.$/,''):'ActiveFlow · treino de força';
   if(d.type==='race')return 'Meia maratona · primeiros 5 km a 6:30';
   const t=d.title,k=kind(d),after=t.includes(':')?t.split(':')[1].trim():(t.includes('+')?'+ '+t.split('+')[1].trim():'');
   if(after)return k+' · '+after;
-  return k+({'Corrida fácil':' · a conversar','Corrida longa':' · sem pressa','Soltura':' · opcional, bem devagar'}[k]||'');
+  return k+({'Corrida fácil':' · a conversar','Corrida longa':' · sem pressa','Recuperação':' · opcional, bem devagar'}[k]||'');
 };
 const paceStat=d=>{const m=d.pace.match(/^([\d:–]+)\s+(n\S+\s.+)$/);if(m)return ['Ritmo '+m[2],m[1]+'/km'];return ['Ritmo',d.pace+(/^[\d:–→+ ]+$/.test(d.pace)?'/km':'')]};
 const stats=d=>d.type==='af'?[['Tipo','Força'],['Duração','30 min'],['Onde','ActiveFlow']]:[['Distância',kmT(d)],paceStat(d),['Duração',d.time]];
