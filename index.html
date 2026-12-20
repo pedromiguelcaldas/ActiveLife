@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Half Marathon Barcelona</title>
-<meta name="description" content="Plano de treino de 7 semanas para a meia maratona de Barcelona: treino do dia, plano semana a semana, detalhe de cada treino e dia da prova.">
+<title>ActiveLife</title>
+<meta name="description" content="ActiveLife: a atividade de hoje, a semana, os planos de treino e os objetivos de uma vida mais ativa.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Barcelona">
+<meta name="apple-mobile-web-app-title" content="ActiveLife">
 <meta name="theme-color" content="#efefed">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -26,13 +26,21 @@ h1,h2,h3{font-weight:400;letter-spacing:-.04em;line-height:.95;margin:0}
 .wrap{max-width:640px;margin:0 auto;padding:0 18px}
 .lab{font-size:11px;line-height:1.3;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 .g{color:var(--mute)}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:3px}
-.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:99px;padding:2px 9px;vertical-align:middle}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:99px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
 .tag.af{border-color:var(--line);color:var(--mute)}
 .tag.long{background:var(--ink);color:var(--bg)}
 .tag.race{background:var(--or);border-color:var(--or);color:#111}
 .tag.rest{border-color:var(--line);color:var(--mute)}
+.view{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec{margin-top:28px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px}
+.sh h2{font-size:24px;letter-spacing:-.03em}
+.sh a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
+.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:0 1px 0 var(--line)}
+.ptitle{font-size:clamp(52px,15vw,84px);margin:14px 0 6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -41,101 +49,90 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <style>
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:env(safe-area-inset-top)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-.top b{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.top b{font-weight:600;font-size:16px;letter-spacing:-.02em}
+.top b i{font-style:normal;color:var(--or)}
 .acc-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;position:relative}
 .acc-btn i{position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:var(--mute);border:2px solid var(--bg)}
 .acc-btn i.ok{background:#2fb36b}.acc-btn i.off{background:var(--or)}
 </style>
-<header class="top"><div class="wrap"><b>Half Marathon Barcelona</b><button class="acc-btn" id="accBtn" aria-label="Conta e sincronização"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><i id="dot"></i></button></div></header>
+<header class="top"><div class="wrap"><b>Active<i>Life</i></b><button class="acc-btn" id="accBtn" aria-label="Conta e sincronização"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><i id="dot"></i></button></div></header>
 
-<!-- ========== HOJE ========== -->
 <style>
-.view{animation:fadein .35s ease}
-@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.hero{position:relative;height:300px;border-radius:30px;overflow:hidden;margin-top:6px;background:#5a8fb0 url(hero.jpg) 62% 35%/cover;color:#fff}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45))}
-.hero>*{position:relative;z-index:1}
-.hero .hd{display:flex;justify-content:space-between;padding:18px 20px 0;font-size:12px;font-weight:500}
-.hero .cnt{position:absolute;left:20px;bottom:16px;right:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.hero .num{font-size:104px;font-weight:300;letter-spacing:-.06em;line-height:.8}
-.hero .cl{padding-bottom:8px;margin-right:auto;margin-left:10px}
-.hero .cl b{display:block;font-size:19px;font-weight:500;line-height:1.1}
-.hero .cl span{font-size:13px;opacity:.85}
-.hero .wk{text-align:right;padding-bottom:8px;font-size:13px;opacity:.92}
-.hero .wk b{display:block;font-size:19px;font-weight:500;opacity:1}
-.sec{margin-top:26px}
-.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.sh h2{font-size:24px;letter-spacing:-.03em}
-.sh a,.sh button{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
-.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:0 1px 0 var(--line)}
-.today .k{font-size:13px;color:var(--mute);font-weight:500}
-.today .hl{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
-.today .hl h3{font-size:56px;font-weight:400}
-.today .goal{font-size:16px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0;border-top:1px solid var(--line);padding-top:14px}
-.stats div span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
-.stats div b{white-space:nowrap;font-size:18px;font-weight:500;letter-spacing:-.02em}
-.acts{display:flex;gap:8px}
-.done-btn{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.05em;transition:background .3s,color .3s,transform .15s}
-.done-btn:active{transform:scale(.97)}
-.done-btn .ck{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;transition:all .3s}
-.done-btn .ck svg{opacity:0;transform:scale(.4);transition:all .3s cubic-bezier(.3,1.6,.5,1)}
-.done-btn.on{background:var(--or);color:#111}
-.done-btn.on .ck{background:#111;border-color:#111;color:var(--or)}
-.done-btn.on .ck svg{opacity:1;transform:none}
-.det-btn{min-height:54px;padding:0 20px;border-radius:99px;border:1.5px solid var(--ink);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
-.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+/* cartão de atividade */
+.act .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.act .k{font-size:13px;color:var(--mute);font-weight:500}
+.act .prog{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-top:6px;color:var(--ink)}
+.act .prog::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--or)}
+.act .hl{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.act .hl h3{font-size:58px}
+.act .goal{font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.stats div span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
+.stats div b{font-size:18px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}
+.parts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.parts span{font-size:13px;background:var(--bg);border-radius:99px;padding:6px 12px}
+.parts span.m{background:var(--ink);color:var(--bg)}
+.parts i{font-style:normal;color:var(--mute);font-size:12px}
+.chk{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;color:transparent;transition:background .3s,border-color .3s,color .3s,transform .15s}
+.chk:active{transform:scale(.92)}
+.chk svg{transform:scale(.3);opacity:0;transition:all .35s cubic-bezier(.3,1.7,.5,1)}
+.chk.on{background:var(--or);border-color:var(--or);color:#111}
+.chk.on svg{transform:none;opacity:1}
+.chk.pop{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+.act.done .hl h3,.act.done .goal{opacity:.45}
+/* semana */
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .strip button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 12px;border-radius:18px;background:var(--card);min-height:86px}
 .strip button[disabled]{opacity:.35;cursor:default}
 .strip .dn{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .strip .dd{font-size:18px;font-weight:500;line-height:1}
-.strip .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ink)}
-.strip .ic.af{border-color:var(--line);color:var(--mute)}
-.strip .ic.long{background:var(--ink);color:var(--bg)}
-.strip .ic.race{background:var(--or);border-color:var(--or);color:#111}
-.strip .ic.rest{border:1.5px dashed var(--line)}
-.strip .ic.done{background:var(--or);border-color:var(--or);color:#111}
+.ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ink);flex:none}
+.ic.af{border-color:var(--line);color:var(--mute)}
+.ic.long{background:var(--ink);color:var(--bg)}
+.ic.race{background:var(--or);border-color:var(--or);color:#111}
+.ic.rest{border:1.5px dashed var(--line)}
+.ic.done{background:var(--or);border-color:var(--or);color:#111}
 .strip button.now{background:var(--ink);color:var(--bg)}
 .strip button.now .dn{color:var(--bg);opacity:.7}
-.prog{display:flex;align-items:center;gap:16px}
-.ring{--p:0;width:74px;height:74px;border-radius:50%;flex:none;background:conic-gradient(var(--or) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;transition:--p .6s}
-.ring::before{content:"";grid-area:1/1;width:60px;height:60px;border-radius:50%;background:var(--card)}
-.ring b{grid-area:1/1;position:relative;font-size:17px;font-weight:500}
-.prog .t b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em}
+.strip button.now .ic:not(.done):not(.rest){border-color:var(--bg);color:var(--bg)}
+/* objetivo */
+.goalc{display:flex;gap:14px;align-items:stretch;text-decoration:none;color:inherit;padding:12px}
+.goalc .ph{width:104px;border-radius:18px;background:#5a8fb0 url(hero.jpg) 60% 30%/cover;flex:none;min-height:116px}
+.goalc .gi{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:4px 4px 2px 0}
+.goalc .gi b{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.goalc .big{font-size:40px;font-weight:300;letter-spacing:-.05em;line-height:1}
+.goalc .big small{font-size:14px;letter-spacing:0;color:var(--mute);margin-left:6px}
+.bar{height:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);transition:width .6s}
+/* listas */
 .list{display:grid}
-.row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line);text-align:left;width:100%}
+.row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line);width:100%}
 .row:first-child{border-top:0}
-.row .ic{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px solid var(--ink)}
-.row .ic.af{border-color:var(--line);color:var(--mute)}
-.row .ic.long{background:var(--ink);color:var(--bg)}
-.row .ic.race{background:var(--or);border-color:var(--or);color:#111}
-.row .ic.rest{border:1.5px dashed var(--line)}
+.row .ic{width:34px;height:34px}
 .row .tx{flex:1}
 .row .tx b{display:block;font-size:15px;font-weight:600}
 .row .tx span{font-size:14px;color:var(--mute)}
 .row .st{font-size:14px;font-weight:500;text-align:right}
 .row .ok{width:24px;height:24px;border-radius:50%;background:var(--or);color:#111;display:grid;place-items:center;flex:none}
-.row.done .tx b{text-decoration:line-through;text-decoration-color:var(--or);text-decoration-thickness:2px}
 .chev{color:var(--mute);flex:none}
 </style>
 <main class="wrap">
-<section class="view" id="v-hoje">
-  <div class="hero" role="img" aria-label="Corredor em pleno salto contra o céu azul">
-    <div class="hd"><span>Barcelona · 14.02.2027</span><span>8:30</span></div>
-    <div class="cnt"><div class="num" id="hNum">–</div><div class="cl"><b id="hL1">dias</b><span id="hL2">para a partida</span></div><div class="wk"><b id="hWk">1/7</b>semana</div></div>
-  </div>
 
-  <div class="sec"><div class="card today" id="todayCard"></div></div>
+<!-- ========== HOJE ========== -->
+<section class="view" id="v-hoje">
+  <div class="lab" id="todayDate" style="margin-top:14px"></div>
+  <h1 class="ptitle" style="margin-top:4px">Hoje</h1>
+  <div class="card act" id="todayCard"></div>
 
   <div class="sec">
-    <div class="sh"><h2 id="wkTitle">Esta semana</h2><a href="#plano">Ver plano</a></div>
+    <div class="sh"><h2>A tua semana</h2><a href="#plano">Plano</a></div>
     <div class="strip" id="strip"></div>
   </div>
 
-  <div class="sec card">
-    <div class="prog"><div class="ring" id="ring"><b id="ringN">0</b></div><div class="t"><b id="progT">0 de 32 treinos</b><span class="g" id="progS"></span></div></div>
+  <div class="sec">
+    <div class="sh"><h2>Objetivo</h2><a href="#objetivos">Ver</a></div>
+    <a class="card goalc" href="#objetivos" id="goalCard"></a>
   </div>
 
   <div class="sec">
@@ -146,14 +143,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <!-- ========== PLANO ========== -->
 <style>
-.ptitle{font-size:clamp(56px,16vw,88px);margin:18px 0 6px}
-.paces{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 6px;scrollbar-width:none}
-.paces div{flex:none;scroll-snap-align:start;width:140px;background:var(--card);border-radius:20px;padding:14px 16px}
-.paces b{display:block;font-size:30px;font-weight:300;letter-spacing:-.04em;line-height:1}
-.paces .rp b{color:var(--or)}
-.paces span{font-size:13px;color:var(--mute)}
 .wcard{background:var(--card);border-radius:24px;margin-top:10px;overflow:hidden}
-.wcard>button{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;text-align:left}
+.wcard>button{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px}
 .wcard .wn{font-size:38px;font-weight:300;letter-spacing:-.05em;line-height:1;width:40px}
 .wcard .wi{flex:1}
 .wcard .wi b{display:block;font-size:16px;font-weight:600}
@@ -168,49 +159,58 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .wcard.open .body>div{padding-bottom:8px}
 .wcard .note{font-size:14px;color:var(--mute);border-left:3px solid var(--or);padding:2px 0 2px 12px;margin:2px 0 8px}
 .wcard.cur{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.lr{display:grid;gap:8px;margin-top:4px}
-.lr div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;font-size:12px;font-weight:600;color:var(--mute)}
-.lr i{display:block;height:30px;border-radius:99px;background:var(--ink);color:var(--bg);font:500 13px/30px "Inter Tight",sans-serif;font-style:normal;padding-left:12px;white-space:nowrap}
-.lr .rc i{background:linear-gradient(90deg,#111,var(--or) 75%,#ffb38a);color:#fff}
-.lr .lt i{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.pchip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600}
+.pchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--or)}
 </style>
 <section class="view" id="v-plano" hidden>
   <h1 class="ptitle">Plano</h1>
-  <p class="g" style="margin:0 0 18px">7 semanas, de 1 de janeiro a 14 de fevereiro. Toca num treino para ver como o fazer.</p>
-  <div class="sh"><h2>Os 4 ritmos</h2><span class="lab">min/km</span></div>
-  <div class="paces">
-    <div><b>7:00</b><span>Fácil · dá para falar</span></div>
-    <div class="rp"><b>6:20</b><span>Ritmo de prova</span></div>
-    <div><b>6:10</b><span>Forte · frases curtas</span></div>
-    <div><b>5:50</b><span>Rápido · séries</span></div>
-  </div>
-  <div class="sec"><div class="sh"><h2>Semanas</h2></div><div id="weeks"></div></div>
-  <div class="sec"><div class="sh"><h2>A corrida longa cresce</h2></div><div class="card"><div class="lr" id="lr"></div></div></div>
+  <div class="pchip" id="planChip"></div>
+  <p class="g" id="planSub" style="margin:12px 0 4px"></p>
+  <div id="weeks"></div>
 </section>
 
-<!-- ========== PROVA ========== -->
+<!-- ========== OBJETIVOS ========== -->
 <style>
-.race{background:#0d0d0c;color:#efefed;border-radius:30px;padding:26px 20px 24px;margin-top:6px;position:relative;overflow:hidden;isolation:isolate}
-.race::before{content:"";position:absolute;width:520px;height:300px;right:-200px;bottom:-130px;border-radius:50%;background:radial-gradient(closest-side,#000 0 20%,#e4241a 40%,var(--or) 62%,transparent);filter:blur(40px);transform:rotate(-18deg);z-index:-1}
-.race h1{font-size:clamp(76px,22vw,120px);margin:12px 0 8px}
-.race p{color:#b1afa9;margin:0 0 20px}
-.race .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border-top:1px solid #34332f;padding-top:14px}
-.race .facts span{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#a9a7a2}
-.race .facts b{font-weight:500;font-size:16px}
-.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:6px;margin-top:10px}
-.sp>div{border-radius:20px;padding:14px 16px;background:var(--card)}
-.sp>div:last-child{background:var(--ink);color:var(--bg)}
-.sp b{display:block;font-size:34px;font-weight:300;letter-spacing:-.04em;line-height:1}
-.sp span{font-size:13px;opacity:.75}
-.cp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
-.cp div{background:var(--card);border-radius:16px;padding:10px 8px;text-align:center}
-.cp span{display:block;font-size:11px;color:var(--mute)}
-.cp b{font-size:15px;font-weight:600}
-.cp .f{background:var(--or);color:#111}.cp .f span{color:#111}
-.tips{display:grid;gap:8px}
-.tips div{background:var(--card);border-radius:20px;padding:16px 18px}
+.ghero{position:relative;border-radius:30px;overflow:hidden;background:#5a8fb0 url(hero.jpg) 62% 35%/cover;color:#fff;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px}
+.ghero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 40%,rgba(0,0,0,.5))}
+.ghero>*{position:relative;z-index:1}
+.ghero .hd{display:flex;justify-content:space-between;font-size:12px;font-weight:500}
+.ghero h2{font-size:34px;letter-spacing:-.03em;margin-bottom:10px}
+.ghero .row2{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ghero .num{font-size:84px;font-weight:300;letter-spacing:-.06em;line-height:.8}
+.ghero .num small{font-size:16px;letter-spacing:0;margin-left:8px;opacity:.9}
+.ghero .pr{text-align:right;font-size:13px}
+.ghero .pr b{display:block;font-size:20px;font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.facts span{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.facts b{font-weight:500;font-size:16px}
+.paces{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 6px;scrollbar-width:none}
+.paces div{flex:none;scroll-snap-align:start;width:140px;background:var(--card);border-radius:20px;padding:14px 16px}
+.paces b{display:block;font-size:30px;font-weight:300;letter-spacing:-.04em;line-height:1}
+.paces .rp b{color:var(--or)}
+.paces span{font-size:13px;color:var(--mute)}
+.race{background:#0d0d0c;color:#efefed;border-radius:28px;padding:22px 20px;position:relative;overflow:hidden;isolation:isolate}
+.race::before{content:"";position:absolute;width:520px;height:300px;right:-220px;bottom:-150px;border-radius:50%;background:radial-gradient(closest-side,#000 0 20%,#e4241a 40%,var(--or) 62%,transparent);filter:blur(40px);transform:rotate(-18deg);z-index:-1}
+.race .big{font-size:64px;font-weight:300;letter-spacing:-.05em;line-height:.9;margin:6px 0 14px}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:6px}
+.sp>div{border-radius:18px;padding:12px 14px;border:1px solid #3a3936}
+.sp>div:last-child{background:#efefed;color:#111;border-color:#efefed}
+.sp b{display:block;font-size:30px;font-weight:300;letter-spacing:-.04em;line-height:1}
+.sp span{font-size:12px;opacity:.75}
+.cp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.cp div{text-align:center;padding:8px 2px;border-top:1px solid #3a3936}
+.cp span{display:block;font-size:10.5px;color:#a9a7a2}
+.cp b{font-size:14px;font-weight:600}
+.cp .f b{color:var(--or)}
+.tips{display:grid;gap:8px;margin-top:8px}
+.tips div{background:var(--card);border-radius:20px;padding:14px 18px}
 .tips b{display:block;font-size:15px;margin-bottom:2px}
 .tips span{font-size:14px;color:var(--mute)}
+.lr{display:grid;gap:8px}
+.lr div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;font-size:12px;font-weight:600;color:var(--mute)}
+.lr i{display:block;height:28px;border-radius:99px;background:var(--ink);color:var(--bg);font:500 13px/28px "Inter Tight",sans-serif;font-style:normal;padding-left:12px;white-space:nowrap}
+.lr .rc i{background:linear-gradient(90deg,#111,var(--or) 75%,#ffb38a);color:#fff}
+.lr .lt i{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 .cl label{display:flex;align-items:center;gap:14px;padding:14px 2px;border-top:1px solid var(--line);cursor:pointer}
 .cl label:first-child{border-top:0}
 .cl span{flex:1;font-size:15px;font-weight:500}
@@ -219,24 +219,34 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .cl input:checked{background:var(--or);border-color:var(--or)}
 .cl input:checked::after{content:"";width:7px;height:13px;border:solid #111;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .cl label:has(input:checked) span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--or)}
+.nextg{border:1.5px dashed var(--line);border-radius:24px;padding:18px 20px;margin-top:10px}
+.nextg b{display:block;font-size:16px}
+.nextg span{font-size:14px;color:var(--mute)}
 </style>
-<section class="view" id="v-prova" hidden>
-  <div class="race">
-    <span class="lab" style="color:#a9a7a2">Domingo, 14 de fevereiro de 2027</span>
-    <h1>21,1 km</h1>
-    <p>Começa devagar. Os tempos contam a partir do tapete de partida.</p>
-    <div class="facts">
-      <div><span>Partida</span><b>8:30</b></div>
-      <div><span>Local</span><b>Passeig de Picasso</b></div>
-      <div><span>Objetivo</span><b>≈ 2h15</b></div>
-      <div><span>Tempo limite</span><b>2h45</b></div>
+<section class="view" id="v-objetivos" hidden>
+  <h1 class="ptitle">Objetivos</h1>
+  <div class="ghero">
+    <div class="hd"><span>Em curso · corrida</span><span>14.02.2027 · 8:30</span></div>
+    <div><h2>Half Marathon Barcelona</h2>
+      <div class="row2"><div class="num" id="gNum">–<small id="gNumL">dias</small></div><div class="pr"><b id="gProg">0/32</b>treinos feitos</div></div></div>
+  </div>
+  <div class="sec card facts">
+    <div><span>Distância</span><b>21,0975 km</b></div>
+    <div><span>Objetivo</span><b>≈ 2h15 · 6:20/km</b></div>
+    <div><span>Partida</span><b>Passeig de Picasso</b></div>
+    <div><span>Tempo limite</span><b>2h45</b></div>
+  </div>
+  <div class="sec"><div class="sh"><h2>Os 4 ritmos</h2><span class="lab">min/km</span></div>
+    <div class="paces"><div><b>7:00</b><span>Fácil · dá para falar</span></div><div class="rp"><b>6:20</b><span>Ritmo de prova</span></div><div><b>6:10</b><span>Forte · frases curtas</span></div><div><b>5:50</b><span>Rápido · séries</span></div></div>
+  </div>
+  <div class="sec"><div class="sh"><h2>A longa cresce</h2></div><div class="card"><div class="lr" id="lr"></div></div></div>
+  <div class="sec"><div class="sh"><h2>Dia da prova</h2></div>
+    <div class="race">
+      <span class="lab" style="color:#a9a7a2">Plano de ritmos</span>
+      <div class="big">21,1 km</div>
+      <div class="sp"><div><b>6:30</b><span>km 0 → 5</span></div><div><b>6:20</b><span>km 5 → 21,1 · acelera nos últimos 2 km se sobrar força</span></div></div>
+      <div class="cp"><div><span>5 km</span><b>32:30</b></div><div><span>10 km</span><b>1:04:10</b></div><div><span>15 km</span><b>1:35:50</b></div><div><span>20 km</span><b>2:07:30</b></div><div class="f"><span>Meta</span><b>2:14:30</b></div></div>
     </div>
-  </div>
-  <div class="sec"><div class="sh"><h2>Plano de ritmos</h2></div>
-    <div class="sp"><div><b>6:30</b><span>km 0 → 5</span></div><div><b>6:20</b><span>km 5 → 21,1 · se sobrar força, acelera nos últimos 2 km</span></div></div>
-    <div class="cp"><div><span>5 km</span><b>32:30</b></div><div><span>10 km</span><b>1:04:10</b></div><div><span>15 km</span><b>1:35:50</b></div><div><span>20 km</span><b>2:07:30</b></div><div class="f"><span>Meta</span><b>2:14:30</b></div></div>
-  </div>
-  <div class="sec"><div class="sh"><h2>No dia</h2></div>
     <div class="tips">
       <div><b>Pequeno-almoço às 5:30</b><span>Três horas antes. O mesmo das corridas longas, nada novo.</span></div>
       <div><b>Géis no km 7 e no km 14</b><span>Sempre com água de um abastecimento.</span></div>
@@ -244,6 +254,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     </div>
   </div>
   <div class="sec"><div class="sh"><h2>Checklist</h2><span class="lab" id="clN"></span></div><div class="card cl" id="cl" style="padding:4px 18px"></div></div>
+  <div class="sec"><div class="sh"><h2>Depois</h2></div>
+    <div class="nextg"><b>Próximo objetivo</b><span>Quando terminares Barcelona, a app continua contigo: pode ser uma rotina de ActiveFlow, outra prova ou um objetivo novo.</span></div>
+  </div>
 </section>
 </main>
 
@@ -251,33 +264,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <style>
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
 .tabbar nav{max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.02em;min-height:52px;justify-content:center}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;min-height:52px;justify-content:center}
 .tabbar a[aria-current=page]{color:var(--ink);background:var(--card)}
 .tabbar a[aria-current=page] svg{color:var(--or)}
 </style>
 <div class="tabbar"><nav aria-label="Secções">
   <a href="#hoje" id="t-hoje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hoje</a>
   <a href="#plano" id="t-plano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plano</a>
-  <a href="#prova" id="t-prova"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Prova</a>
+  <a href="#objetivos" id="t-objetivos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Objetivos</a>
 </nav></div>
 
-<!-- ========== FOLHAS (detalhe e conta) ========== -->
+<!-- ========== FOLHAS ========== -->
 <style>
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);opacity:0;transition:opacity .25s}
 .scrim.on{opacity:1}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:88vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 0 calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.3,1);overscroll-behavior:contain}
 .sheet.on{transform:none}
-.sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
-.sheet .x{position:absolute;right:16px;top:14px;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center}
-.sheet h3{font-size:58px;margin:8px 0 6px}
-.steps{list-style:none;margin:6px 0 0;padding:0;counter-reset:s}
-.steps li{position:relative;padding:0 0 18px 44px;counter-increment:s}
-.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--bg);z-index:1}
-.steps li::after{content:"";position:absolute;left:14px;top:26px;bottom:2px;width:1.5px;background:var(--line)}
-.steps li:last-child::after{display:none}
-.steps li.main::before{background:var(--ink);color:var(--bg)}
-.steps b{display:block;font-size:16px;font-weight:600}
-.steps span{font-size:14px;color:var(--mute)}
+.sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet .x{position:absolute;right:16px;top:14px;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;z-index:2}
 .acc form,.acc .in{display:grid;gap:10px}
 .acc input{font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:50px}
 .acc .bts{display:flex;gap:8px;flex-wrap:wrap}
@@ -287,7 +291,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .acc code{font-size:13px;background:var(--card);border-radius:12px;padding:12px;display:block;word-break:break-all}
 </style>
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalhe do treino" hidden><div class="grab"></div><button class="x" id="sheetX" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wrap" id="sheetBody"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Atividade" hidden><div class="grab"></div><button class="x" data-close aria-label="Fechar" style="top:30px;right:30px"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wrap" id="sheetBody"></div></div>
 <div class="sheet acc" id="accSheet" role="dialog" aria-modal="true" aria-label="Conta" hidden><div class="grab"></div><button class="x" data-close aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wrap">
   <h3 style="font-size:44px">Conta</h3>
   <p class="g" style="margin:6px 0 18px">Entra para as marcações ficarem guardadas e aparecerem no telemóvel, no computador e no widget.</p>
@@ -332,7 +336,8 @@ const CL=[
  ['Primeiros 5 km a 6:30','Mesmo que te apeteça mais']
 ];
 
-const KM=[[6,10],[7,12],[7,14],[8,16],[9,18],[9,12],[6,3,21.1]];
+// Programas: cada objetivo tem o seu plano. Para acrescentar um novo (ex.: rotina ActiveFlow), junta-o aqui.
+const PROGRAMS=[{id:'hm',name:'Half Marathon Barcelona',weeks:W,km:[[6,10],[7,12],[7,14],[8,16],[9,18],[9,12],[6,3,21.1]],event:'2027-02-14'}];
 const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DNL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const $=i=>document.getElementById(i);
@@ -341,143 +346,132 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmt=d=>`${d.getDate()} ${MN[d.getMonth()]}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date();today.setHours(0,0,0,0);
-const RACE=pd('2027-02-14');
+const P=PROGRAMS[0];
 
-// ---------- dados: lista plana de dias ----------
+// ---------- dias ----------
 const DAYS=[];
-W.forEach((w,i)=>{let r=0;w.d.forEach((x,j)=>{if(!x)return;const d=add(pd(w.s),j);const run=['run','long','race'].includes(x[0]);
-  DAYS.push({id:`a${i}d${j}`,i,j,date:d,type:x[0],title:x[1],desc:x[2]||'',pace:x[3]||'',time:x[4]||'',km:run?KM[i][r++]:0})})});
+P.weeks.forEach((w,i)=>{let r=0;w.d.forEach((x,j)=>{if(!x)return;const d=add(pd(w.s),j);const run=['run','long','race'].includes(x[0]);
+  DAYS.push({id:`a${i}d${j}`,i,j,date:d,type:x[0],title:x[1],desc:x[2]||'',pace:x[3]||'',time:x[4]||'',km:run?P.km[i][r++]:0})})});
 const WORK=DAYS.filter(d=>d.type!=='rest');
 const CIDS=CL.map((c,k)=>`c${k}`),ALL=WORK.map(d=>d.id).concat(CIDS);
 const K='bcn-dias-v1';let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 
 const kmT=d=>d.km?String(d.km).replace('.',',')+' km':'';
-const paceT=d=>d.pace?d.pace+(/^[\d:–→+ ]+$/.test(d.pace)?'/km':''):'';
 const head=d=>d.type==='af'?'Força':d.type==='rest'?'Descanso':kmT(d);
 const tagN={af:'Força',run:'Corrida',long:'Longa',race:'Prova',rest:'Descanso'};
 const kind=d=>{if(d.type==='af')return 'ActiveFlow';if(d.type==='race')return 'Meia maratona';if(d.type==='long')return 'Corrida longa';if(d.type==='rest')return 'Descanso';
   const t=d.title.toLowerCase();return t.includes('séries')?'Séries':t.includes('ritmo de prova')?'Ritmo de prova':t.includes('forte')?'Ritmo forte':t.includes('soltura')?'Soltura':'Corrida fácil'};
 const goal=d=>{
-  if(d.type==='af')return 'ActiveFlow · treino de força';
+  if(d.type==='af')return d.desc&&!d.desc.startsWith('O treino do plano')?'ActiveFlow · '+d.desc.replace(/\.$/,''):'ActiveFlow · treino de força';
   if(d.type==='race')return 'Meia maratona · primeiros 5 km a 6:30';
-  if(d.type==='rest')return 'Recuperar para o próximo treino';
   const t=d.title,k=kind(d),after=t.includes(':')?t.split(':')[1].trim():(t.includes('+')?'+ '+t.split('+')[1].trim():'');
   if(after)return k+' · '+after;
   return k+({'Corrida fácil':' · a conversar','Corrida longa':' · sem pressa','Soltura':' · opcional, bem devagar'}[k]||'');
 };
-const paceStat=d=>{const m=d.pace.match(/^([\d:–]+)\s+(n\S+\s.+)$/);return m?['Ritmo '+m[2].replace(/^n(os|as|o|a) /,(x)=>x),m[1]+'/km']:['Ritmo',paceT(d)]};
+const paceStat=d=>{const m=d.pace.match(/^([\d:–]+)\s+(n\S+\s.+)$/);if(m)return ['Ritmo '+m[2],m[1]+'/km'];return ['Ritmo',d.pace+(/^[\d:–→+ ]+$/.test(d.pace)?'/km':'')]};
 const stats=d=>d.type==='af'?[['Tipo','Força'],['Duração','30 min'],['Onde','ActiveFlow']]:[['Distância',kmT(d)],paceStat(d),['Duração',d.time]];
-const steps=d=>{
-  if(d.type==='af')return [{t:'ActiveFlow',s:d.desc}];
+// partes do treino, só quando há mais do que uma
+const parts=d=>{
+  if(d.type==='race')return [['0–5 km a 6:30'],['5–21,1 km a 6:20',1]];
   const main=d.desc.split(/\.\s*Total/)[0];
-  if(main.includes('→'))return main.split('→').map(x=>x.trim()).filter(Boolean).map((x,k,a)=>({t:x.charAt(0).toUpperCase()+x.slice(1),s:k===0?'Ritmo fácil, ~7:00/km':k===a.length-1?'Bem devagar':paceT(d),m:k>0&&k<a.length-1}));
-  if(d.type==='race')return [{t:'Km 0 → 5 a 6:30/km',s:'Não saias rápido demais'},{t:'Km 5 → 21,1 a 6:20/km',s:'Géis no km 7 e 14',m:true},{t:'Últimos 2 km',s:'Se sobrar força, acelera'}];
-  if(d.title.includes('+')&&/\d+ fácil \+ \d+/.test(d.title)){const m=d.title.match(/(\d+) fácil \+ (\d+)/);return [{t:`${m[1]} km fácil`,s:'7:00/km'},{t:`${m[2]} km em ritmo de prova`,s:'6:20/km',m:true}]}
-  return [{t:`${kmT(d)} a ${paceT(d)}`,s:d.desc,m:true}];
+  if(main.includes('→'))return main.split('→').map(x=>x.trim()).filter(Boolean).map((x,k,a)=>[x.charAt(0).toUpperCase()+x.slice(1),k>0&&k<a.length-1]);
+  const m=d.title.match(/(\d+) fácil \+ (\d+) em ritmo de prova/);if(m)return [[`${m[1]} km fácil`],[`${m[2]} km a 6:20`,1]];
+  const a=d.title.match(/\+ (.+)$/);if(a&&d.type!=='af')return [[`${d.km-0} km fácil`],[a[1].replace('acelerações','acelerações de 20 s'),1]];
+  return null;
 };
 const ICO={
  run:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="14.5" cy="4" r="2.2"/><path d="M13 7.2l-3.6 1.6-1.6 3.4 1.6.8 1.2-2.4 1.3-.5-1.4 5.2-3.5 3.8 1.4 1.3 3.9-4.2.9-2 2.2 2.3V22h1.9v-5.3l-2.6-2.9.8-3 .9 1.5 3.3 1.2.6-1.7-2.7-1-1.5-2.6c-.5-.8-1.6-1.2-2.7-.9z"/></svg>',
  af:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="1.5" y="9" width="3" height="6" rx="1"/><rect x="4.5" y="6.5" width="3.2" height="11" rx="1"/><rect x="7.7" y="11" width="8.6" height="2"/><rect x="16.3" y="6.5" width="3.2" height="11" rx="1"/><rect x="19.5" y="9" width="3" height="6" rx="1"/></svg>',
  race:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
  rest:'',
- ok:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+ ok:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ okL:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 ICO.long=ICO.run;
 const icoCls=d=>d.type==='run'?'':d.type;
-const dLong=d=>`${DNL[(d.date.getDay()+6)%7]}, ${fmt(d.date)}`;
-const dShort=d=>`${DN[(d.date.getDay()+6)%7]}, ${fmt(d.date)}`;
+const wd=d=>(d.getDay()+6)%7;
+const dLong=d=>`${DNL[wd(d.date)]}, ${fmt(d.date)}`;
+const dShort=d=>`${DN[wd(d.date)]}, ${fmt(d.date)}`;
 
 // ---------- foco ----------
 function focusInfo(){
   const t=DAYS.find(d=>+d.date===+today);
-  if(t&&t.type!=='rest')return {d:t,label:'Treino de hoje · '+dLong(t)};
+  if(t&&t.type!=='rest')return {d:t,label:'Atividade de hoje'};
   const n=WORK.find(d=>d.date>today);
   if(!n)return null;
-  if(today<DAYS[0].date)return {d:n,label:'Primeiro treino · '+dLong(n)};
-  const tm=add(today,1);
-  return {d:n,label:'Hoje é descanso · próximo '+(+n.date===+tm?'amanhã':dShort(n))};
+  if(today<DAYS[0].date)return {d:n,label:'Primeira atividade · '+dLong(n)};
+  return {d:n,label:'Hoje é descanso · próxima '+(+n.date===+add(today,1)?'amanhã':dShort(n))};
 }
-const weekOf=date=>{const i=W.findIndex(w=>date>=pd(w.s)&&date<=add(pd(w.s),6));return i<0?(date<pd(W[0].s)?0:W.length-1):i};
+const weekOf=date=>{const i=P.weeks.findIndex(w=>date>=pd(w.s)&&date<=add(pd(w.s),6));return i<0?(date<pd(P.weeks[0].s)?0:P.weeks.length-1):i};
+
+// cartão de uma atividade (hoje e detalhe)
+function actHTML(d,label,sheet){
+  const on=!!S[d.id],pt=d.type!=='rest'?parts(d):null;
+  return `<div class="act ${on?'done':''}"><div class="top2"><div><div class="k">${esc(label)}</div><div class="prog">${esc(P.name)} · semana ${d.i+1}</div></div>
+    ${d.type==='rest'?'':`<button class="chk ${on?'on':''}" data-done="${d.id}" aria-pressed="${on}" aria-label="${on?'Feito. Toca para desmarcar':'Marcar como feito'}">${ICO.okL}</button>`}</div>
+    <div class="hl"><h3>${esc(head(d))}</h3><span class="tag ${icoCls(d)}">${tagN[d.type]}</span></div>
+    ${d.type==='rest'?'<div class="goal g">Descansar também faz parte do treino.</div>':`<div class="goal">${esc(goal(d))}</div>
+    ${pt?`<div class="parts">${pt.map((p,k)=>`${k?'<i>→</i>':''}<span class="${p[1]?'m':''}">${esc(p[0])}</span>`).join('')}</div>`:''}
+    <div class="stats">${stats(d).map(s=>`<div><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}</div>`}</div>`;
+}
 
 // ---------- HOJE ----------
 function renderHoje(){
-  const dd=Math.round((RACE-today)/864e5);
-  $('hNum').textContent=dd>0?dd:dd===0?'Hoje':'✓';
-  $('hL1').textContent=dd>1?'dias':dd===1?'dia':dd===0?'é a prova':'prova';
-  $('hL2').textContent=dd>0?'para a partida':dd===0?'boa corrida!':'concluída';
+  $('todayDate').textContent=`${DNL[wd(today)]}, ${today.getDate()} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][today.getMonth()]}`;
   const f=focusInfo(),wi=f?weekOf(f.d.date):weekOf(today);
-  $('hWk').textContent=`${wi+1}/7`;
-  const c=$('todayCard');
-  if(!f){c.innerHTML='<h3 style="font-size:40px">Plano concluído</h3><p class="g">Parabéns, Barcelona feita.</p>';}
-  else{const d=f.d,on=!!S[d.id];
-    c.innerHTML=`<div class="k">${esc(f.label)}</div>
-      <div class="hl"><h3>${esc(head(d))}</h3><span class="tag ${icoCls(d)}">${tagN[d.type]}</span></div>
-      <div class="goal">${esc(goal(d))}</div>
-      <div class="stats">${stats(d).map(s=>`<div><span>${s[0]}</span><b>${esc(s[1])}</b></div>`).join('')}</div>
-      <div class="acts"><button class="done-btn ${on?'on':''}" data-done="${d.id}" aria-pressed="${on}"><span class="ck">${ICO.ok}</span><span>${on?'Feito':'Marcar feito'}</span></button><button class="det-btn" data-open="${d.id}">Detalhe</button></div>`;}
-  // semana
-  const w=W[wi],st=pd(w.s);
-  $('wkTitle').textContent=`Semana ${wi+1} · ${w.p}`;
+  $('todayCard').innerHTML=f?actHTML(f.d,f.label):'<div class="act"><h3 style="font-size:40px">Sem atividades marcadas</h3><p class="g">Define o próximo objetivo em Objetivos.</p></div>';
+  const w=P.weeks[wi],st=pd(w.s);
   $('strip').innerHTML=w.d.map((x,j)=>{const date=add(st,j);if(!x)return `<button disabled><span class="dn">${DN[j]}</span><span class="dd">${date.getDate()}</span><span class="ic rest"></span></button>`;
     const d=DAYS.find(z=>z.id===`a${wi}d${j}`),done=!!S[d.id];
-    return `<button class="${+date===+today?'now':''}" data-open="${d.id}" aria-label="${dLong(d)}: ${esc(d.type==='rest'?'descanso':head(d)+' '+kind(d))}${done?', feito':''}"><span class="dn">${DN[j]}</span><span class="dd">${date.getDate()}</span><span class="ic ${done?'done':icoCls(d)}">${done?ICO.ok:ICO[d.type]}</span></button>`}).join('');
-  // progresso
-  const n=WORK.filter(d=>S[d.id]).length,p=Math.round(n/WORK.length*100);
-  $('ring').style.setProperty('--p',p);$('ringN').textContent=n;
-  $('progT').textContent=`${n} de ${WORK.length} treinos`;
-  const nl=WORK.find(d=>d.type==='long'&&d.date>=today);
-  $('progS').textContent=nl?`Próxima longa: ${kmT(nl)} · ${dShort(nl)}`:'Falta só a prova';
-  // a seguir
+    return `<button class="${+date===+today?'now':''}" data-open="${d.id}" aria-label="${esc(dLong(d))}: ${esc(d.type==='rest'?'descanso':head(d)+' '+kind(d))}${done?', feito':''}"><span class="dn">${DN[j]}</span><span class="dd">${date.getDate()}</span><span class="ic ${done?'done':icoCls(d)}">${done?ICO.ok:ICO[d.type]}</span></button>`}).join('');
+  const dd=Math.round((pd(P.event)-today)/864e5),n=WORK.filter(d=>S[d.id]).length;
+  $('goalCard').innerHTML=`<span class="ph" aria-hidden="true"></span><span class="gi"><span><span class="lab">Em curso</span><b style="display:block">${esc(P.name)}</b></span>
+    <span class="big">${dd>0?dd:dd===0?'Hoje':'✓'}<small>${dd>1?'dias':dd===1?'dia':dd===0?'é a prova':'concluído'}</small></span>
+    <span><span class="g" style="font-size:13px;display:flex;justify-content:space-between"><span>${n} de ${WORK.length} treinos</span><span>14 fev</span></span><span class="bar" style="display:block;margin-top:6px"><i style="width:${Math.round(n/WORK.length*100)}%"></i></span></span></span>`;
   const after=f?WORK.filter(d=>d.date>f.d.date).slice(0,4):[];
-  $('nextList').innerHTML=after.map(rowHTML).join('')||'<p class="g">Nada mais até à prova.</p>';
+  $('nextList').innerHTML=after.map(rowHTML).join('')||'<p class="g">Nada mais por agora.</p>';
 }
-const rowHTML=d=>{const done=!!S[d.id];return `<button class="row ${done?'done':''}" data-open="${d.id}"><span class="ic ${icoCls(d)}">${ICO[d.type]}</span><span class="tx"><b>${esc(dShort(d))}</b><span>${esc(d.type==='af'?'Força · ActiveFlow 30 min':kind(d))}</span></span><span class="st">${esc(d.type==='af'?'':kmT(d))}</span>${done?`<span class="ok">${ICO.ok}</span>`:'<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>'}</button>`};
+const rowHTML=d=>{const done=!!S[d.id];return `<button class="row" data-open="${d.id}"><span class="ic ${done?'done':icoCls(d)}">${done?ICO.ok:ICO[d.type]}</span><span class="tx"><b>${esc(dShort(d))}</b><span>${esc(d.type==='af'?'Força · ActiveFlow':kind(d))}</span></span><span class="st">${esc(d.type==='af'?'30 min':kmT(d))}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`};
 
 // ---------- PLANO ----------
 let openW=null;
 function renderPlano(){
+  $('planChip').textContent=P.name;
+  $('planSub').textContent=`${P.weeks.length} semanas · ${fmt(DAYS[0].date)} → ${fmt(pd(P.event))}. Toca numa atividade para a ver ou marcar.`;
   const cw=weekOf(focusInfo()?.d.date||today);if(openW===null)openW=cw;
-  $('weeks').innerHTML=W.map((w,i)=>{const st=pd(w.s),days=DAYS.filter(d=>d.i===i),wk=days.filter(d=>d.type!=='rest'),n=wk.filter(d=>S[d.id]).length,first=days[0].date;
-    return `<div class="wcard ${i===openW?'open':''} ${i===cw?'cur':''}"><button data-week="${i}" aria-expanded="${i===openW}"><span class="wn">${i+1}</span><span class="wi"><b>${esc(w.p)}</b><span>${fmt(first)} – ${fmt(add(st,6))} · longa ${String(w.lr).replace('.',',')} km</span></span><span class="wp">${n}/${wk.length}<small>feitos</small></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="body"><div>${w.n?`<div class="note">${esc(w.n)}</div>`:''}<div class="list">${days.map(d=>d.type==='rest'?`<div class="row"><span class="ic rest"></span><span class="tx"><b>${esc(dShort(d))}</b><span>Descanso</span></span></div>`:rowHTML(d)).join('')}</div></div></div></div>`}).join('');
-  $('lr').innerHTML=W.map((w,i)=>`<div class="${w.rc?'rc':(w.lt?'lt':'')}"><span>S${i+1}</span><i style="width:${Math.max(18,w.lr/21.1*100).toFixed(1)}%">${String(w.lr).replace('.',',')} km</i></div>`).join('');
+  $('weeks').innerHTML=P.weeks.map((w,i)=>{const st=pd(w.s),days=DAYS.filter(d=>d.i===i),wk=days.filter(d=>d.type!=='rest'),n=wk.filter(d=>S[d.id]).length;
+    return `<div class="wcard ${i===openW?'open':''} ${i===cw?'cur':''}"><button data-week="${i}" aria-expanded="${i===openW}"><span class="wn">${i+1}</span><span class="wi"><b>${esc(w.p)}</b><span>${fmt(days[0].date)} – ${fmt(add(st,6))} · longa ${String(w.lr).replace('.',',')} km</span></span><span class="wp">${n}/${wk.length}<small>feitos</small></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="body"><div>${w.n?`<div class="note">${esc(w.n)}</div>`:''}<div class="list">${days.map(d=>d.type==='rest'?`<div class="row"><span class="ic rest" style="width:34px;height:34px"></span><span class="tx"><b>${esc(dShort(d))}</b><span>Descanso</span></span></div>`:rowHTML(d)).join('')}</div></div></div></div>`}).join('');
 }
 
-// ---------- PROVA ----------
-function renderProva(){
+// ---------- OBJETIVOS ----------
+function renderObj(){
+  const dd=Math.round((pd(P.event)-today)/864e5);
+  $('gNum').firstChild.textContent=dd>0?dd:dd===0?'Hoje':'✓';$('gNumL').textContent=dd>1?'dias':dd===1?'dia':dd===0?'é a prova':'concluído';
+  $('gProg').textContent=`${WORK.filter(d=>S[d.id]).length}/${WORK.length}`;
+  $('lr').innerHTML=P.weeks.map((w,i)=>`<div class="${w.rc?'rc':(w.lt?'lt':'')}"><span>S${i+1}</span><i style="width:${Math.max(18,w.lr/21.1*100).toFixed(1)}%">${String(w.lr).replace('.',',')} km</i></div>`).join('');
   $('cl').innerHTML=CL.map((c,k)=>`<label><span>${esc(c[0])}<small>${esc(c[1])}</small></span><input type="checkbox" id="c${k}" ${S['c'+k]?'checked':''}></label>`).join('');
   $('clN').textContent=`${CIDS.filter(i=>S[i]).length}/${CL.length}`;
 }
 
-// ---------- DETALHE ----------
+// ---------- folhas ----------
 let sheetId=null,lastFocus=null;
-function openSheet(id){
-  const d=DAYS.find(x=>x.id===id);if(!d)return;sheetId=id;lastFocus=document.activeElement;
-  const on=!!S[id],w=W[d.i];
-  $('sheetBody').innerHTML=`<div class="lab">${esc(dLong(d))} · Semana ${d.i+1}</div>
-    <h3>${esc(head(d))}</h3><span class="tag ${icoCls(d)}">${tagN[d.type]}</span>
-    ${d.type==='rest'?'<p class="g" style="margin-top:14px">Dia de descanso. Descansar também faz parte do treino.</p>':`
-    <p style="font-size:17px;margin:12px 0 0">${esc(goal(d))}</p>
-    <div class="stats">${stats(d).map(s=>`<div><span>${s[0]}</span><b>${esc(s[1])}</b></div>`).join('')}</div>
-    <div class="sh" style="margin-top:4px"><h2 style="font-size:20px">Como fazer</h2></div>
-    <ol class="steps">${steps(d).map(s=>`<li class="${s.m?'main':''}"><b>${esc(s.t)}</b><span>${esc(s.s||'')}</span></li>`).join('')}</ol>
-    ${w.n?`<p class="g" style="font-size:14px;border-left:3px solid var(--or);padding-left:12px">${esc(w.n)}</p>`:''}
-    <div class="acts" style="margin-top:18px"><button class="done-btn ${on?'on':''}" data-done="${id}" aria-pressed="${on}"><span class="ck">${ICO.ok}</span><span>${on?'Feito':'Marcar feito'}</span></button></div>`}`;
-  show($('sheet'));
-}
-function show(el){$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});el.querySelector('.x')?.focus()}
-function closeSheets(){document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);sheetId=null;lastFocus?.focus?.()}
-$('scrim').addEventListener('click',closeSheets);$('sheetX').addEventListener('click',closeSheets);
+function openSheet(id){const d=DAYS.find(x=>x.id===id);if(!d)return;sheetId=id;lastFocus=document.activeElement;
+  $('sheetBody').innerHTML=`<div class="card" style="margin-bottom:6px">${actHTML(d,dLong(d))}</div>`;show($('sheet'))}
+function show(el){$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});(el.querySelector('.x')||el.querySelector('button'))?.focus({preventScroll:true})}
+function closeSheets(){document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);sheetId=null;lastFocus?.focus?.({preventScroll:true})}
+$('scrim').addEventListener('click',closeSheets);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 
 // ---------- marcar ----------
 function toggle(id,btn){
   S[id]=!S[id];keep();save(id,S[id]);
-  if(btn){btn.classList.toggle('on',S[id]);btn.setAttribute('aria-pressed',S[id]);btn.lastElementChild.textContent=S[id]?'Feito':'Marcar feito';btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');try{navigator.vibrate?.(12)}catch(e){}}
-  setTimeout(()=>{renderAll(true);if(sheetId)openSheetSilent()},S[id]?650:200);
+  document.querySelectorAll(`[data-done="${id}"]`).forEach(b=>{b.classList.toggle('on',S[id]);b.setAttribute('aria-pressed',S[id]);b.setAttribute('aria-label',S[id]?'Feito. Toca para desmarcar':'Marcar como feito');b.closest('.act')?.classList.toggle('done',S[id])});
+  if(btn){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
+  try{navigator.vibrate?.(12)}catch(e){}
+  setTimeout(()=>{renderHoje();renderPlano();renderObj()},700);
 }
-function openSheetSilent(){const id=sheetId,b=$('sheetBody').querySelector('.done-btn');if(b){const on=!!S[id];b.classList.toggle('on',on);b.lastElementChild.textContent=on?'Feito':'Marcar feito'}}
 document.addEventListener('click',e=>{
   const dn=e.target.closest('[data-done]');if(dn){toggle(dn.dataset.done,dn);return}
   const op=e.target.closest('[data-open]');if(op){openSheet(op.dataset.open);return}
@@ -486,12 +480,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const id=e.target.id;if(!CIDS.includes(id))return;S[id]=e.target.checked;keep();save(id,S[id]);$('clN').textContent=`${CIDS.filter(i=>S[i]).length}/${CL.length}`});
 
 // ---------- navegação ----------
-const VIEWS=['hoje','plano','prova'];
+const VIEWS=['hoje','plano','objetivos'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoje';
-  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);t.toggleAttribute('aria-current',x===v);if(x===v)t.setAttribute('aria-current','page')});
-  scrollTo({top:0})}
+  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});scrollTo({top:0})}
 addEventListener('hashchange',route);
-function renderAll(){renderHoje();renderPlano();renderProva()}
+function renderAll(){renderHoje();renderPlano();renderObj()}
 renderAll();route();
 
 // ---------- Supabase ----------
@@ -525,7 +518,7 @@ if(sb){
     $('lmsg').textContent=error?error.message:(data.session?'':'Conta criada. Abre o email de confirmação, depois volta aqui e carrega em Entrar.')});
   $('out').addEventListener('click',()=>sb.auth.signOut());
   $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('tok').textContent);$('cmsg').textContent='Copiado ✓'}catch(e){$('cmsg').textContent='Seleciona o código e copia à mão.'}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(+new Date().setHours(0,0,0,0)!==+today)location.reload();else pull()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){const n=new Date();n.setHours(0,0,0,0);if(+n!==+today)location.reload();else pull()}});
 }else dot('off');
 }
 </script>

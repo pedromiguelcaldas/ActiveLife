@@ -1,6 +1,6 @@
 {
-  "name": "Half Marathon Barcelona",
-  "short_name": "Barcelona",
+  "name": "ActiveLife",
+  "short_name": "ActiveLife",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
