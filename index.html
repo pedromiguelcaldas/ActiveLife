@@ -77,6 +77,13 @@ main{padding-top:6px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .stats span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
 .stats b{font-size:17px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}
+.steps{list-style:none;margin:14px 0 2px;padding:0}
+.steps li{position:relative;padding:0 0 11px 24px;font-size:14.5px;line-height:1.35}
+.steps li::before{content:"";position:absolute;left:2px;top:5px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);box-sizing:border-box;z-index:1}
+.steps li::after{content:"";position:absolute;left:6.25px;top:15px;bottom:-4px;width:1.5px;background:var(--line)}
+.steps li:last-child{padding-bottom:0}.steps li:last-child::after{display:none}
+.steps li.m{font-weight:600}.steps li.m::before{background:var(--or);border-color:var(--or)}
+.stats span{white-space:nowrap}
 .parts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
 .parts span{font-size:13px;background:var(--bg);border-radius:99px;padding:5px 11px}
 .parts span.m{background:var(--ink);color:var(--bg)}
@@ -94,12 +101,11 @@ main{padding-top:6px}
 .tcard::before,.tcard::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(26px);pointer-events:none}
 .tcard::before{width:240px;height:170px;left:-110px;bottom:-80px;background:radial-gradient(closest-side,var(--or),transparent);opacity:.6}
 .tcard::after{width:260px;height:180px;right:-120px;bottom:-110px;background:radial-gradient(closest-side,var(--or),transparent);opacity:.5}
-.tcard .ph{position:relative;min-height:176px;padding:16px 18px 40px;background:#5a8fb0 url(hero.jpg) 58% 28%/cover;color:#fff}
-.tcard .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 45%,var(--card) 100%)}
+.tcard{box-shadow:none;--img:url(hero.jpg);--pos:center top;--tint:rgba(0,0,0,.3);background:linear-gradient(180deg,var(--tint),rgba(0,0,0,0) 120px) top/100% 240px no-repeat,linear-gradient(180deg,rgba(0,0,0,0) 70px,var(--card) 212px) top/100% 240px no-repeat,var(--img) var(--pos)/100% auto no-repeat,var(--card)}
+.tcard.af{--img:url(gym.jpg)}
+.tcard.rest{--img:url(rest.jpg);--tint:rgba(0,0,0,.5)}
+.tcard .ph{position:relative;min-height:176px;padding:16px 18px 40px;color:#fff}
 .tcard .ph>*{position:relative;z-index:1}
-.tcard .ph.af{background:#1d2a30 url(gym.jpg) 55% 40%/cover}
-.tcard .ph.rest::after{background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.08) 50%,var(--card) 100%)}
-.tcard .ph.rest{background:#55613f url(rest.jpg) 30% 45%/cover}
 .tcard .when{color:rgba(255,255,255,.88)}
 .tcard .cd{font-size:38px}
 .tcard .chk{border-color:#fff;background:rgba(255,255,255,.12)}
@@ -846,8 +852,8 @@ function actHTML(d,when,n,compact){
   return `<div class="act ${on?'done':''}">${top}
     <div class="body">${compact?'':`<div class="pl">${esc(P.name)} · semana ${d.i+1}</div>`}<div class="hl">${esc(head(d))}</div>
       ${d.type==='rest'?'<div class="gl g">Descansar também faz parte do treino. Marca quando o dia acabar.</div>':`<div class="gl"><span class="tag ${icoCls(d)}">${tagN[d.type]}</span><span>${esc(d.type==='af'?'ActiveFlow':goal(d).replace(/^[^·]+· /,''))}</span></div>
-      ${pt?`<div class="parts">${pt.map((p,k)=>`${k?'<i>→</i>':''}<span class="${p[1]?'m':''}">${esc(p[0])}</span>`).join('')}</div>`:''}
-      <div class="stats">${stats(d).map(s=>`<div><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>`).join('')}</div>`}</div></div>`;
+      ${pt?`<ol class="steps">${pt.map(p=>`<li class="${p[1]?'m':''}">${esc(p[0])}</li>`).join('')}</ol>`:''}
+      <div class="stats">${stats(d).map(s=>`<div><span>${esc(s[0].replace(/^Ritmo .+/,'Ritmo'))}</span><b>${esc(s[1])}</b></div>`).join('')}</div>`}</div></div>`;
 }
 const rowHTML=d=>{const on=!!S[d.id],rest=d.type==='rest';
   const ttl=rest?'Descanso':d.type==='af'?'Força · ActiveFlow':`${kmT(d)} · ${kind(d)}`;
@@ -897,6 +903,7 @@ const newWeekDue=v=>(F.lastWeek||'')!==v.wk&&today>=add(v.pl.mon,-7);
 // ---------- HOME ----------
 function renderHome(){
   const f=focusInfo();
+  $('hAct').className='card act tcard'+(f&&(f.d.type==='af'||f.d.type==='rest')?' '+f.d.type:'');
   $('hAct').innerHTML=f?actHTML(f.d,f.when,f.n):'<div class="act"><div class="when">Treino</div><div class="cd">Plano concluído</div></div>';
   $('hPro').innerHTML=proHTML(TK,'Proteína de hoje',1);
   const mon=add(today,-wd(today));let tDone=0,tDue=0,pHit=0,pDays=0;
