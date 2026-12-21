@@ -1078,7 +1078,7 @@ document.addEventListener('click',e=>{
 });
 $('scrim').addEventListener('click',closeSheets);
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('input,textarea,select'))e.preventDefault();lastTouch=n},{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('input,textarea,select,.tabbar'))e.preventDefault();lastTouch=n},{passive:false});
 // arrastar a gaveta para baixo para fechar
 document.querySelectorAll('.sheet').forEach(el=>{let y0=null,dy=0,t0=0,fromTop=false;
   el.addEventListener('touchstart',e=>{fromTop=!!e.target.closest('.grabz')||el.scrollTop<=0;if(!fromTop)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
@@ -1108,6 +1108,8 @@ function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:h==='novas
   $('pageTitle').innerHTML=TITLES[v];document.body.classList.toggle('ishome',v==='home');scrollTo({top:0});
   if(h==='novasemana'){location.replace('#compras');setTimeout(openNewWeek,300)}}
 addEventListener('hashchange',route);
+// tocar no separador onde já estás leva ao topo
+document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-current')==='page'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}));
 function renderAll(){renderHome();renderTreino();renderComida();renderCompras()}
 renderAll();route();
 
