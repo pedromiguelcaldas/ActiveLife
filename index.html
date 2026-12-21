@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ActiveLife</title>
 <meta name="description" content="ActiveLife: o treino, a proteína do dia, o objetivo e as compras da semana.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efefed,#111110);--ink:light-dark(#111,#efefed);--mute:light-dark(#76746f,#8d8b86);--line:light-dark(#d9d7d2,#2c2b29);--card:light-dark(#fafaf8,#1b1a19);--or:#ff5b14;--tab:72px;--gap:12px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
+html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",Helvetica,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 24px);font-variant-numeric:tabular-nums}
 body::before{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.18;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 [hidden]{display:none!important}
@@ -152,7 +152,9 @@ main{padding-top:6px}
 .ntf .na{flex:none;background:var(--bg);color:var(--ink);border-radius:99px;padding:0 14px;min-height:34px;font-size:12.5px;font-weight:700;text-align:center}
 .ntf .nx{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;opacity:.6}
 /* toast */
-.toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);opacity:0;z-index:70;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.2);transition:all .3s cubic-bezier(.2,.9,.3,1)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);opacity:0;z-index:70;display:flex;max-width:calc(100vw - 32px);align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.2);transition:all .3s cubic-bezier(.2,.9,.3,1)}
+#toastTx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast button{flex:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast button{background:var(--or);color:#111;border-radius:99px;padding:0 14px;min-height:34px;font-weight:700;font-size:13px}
 /* linhas da semana com marcação rápida */
@@ -475,11 +477,11 @@ main{padding-top:6px}
 .acc .msg{font-size:14px;color:var(--mute);min-height:1.4em}
 .acc code{font-size:13px;background:var(--card);border-radius:12px;padding:12px;display:block;word-break:break-all}
 .swr{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
-.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .25s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-.sw:checked{background:var(--or)}
+.acc .sw,.sw{appearance:none;min-height:0;padding:0;box-sizing:border-box;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;border:0;background:rgba(120,120,128,.18);position:relative;flex:none;margin:0;cursor:pointer;outline:none;transition:background .25s ease}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.04);transition:transform .25s cubic-bezier(.3,1.3,.6,1)}
+.acc .sw:checked,.sw:checked{background:#34c759}
 .sw:checked::after{transform:translateX(20px)}
-.sw:disabled{opacity:.4}
+.sw:disabled{opacity:.5;cursor:default}
 .acc .st{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px}
 .acc .st i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
 .acc .st i.ok{background:#2fb36b}
@@ -1031,6 +1033,7 @@ function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=
 function hideToast(){const t=$('toast');t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.hidden=true},300);undoFn=null}
 $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()});
 function toggle(id,btn,silent){S[id]=!S[id];keep();save(id,S[id]);
+  if(btn&&btn.closest('.sheet')&&S[id])setTimeout(closeSheets,350);
   const dd=DAYS.find(z=>z.id===id);
   if(dd&&S[id]&&!silent)toast(dd.type==='rest'?'Descanso cumprido':`Treino feito · ${head(dd)}`,()=>toggle(id,null,true));
   document.querySelectorAll(`[data-done="${id}"]`).forEach(b=>{b.classList.toggle('on',S[id]);b.setAttribute('aria-pressed',S[id]);b.setAttribute('aria-label',S[id]?'Feito. Toca para desmarcar':'Marcar treino como feito');b.closest('.act')?.classList.toggle('done',S[id])});
@@ -1059,13 +1062,15 @@ document.addEventListener('click',e=>{
   if(d.tseg){tseg=d.tseg;renderTreino();return}
   if(d.cseg){cseg=d.cseg;renderComida();return}
   if(d.stock){if(t.classList.contains('jt')){const p0=d.stock,v0=shopView(),prev=(v0.ov||{})[p0];setStock(p0,'tenho',t);
-    toast(`${FOOD.C[p0].n.split(' (')[0]} · já tens em casa`,()=>{const v=shopView();F.stock[v.wk]={...(F.stock[v.wk]||{})};if(prev)F.stock[v.wk][p0]=prev;else delete F.stock[v.wk][p0];keep();saveKV('stock',F.stock);renderCompras();renderHome()});return}
+    toast(`Já tens em casa · ${FOOD.C[p0].n.split(' (')[0]}`,()=>{const v=shopView();F.stock[v.wk]={...(F.stock[v.wk]||{})};if(prev)F.stock[v.wk][p0]=prev;else delete F.stock[v.wk][p0];keep();saveKV('stock',F.stock);renderCompras();renderHome()});return}
   setStock(d.stock,d.v,t);return}
   if(d.newweek){openNewWeek();return}
   if(d.nw){window._nw[d.nw]=d.v;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.nwok){const v=shopView();F.stock=F.stock||{};F.stock[v.wk]={...window._nw};F.bought={...F.checked};F.checked={};F.lastWeek=v.wk;keep();saveKV('stock',F.stock);saveKV('compras',F.checked);saveKV('semana',{w:v.wk,b:F.bought});closeSheets();renderCompras();renderHome();return}
 });
 $('scrim').addEventListener('click',closeSheets);
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('input,textarea,select'))e.preventDefault();lastTouch=n},{passive:false});
 // arrastar a gaveta para baixo para fechar
 document.querySelectorAll('.sheet').forEach(el=>{let y0=null,dy=0,t0=0,fromTop=false;
   el.addEventListener('touchstart',e=>{fromTop=!!e.target.closest('.grabz')||el.scrollTop<=0;if(!fromTop)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
