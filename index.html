@@ -116,6 +116,11 @@ main{padding-top:6px}
 .tcard .body{margin-top:-14px;padding:0 18px 18px;border-top:0;position:relative}
 .tcard .pl{margin:0 0 8px}
 .tcard .stats{padding-top:12px;border-top:1px solid var(--line)}
+/* troca do cartão do treino */
+#hAct{transition:opacity .32s ease,transform .32s cubic-bezier(.4,0,.6,1),filter .32s ease}
+#hAct.out{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(4px)}
+#hAct.in{animation:cardin .6s cubic-bezier(.2,.9,.3,1)}
+@keyframes cardin{0%{opacity:0;transform:translateY(18px) scale(.97);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
 /* proteína */
 .pro{overflow:hidden}
 .fimg{position:relative;margin:-18px -18px 8px;min-height:178px;background:#6b4a32 url(food.jpg) center 58%/cover;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px 18px;color:#fff}
@@ -918,8 +923,10 @@ const newWeekDue=v=>(F.lastWeek||'')!==v.wk&&today>=add(v.pl.mon,-7);
 // ---------- HOME ----------
 function renderHome(){
   const f=focusInfo();
+  const fid=f?f.d.id:'',chg=window._fid!==undefined&&window._fid!==fid;window._fid=fid;
   $('hAct').className='card act tcard'+(f&&(f.d.type==='af'||f.d.type==='rest')?' '+f.d.type:'');
   $('hAct').innerHTML=f?actHTML(f.d,f.when,f.n):'<div class="act"><div class="when">Treino</div><div class="cd">Plano concluído</div></div>';
+  if(chg){const el=$('hAct');el.classList.remove('out');void el.offsetWidth;el.classList.add('in');setTimeout(()=>el.classList.remove('in'),650)}
   $('hPro').innerHTML=proHTML(TK,'Proteína de hoje',1);
   const mon=add(today,-wd(today));let tDone=0,tDue=0,pHit=0,pDays=0;
   $('strip').innerHTML=[...Array(7)].map((_,j)=>{const date=add(mon,j),k=dkey(date),d=dayAt(k),p=dayP(k),past=date<today,isT=k===TK;
@@ -1029,7 +1036,7 @@ function openNewWeek(){const v=shopView(),items=v.items.filter(r=>r.dur);
 
 // ---------- ações ----------
 let toastT=null,undoFn=null;
-function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=undo;$('toastUndo').hidden=!undo;t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(hideToast,2600)}
+function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=undo;$('toastUndo').hidden=!undo;t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(hideToast,3500)}
 function hideToast(){const t=$('toast');t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.hidden=true},300);undoFn=null}
 $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()});
 function toggle(id,btn,silent){S[id]=!S[id];keep();save(id,S[id]);
@@ -1039,7 +1046,8 @@ function toggle(id,btn,silent){S[id]=!S[id];keep();save(id,S[id]);
   document.querySelectorAll(`[data-done="${id}"]`).forEach(b=>{b.classList.toggle('on',S[id]);b.setAttribute('aria-pressed',S[id]);b.setAttribute('aria-label',S[id]?'Feito. Toca para desmarcar':'Marcar treino como feito');b.closest('.act')?.classList.toggle('done',S[id])});
   if(btn){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   try{navigator.vibrate?.(12)}catch(e){}
-  setTimeout(renderAll,650)}
+  if(btn&&btn.closest('#hAct'))setTimeout(()=>$('hAct').classList.add('out'),380);
+  setTimeout(renderAll,700)}
 function setMeal(k,s,r){F.days[k]={...(F.days[k]||{})};if(r)F.days[k][s]={r:r.id,n:r.name,p:FOOD.prot(r)};else delete F.days[k][s];keep();saveKV('dia:'+k,F.days[k]);renderAll()}
 function setStock(p,val,btn){const inHome=btn&&btn.closest('#shHome'),y=inHome?btn.getBoundingClientRect().top:null;
   const v=shopView();F.stock=F.stock||{};F.stock[v.wk]={...(F.stock[v.wk]||{}),[p]:val};keep();saveKV('stock',F.stock);
