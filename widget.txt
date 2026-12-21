@@ -1,9 +1,10 @@
 // ActiveLife · widgets para a Scriptable
 // Na primeira vez que correres o script na Scriptable, ele pede o teu código (Conta → Copiar código) e guarda-o.
-// Parameter do widget (opcional):
-//   vazio      → treino (pequeno/médio), tudo (grande), proteína (ecrã bloqueado redondo), hoje (ecrã bloqueado retangular)
-//   proteina   → widget da proteína
-//   barcelona  → contagem para a prova (ecrã bloqueado redondo)
+// Não precisas de Parameter: o widget escolhe o que mostrar pelo nome do script.
+//   "ActiveLife"            → treino (pequeno e médio), tudo (grande), treino de hoje (ecrã bloqueado)
+//   "ActiveLife Proteína"   → proteína (pequeno, médio e ecrã bloqueado)
+//   "ActiveLife Barcelona"  → dias para a prova (ecrã bloqueado redondo)
+// (Se preferires, o Parameter "proteina" ou "barcelona" continua a funcionar.)
 
 const SITE = "https://pedromiguelcaldas.github.io/ActiveLife/";
 const SB = "https://mdhfugonrlhppnqfxqkg.supabase.co";
@@ -15,7 +16,8 @@ const WHITE = Color.white();
 const PARAM = ((typeof args !== "undefined" && args.widgetParameter) || "").trim().split(/\s+/).filter(Boolean);
 const eCodigo = x => /^[0-9a-f-]{36}$/i.test(x || "");
 let CODIGO = PARAM.find(eCodigo) || (Keychain.contains("activelife-codigo") ? Keychain.get("activelife-codigo") : "");
-const MODO = (PARAM.find(x => !eCodigo(x)) || "").toLowerCase();
+const NOME = (typeof Script !== "undefined" && Script.name ? Script.name() : "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const MODO = (PARAM.find(x => !eCodigo(x)) || (NOME.includes("prote") ? "proteina" : NOME.includes("barcelona") ? "barcelona" : "")).toLowerCase();
 if (PARAM.find(eCodigo)) Keychain.set("activelife-codigo", CODIGO);
 if (!CODIGO && config.runsInApp) { // primeira vez: pede o código e guarda-o no iPhone
   const a = new Alert(); a.title = "ActiveLife"; a.message = "Cola o teu código (na app: Conta → Copiar código). Fica guardado neste iPhone.";
@@ -268,6 +270,7 @@ function bloqueado() {
   if (FAM === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
     if (MODO === "barcelona") { w.url = SITE + "#treino"; const r = linha(w); r.addSpacer(); txt(r, FALTAM, 20, { peso: "semibold" }); r.addSpacer(); const r2 = linha(w); r2.addSpacer(); txt(r2, "dias", 9, { op: 0.8 }); r2.addSpacer(); return w; }
+    if (MODO !== "proteina") { w.url = SITE; const tp = !foco ? "✓" : foco.type === "rest" ? "–" : foco.type === "af" ? "F" : foco.head.replace(" km", ""); const r = linha(w); r.addSpacer(); txt(r, tp, 20, { peso: "semibold" }); r.addSpacer(); const r2 = linha(w); r2.addSpacer(); txt(r2, !foco ? "" : foco.type === "rest" ? "descanso" : foco.type === "af" ? "força" : "km", 9, { op: 0.8 }); r2.addSpacer(); return w; }
     w.url = SITE + "#comida"; w.backgroundImage = anelProteina(76);
     const r = linha(w); r.addSpacer(); txt(r, P, 20, { peso: "semibold" }); r.addSpacer();
     const r2 = linha(w); r2.addSpacer(); txt(r2, `de ${META} g`, 8, { op: 0.8 }); r2.addSpacer(); return w;
