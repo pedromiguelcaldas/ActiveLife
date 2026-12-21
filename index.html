@@ -444,7 +444,10 @@ main{padding-top:6px}
 .sheet.on{transform:none}
 .sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .sheet .x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;z-index:2}
-.shh{padding-right:52px;margin-bottom:12px}
+.shh{margin-bottom:12px}
+.sheet .grab{width:42px;height:5px;margin:0 auto 6px;touch-action:none}
+.sheet .grabz{padding:6px 0 8px;margin-top:-10px;cursor:grab;touch-action:none}
+.sheet.drag{transition:none}
 .shh h3{font-size:26px;line-height:1.1;margin-top:4px}
 .back{font-size:14px;font-weight:600;color:var(--mute);padding:8px 0}
 .ing{list-style:none;padding:0;margin:0}
@@ -471,14 +474,20 @@ main{padding-top:6px}
 .acc input{font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:50px}
 .acc .msg{font-size:14px;color:var(--mute);min-height:1.4em}
 .acc code{font-size:13px;background:var(--card);border-radius:12px;padding:12px;display:block;word-break:break-all}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .25s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.sw:checked{background:var(--or)}
+.sw:checked::after{transform:translateX(20px)}
+.sw:disabled{opacity:.4}
 .acc .st{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px}
 .acc .st i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
 .acc .st i.ok{background:#2fb36b}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastTx"></span><button id="toastUndo">Anular</button></div>
 <div class="scrim" id="scrim" hidden></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalhe" hidden><div class="grab"></div><button class="x" data-close aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wrap" id="sheetBody"></div></div>
-<div class="sheet acc" id="accSheet" role="dialog" aria-modal="true" aria-label="Conta" hidden><div class="grab"></div><button class="x" data-close aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wrap">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalhe" hidden><div class="grabz"><div class="grab"></div></div><div class="wrap" id="sheetBody"></div></div>
+<div class="sheet acc" id="accSheet" role="dialog" aria-modal="true" aria-label="Conta" hidden><div class="grabz"><div class="grab"></div></div><div class="wrap">
   <h3 style="font-size:28px;margin-bottom:6px">Conta</h3>
   <div class="st"><i id="syncDot"></i><span id="syncTxt">Sem sessão</span></div>
   <p class="g" style="margin:0 0 16px">Com sessão iniciada, o treino, as refeições e as compras ficam guardados e aparecem no telemóvel, no computador e no widget.</p>
@@ -490,11 +499,11 @@ main{padding-top:6px}
   </form>
   <div class="in" id="logged" hidden>
     <div class="msg" id="who"></div>
-    <div><b>Código do widget</b><p class="msg" style="margin:4px 0 8px">Cola no campo Parameter do widget da Scriptable.</p><code id="tok">…</code></div>
+    <div><b>Código do widget</b><p class="msg" style="margin:4px 0 8px">Na Scriptable, o script ActiveLife pede-o na primeira vez que o corres.</p><code id="tok">…</code></div>
     <div class="bts" style="margin-top:4px"><button type="button" id="copy">Copiar código</button><button type="button" class="o" id="out">Sair</button></div>
     <div class="msg" id="cmsg"></div>
+    <div style="margin-top:14px"><label class="swr" id="pushRow"><b>Notificações no iPhone</b><input type="checkbox" role="switch" id="pushT" class="sw"></label><p class="msg" id="pmsg" style="margin:4px 0 8px">…</p></div>
     <div style="margin-top:14px"><b>Recomeçar do zero</b><p class="msg" style="margin:4px 0 8px">Apaga os treinos marcados, as refeições e as compras, aqui e na tua conta. A conta, o código do widget e as notificações ficam.</p><div class="bts" style="margin-top:0"><button type="button" class="o" id="reset">Apagar tudo e recomeçar</button></div><div class="msg" id="rmsg"></div></div>
-    <div style="margin-top:14px"><b>Notificações no iPhone</b><p class="msg" id="pmsg" style="margin:4px 0 8px">…</p><div class="bts" style="margin-top:0"><button type="button" class="o" id="pushOn">Ativar notificações</button></div></div>
   </div>
 </div></div>
 
@@ -986,8 +995,8 @@ function renderCompras(){
 
 // ---------- folhas ----------
 let lastFocus=null,pickCtx=null,dayCtx=null;
-function show(el){$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});el.querySelector('.x')?.focus({preventScroll:true})}
-function closeSheets(){document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);pickCtx=null;dayCtx=null;lastFocus?.focus?.({preventScroll:true})}
+function show(el){$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
+function closeSheets(){document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('drag');el.style.transform='';el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);pickCtx=null;dayCtx=null;lastFocus?.focus?.({preventScroll:true})}
 function sheet(html){lastFocus=lastFocus||document.activeElement;$('sheetBody').innerHTML=html;$('sheet').scrollTop=0;if($('sheet').hidden)show($('sheet'))}
 function recipeHTML(r){return `<div class="bh">Ingredientes${r.cat==='sopa'?' · 4 tigelas':''}</div><ul class="ing">${Object.entries(r.ing).filter(([x,q])=>FOOD.C[x]&&q).map(([x,q])=>`<li><span>${esc(FOOD.C[x].n)}</span><b>${esc(FOOD.hq(x,q))}</b></li>`).join('')}</ul><div class="bh">Como fazer</div><ol class="how">${r.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${r.note?`<p class="note">${esc(r.note)}</p>`:''}`}
 function openRecipe(id,ctx){const r=FOOD.byId(id);if(!r)return;
@@ -1018,7 +1027,7 @@ function openNewWeek(){const v=shopView(),items=v.items.filter(r=>r.dur);
 
 // ---------- ações ----------
 let toastT=null,undoFn=null;
-function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=undo;$('toastUndo').hidden=!undo;t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(hideToast,5000)}
+function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=undo;$('toastUndo').hidden=!undo;t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(hideToast,2600)}
 function hideToast(){const t=$('toast');t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.hidden=true},300);undoFn=null}
 $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()});
 function toggle(id,btn,silent){S[id]=!S[id];keep();save(id,S[id]);
@@ -1049,12 +1058,23 @@ document.addEventListener('click',e=>{
   if(d.week){const i=+d.week;openW=openW===i?-1:i;document.querySelectorAll('.wcard').forEach((c,k)=>{c.classList.toggle('open',k===openW);c.firstElementChild.setAttribute('aria-expanded',k===openW)});return}
   if(d.tseg){tseg=d.tseg;renderTreino();return}
   if(d.cseg){cseg=d.cseg;renderComida();return}
-  if(d.stock){setStock(d.stock,d.v,t);return}
+  if(d.stock){if(t.classList.contains('jt')){const p0=d.stock,v0=shopView(),prev=(v0.ov||{})[p0];setStock(p0,'tenho',t);
+    toast(`${FOOD.C[p0].n.split(' (')[0]} · já tens em casa`,()=>{const v=shopView();F.stock[v.wk]={...(F.stock[v.wk]||{})};if(prev)F.stock[v.wk][p0]=prev;else delete F.stock[v.wk][p0];keep();saveKV('stock',F.stock);renderCompras();renderHome()});return}
+  setStock(d.stock,d.v,t);return}
   if(d.newweek){openNewWeek();return}
   if(d.nw){window._nw[d.nw]=d.v;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.nwok){const v=shopView();F.stock=F.stock||{};F.stock[v.wk]={...window._nw};F.bought={...F.checked};F.checked={};F.lastWeek=v.wk;keep();saveKV('stock',F.stock);saveKV('compras',F.checked);saveKV('semana',{w:v.wk,b:F.bought});closeSheets();renderCompras();renderHome();return}
 });
 $('scrim').addEventListener('click',closeSheets);
+// arrastar a gaveta para baixo para fechar
+document.querySelectorAll('.sheet').forEach(el=>{let y0=null,dy=0,t0=0,fromTop=false;
+  el.addEventListener('touchstart',e=>{fromTop=!!e.target.closest('.grabz')||el.scrollTop<=0;if(!fromTop)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+  el.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
+    if(dy<=0||(el.scrollTop>0&&!e.target.closest('.grabz'))){if(dy<0){y0=null;el.classList.remove('drag');el.style.transform=''}return}
+    e.preventDefault();el.classList.add('drag');el.style.transform=`translateY(${dy}px)`;$('scrim').style.opacity=String(Math.max(0,1-dy/400))},{passive:false});
+  el.addEventListener('touchend',()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;el.classList.remove('drag');$('scrim').style.opacity='';
+    if(dy>110||v>0.6)closeSheets();else el.style.transform=''});
+});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='pq'&&pickCtx){pickCtx.q=e.target.value;$('plist').innerHTML=pickHTML()}
@@ -1085,17 +1105,18 @@ const VAPID='BAFS676Wvh2rWUZ5tLDtizSg-sjYnmeLR_CGve0M8HHqHmz3DEOc7bogTUS6mJkM_yH
 const b64u=x=>{const p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;pushState()}).catch(()=>{});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-async function pushState(){const m=$('pmsg'),b=$('pushOn');if(!m)return;
-  if(!('PushManager' in window)||!('Notification' in window)){m.textContent=/iPhone|iPad/.test(navigator.userAgent)&&!standalone()?'Abre a ActiveLife a partir do ícone no ecrã principal (no Safari: Partilhar → Adicionar ao ecrã principal) e volta aqui.':'Este navegador não recebe notificações.';b.hidden=true;return}
-  b.hidden=false;const sub=swReg&&await swReg.pushManager.getSubscription();
-  if(Notification.permission==='granted'&&sub){m.textContent='Ativas. De manhã recebes o treino do dia, ao fim do dia a proteína e, ao domingo, a lista de compras.';b.textContent='Voltar a ligar'}
-  else if(Notification.permission==='denied'){m.textContent='Estão bloqueadas. Ativa-as em Definições → Notificações → ActiveLife.';b.hidden=true}
-  else{m.textContent='Recebe o treino do dia, a proteína e as compras na central de notificações.';b.textContent='Ativar notificações'}}
-async function pushOn(){const m=$('pmsg');if(!user){m.textContent='Entra primeiro na tua conta.';return}
+async function pushState(){const m=$('pmsg'),t=$('pushT');if(!m)return;
+  if(!('PushManager' in window)||!('Notification' in window)){t.checked=false;t.disabled=true;m.textContent=/iPhone|iPad/.test(navigator.userAgent)&&!standalone()?'Abre a ActiveLife a partir do ícone no ecrã principal (no Safari: Partilhar → Adicionar ao ecrã principal).':'Este navegador não recebe notificações. Funcionam no iPhone, na app do ecrã principal.';return}
+  t.disabled=false;const sub=swReg&&await swReg.pushManager.getSubscription();const on=Notification.permission==='granted'&&!!sub;t.checked=on;
+  if(Notification.permission==='denied'){t.disabled=true;m.textContent='Bloqueadas no iPhone. Ativa-as em Definições → Notificações → ActiveLife.'}
+  else m.textContent=on?'De manhã recebes o treino do dia, ao fim do dia a proteína e, ao domingo, as compras.':'Desligadas.'}
+async function pushOn(){const m=$('pmsg');if(!user){m.textContent='Entra primeiro na tua conta.';pushState();return}
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){pushState();return}
     const reg=swReg||await navigator.serviceWorker.ready;
     const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-    await saveKV('push',sub.toJSON());m.textContent='Feito ✓ As notificações estão ativas.'}catch(e){m.textContent='Não foi possível ativar: '+e.message}}
+    await saveKV('push',sub.toJSON());pushState()}catch(e){m.textContent='Não foi possível ligar: '+e.message;pushState()}}
+async function pushOff(){try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+    if(sb&&user)await sb.from('kv').delete().eq('user_id',user.id).eq('k','push')}catch(e){}pushState()}
 
 // ---------- Supabase ----------
 const SB_URL='https://mdhfugonrlhppnqfxqkg.supabase.co',SB_KEY='sb_publishable_ciIZcZE4j__G0RRhX3b-wg_D_QB0RVt';
@@ -1122,7 +1143,7 @@ async function token(){let {data}=await sb.from('widget_tokens').select('token')
   $('tok').textContent=data?data.token:'Não foi possível gerar o código.'}
 function showAcc(){$('login').hidden=!!user;$('logged').hidden=!user;if(user){$('who').textContent='Entraste como '+user.email+'.';token();pull()}else dot('off')}
 $('accBtn').addEventListener('click',()=>{lastFocus=$('accBtn');show($('accSheet'));pushState()});
-$('pushOn').addEventListener('click',pushOn);
+$('pushT').addEventListener('change',e=>{e.target.checked?pushOn():pushOff()});
 let resetArm=0;
 $('reset').addEventListener('click',async()=>{const b=$('reset'),m=$('rmsg');
   if(!resetArm){resetArm=1;b.textContent='Toca outra vez para confirmar';b.style.borderColor='var(--or)';b.style.color='var(--or)';m.textContent='';setTimeout(()=>{if(resetArm===1){resetArm=0;b.textContent='Apagar tudo e recomeçar';b.style.borderColor='';b.style.color=''}},5000);return}
