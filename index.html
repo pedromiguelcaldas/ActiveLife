@@ -493,6 +493,7 @@ main{padding-top:6px}
     <div><b>Código do widget</b><p class="msg" style="margin:4px 0 8px">Cola no campo Parameter do widget da Scriptable.</p><code id="tok">…</code></div>
     <div class="bts" style="margin-top:4px"><button type="button" id="copy">Copiar código</button><button type="button" class="o" id="out">Sair</button></div>
     <div class="msg" id="cmsg"></div>
+    <div style="margin-top:14px"><b>Recomeçar do zero</b><p class="msg" style="margin:4px 0 8px">Apaga os treinos marcados, as refeições e as compras, aqui e na tua conta. A conta, o código do widget e as notificações ficam.</p><div class="bts" style="margin-top:0"><button type="button" class="o" id="reset">Apagar tudo e recomeçar</button></div><div class="msg" id="rmsg"></div></div>
     <div style="margin-top:14px"><b>Notificações no iPhone</b><p class="msg" id="pmsg" style="margin:4px 0 8px">…</p><div class="bts" style="margin-top:0"><button type="button" class="o" id="pushOn">Ativar notificações</button></div></div>
   </div>
 </div></div>
@@ -1122,6 +1123,15 @@ async function token(){let {data}=await sb.from('widget_tokens').select('token')
 function showAcc(){$('login').hidden=!!user;$('logged').hidden=!user;if(user){$('who').textContent='Entraste como '+user.email+'.';token();pull()}else dot('off')}
 $('accBtn').addEventListener('click',()=>{lastFocus=$('accBtn');show($('accSheet'));pushState()});
 $('pushOn').addEventListener('click',pushOn);
+let resetArm=0;
+$('reset').addEventListener('click',async()=>{const b=$('reset'),m=$('rmsg');
+  if(!resetArm){resetArm=1;b.textContent='Toca outra vez para confirmar';b.style.borderColor='var(--or)';b.style.color='var(--or)';m.textContent='';setTimeout(()=>{if(resetArm===1){resetArm=0;b.textContent='Apagar tudo e recomeçar';b.style.borderColor='';b.style.color=''}},5000);return}
+  resetArm=2;m.textContent='A apagar…';
+  try{if(sb&&user){const a=await sb.from('marcas').delete().eq('user_id',user.id);const k=await sb.from('kv').delete().eq('user_id',user.id).neq('k','push');if(a.error||k.error)throw a.error||k.error}
+    for(const x of Object.keys(S))delete S[x];F.days={};F.checked={};F.stock={};F.bought={};F.lastWeek='';keep();
+    try{localStorage.removeItem('al-avisos-v1')}catch(e){}
+    m.textContent='Feito ✓ Está tudo a zeros.';renderAll()}catch(e){m.textContent='Não foi possível apagar: '+e.message}
+  resetArm=0;b.textContent='Apagar tudo e recomeçar';b.style.borderColor='';b.style.color=''});
 if(sb){
   sb.auth.getSession().then(({data})=>{user=data.session?.user||null;showAcc();if(!user)setTimeout(()=>show($('accSheet')),600)});
   sb.auth.onAuthStateChange((_e,s)=>{const nu=s?.user||null;if((nu&&nu.id)!==(user&&user.id)){user=nu;showAcc()}});
