@@ -1177,7 +1177,7 @@ if(sb){
     const {data,error}=await sb.auth.signUp({email:$('em').value.trim(),password:$('pw').value,options:{emailRedirectTo:location.origin+location.pathname}});
     $('lmsg').textContent=error?error.message:(data.session?'':'Conta criada. Abre o email de confirmação, depois volta aqui e carrega em Entrar.')});
   $('out').addEventListener('click',()=>sb.auth.signOut());
-  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('tok').textContent);$('cmsg').textContent='Copiado ✓'}catch(e){$('cmsg').textContent='Seleciona o código e copia à mão.'}});
+  $('copy').addEventListener('click',async()=>{if(!/^[0-9a-f-]{36}$/i.test($('tok').textContent.trim())){$('cmsg').textContent='O código ainda não carregou. Espera um segundo e tenta outra vez.';token();return}try{await navigator.clipboard.writeText($('tok').textContent);$('cmsg').textContent='Copiado ✓'}catch(e){$('cmsg').textContent='Seleciona o código e copia à mão.'}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){const n=new Date();n.setHours(0,0,0,0);if(+n!==+today)location.reload();else pull()}});
 }
 }

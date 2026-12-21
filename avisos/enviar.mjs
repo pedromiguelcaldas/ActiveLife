@@ -8,6 +8,7 @@ const VAPID_PUBLICA='BAFS676Wvh2rWUZ5tLDtizSg-sjYnmeLR_CGve0M8HHqHmz3DEOc7bogTUS
 const codigo=(process.env.AVISOS_CODIGO||'').trim(),privada=(process.env.VAPID_PRIVADA||'').trim();
 const modo=process.argv[2]||'teste',META=144;
 if(!codigo||!privada){console.log('Faltam os segredos AVISOS_CODIGO e/ou VAPID_PRIVADA.');process.exit(1)}
+if(!/^[0-9a-f-]{36}$/i.test(codigo)){console.log('O segredo AVISOS_CODIGO não é um código válido ('+codigo.length+' caracteres). Entra na conta da app, carrega em Copiar código e cola esse texto no segredo.');process.exit(1)}
 
 const rpc=async(fn,body)=>{const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(fn+': '+r.status+' '+await r.text());return r.json()};
