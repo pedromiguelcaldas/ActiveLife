@@ -504,7 +504,7 @@ main{padding-top:6px}
     <div><b>Código do widget</b><p class="msg" style="margin:4px 0 8px">Na Scriptable, o script ActiveLife pede-o na primeira vez que o corres.</p><code id="tok">…</code></div>
     <div class="bts" style="margin-top:4px"><button type="button" id="copy">Copiar código</button><button type="button" class="o" id="out">Sair</button></div>
     <div class="msg" id="cmsg"></div>
-    <div style="margin-top:14px"><label class="swr" id="pushRow"><b>Notificações no iPhone</b><input type="checkbox" role="switch" id="pushT" class="sw"></label><p class="msg" id="pmsg" style="margin:4px 0 8px">…</p></div>
+    <div style="margin-top:14px"><label class="swr" id="pushRow"><b>Notificações no iPhone</b><input type="checkbox" role="switch" id="pushT" class="sw"></label><p class="msg" id="pmsg" style="margin:4px 0 8px">De manhã recebes o treino do dia, ao fim do dia a proteína e, ao domingo, as compras.</p></div>
     <div style="margin-top:14px"><b>Recomeçar do zero</b><p class="msg" style="margin:4px 0 8px">Apaga os treinos marcados, as refeições e as compras, aqui e na tua conta. A conta, o código do widget e as notificações ficam.</p><div class="bts" style="margin-top:0"><button type="button" class="o" id="reset">Apagar tudo e recomeçar</button></div><div class="msg" id="rmsg"></div></div>
   </div>
 </div></div>
@@ -1110,16 +1110,15 @@ const VAPID='BAFS676Wvh2rWUZ5tLDtizSg-sjYnmeLR_CGve0M8HHqHmz3DEOc7bogTUS6mJkM_yH
 const b64u=x=>{const p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;pushState()}).catch(()=>{});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-async function pushState(){const m=$('pmsg'),t=$('pushT');if(!m)return;
-  if(!('PushManager' in window)||!('Notification' in window)){t.checked=false;t.disabled=true;m.textContent=/iPhone|iPad/.test(navigator.userAgent)&&!standalone()?'Abre a ActiveLife a partir do ícone no ecrã principal (no Safari: Partilhar → Adicionar ao ecrã principal).':'Este navegador não recebe notificações. Funcionam no iPhone, na app do ecrã principal.';return}
-  t.disabled=false;const sub=swReg&&await swReg.pushManager.getSubscription();const on=Notification.permission==='granted'&&!!sub;t.checked=on;
-  if(Notification.permission==='denied'){t.disabled=true;m.textContent='Bloqueadas no iPhone. Ativa-as em Definições → Notificações → ActiveLife.'}
-  else m.textContent=on?'De manhã recebes o treino do dia, ao fim do dia a proteína e, ao domingo, as compras.':'Desligadas.'}
-async function pushOn(){const m=$('pmsg');if(!user){m.textContent='Entra primeiro na tua conta.';pushState();return}
+const PTXT='De manhã recebes o treino do dia, ao fim do dia a proteína e, ao domingo, as compras.';
+async function pushState(){const m=$('pmsg'),t=$('pushT');if(!m)return;m.textContent=PTXT;
+  if(!('PushManager' in window)||!('Notification' in window)){t.checked=false;t.disabled=true;return}
+  const sub=swReg&&await swReg.pushManager.getSubscription();t.checked=Notification.permission==='granted'&&!!sub;t.disabled=Notification.permission==='denied'}
+async function pushOn(){if(!user){pushState();show($('accSheet'));return}
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){pushState();return}
     const reg=swReg||await navigator.serviceWorker.ready;
     const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-    await saveKV('push',sub.toJSON());pushState()}catch(e){m.textContent='Não foi possível ligar: '+e.message;pushState()}}
+    await saveKV('push',sub.toJSON())}catch(e){}pushState()}
 async function pushOff(){try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
     if(sb&&user)await sb.from('kv').delete().eq('user_id',user.id).eq('k','push')}catch(e){}pushState()}
 
