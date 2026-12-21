@@ -1,0 +1,309 @@
+// ActiveLife · widgets para a Scriptable
+// Na primeira vez que correres o script na Scriptable, ele pede o teu código (Conta → Copiar código) e guarda-o.
+// Parameter do widget (opcional):
+//   vazio      → treino (pequeno/médio), tudo (grande), proteína (ecrã bloqueado redondo), hoje (ecrã bloqueado retangular)
+//   proteina   → widget da proteína
+//   barcelona  → contagem para a prova (ecrã bloqueado redondo)
+
+const SITE = "https://pedromiguelcaldas.github.io/ActiveLife/";
+const SB = "https://mdhfugonrlhppnqfxqkg.supabase.co";
+const KEY = "sb_publishable_ciIZcZE4j__G0RRhX3b-wg_D_QB0RVt";
+const META = 144, EVENTO = "2027-02-14";
+const OR = new Color("#ff5b14"), OR2 = new Color("#ff7a3d"), INK = new Color("#111111"), CARD = new Color("#fafaf8"), MUTE = new Color("#76746f"), LINE = new Color("#d9d7d2");
+const WHITE = Color.white();
+
+const PARAM = ((typeof args !== "undefined" && args.widgetParameter) || "").trim().split(/\s+/).filter(Boolean);
+const eCodigo = x => /^[0-9a-f-]{36}$/i.test(x || "");
+let CODIGO = PARAM.find(eCodigo) || (Keychain.contains("activelife-codigo") ? Keychain.get("activelife-codigo") : "");
+const MODO = (PARAM.find(x => !eCodigo(x)) || "").toLowerCase();
+if (PARAM.find(eCodigo)) Keychain.set("activelife-codigo", CODIGO);
+if (!CODIGO && config.runsInApp) { // primeira vez: pede o código e guarda-o no iPhone
+  const a = new Alert(); a.title = "ActiveLife"; a.message = "Cola o teu código (na app: Conta → Copiar código). Fica guardado neste iPhone.";
+  a.addTextField("código", Pasteboard.paste() || ""); a.addAction("Guardar"); a.addCancelAction("Agora não");
+  if ((await a.present()) === 0) { const v = a.textFieldValue(0).trim(); if (eCodigo(v)) { CODIGO = v; Keychain.set("activelife-codigo", v); } }
+}
+const FAM = config.widgetFamily || "large";
+
+// ---------- datas ----------
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pd = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), TK = dkey(today);
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+const DN = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], DL = ["S", "T", "Q", "Q", "S", "S", "D"];
+const MN = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const curto = d => `${DN[d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]}`;
+const dias = (a, b) => Math.round((b - a) / 864e5);
+
+// ---------- dados (com cópia guardada para quando não há rede) ----------
+const fm = FileManager.local(), DIR = fm.joinPath(fm.documentsDirectory(), "activelife");
+if (!fm.fileExists(DIR)) fm.createDirectory(DIR, true);
+const cacheJSON = (n, v) => { const p = fm.joinPath(DIR, n + ".json"); if (v !== undefined) { fm.writeString(p, JSON.stringify(v)); return v; } return fm.fileExists(p) ? JSON.parse(fm.readString(p)) : null; };
+async function getJSON(url, nome) { try { const r = new Request(url); r.timeoutInterval = 12; return cacheJSON(nome, await r.loadJSON()); } catch (e) { return cacheJSON(nome); } }
+async function rpc(fn, body, nome) {
+  try { const r = new Request(`${SB}/rest/v1/rpc/${fn}`); r.method = "POST"; r.timeoutInterval = 12;
+    r.headers = { apikey: KEY, "Content-Type": "application/json" }; r.body = JSON.stringify(body);
+    const j = await r.loadJSON(); if (!Array.isArray(j)) throw new Error(JSON.stringify(j)); return cacheJSON(nome, j);
+  } catch (e) { return cacheJSON(nome) || []; }
+}
+async function foto(nome) {
+  const p = fm.joinPath(DIR, nome);
+  if (fm.fileExists(p) && (Date.now() - fm.modificationDate(p).getTime()) < 7 * 864e5) return fm.readImage(p);
+  try { const i = await new Request(SITE + nome).loadImage(); fm.writeImage(p, i); return i; } catch (e) { return fm.fileExists(p) ? fm.readImage(p) : null; }
+}
+
+const plano = ((await getJSON(SITE + "plano.json", "plano")) || { dias: [] }).dias;
+const mon = addD(today, -((today.getDay() + 6) % 7));
+const semana = [...Array(7)].map((_, j) => dkey(addD(mon, j)));
+let feitos = new Set(), kv = {};
+if (CODIGO) {
+  feitos = new Set((await rpc("widget_marcas", { t: CODIGO }, "marcas")).map(r => r.id));
+  kv = Object.fromEntries((await rpc("widget_kv", { t: CODIGO, ks: semana.map(k => "dia:" + k) }, "kv")).map(r => [r.k, r.v]));
+}
+const dia = k => plano.find(d => d.date === k);
+const prot = k => Math.round(Object.values(kv["dia:" + k] || {}).reduce((a, x) => a + ((x && x.p) || 0), 0));
+const P = prot(TK), FALTA = Math.max(0, META - P);
+const REFS = [["L", "Almoço"], ["S", "Lanche"], ["D", "Jantar"], ["X", "Extra"]].map(([s, n]) => { const x = (kv["dia:" + TK] || {})[s]; return [n, x ? Math.round(x.p) : null, s]; }).filter(r => r[1] != null || r[2] !== "X").slice(0, 3);
+const TREINOS = plano.filter(d => d.type !== "rest"), FEITOS = TREINOS.filter(d => feitos.has(d.id)).length;
+const FALTAM = dias(today, pd(EVENTO));
+
+// o que mostrar: hoje (se ainda não feito) ou o próximo treino
+let foco = null, quando = "";
+const t0 = dia(TK);
+if (t0 && !feitos.has(t0.id)) { foco = t0; quando = t0.type === "rest" ? "Dia de descanso" : "Treino de hoje"; }
+else { foco = TREINOS.find(d => d.date > TK && !feitos.has(d.id)) || null; if (foco) { const n = dias(today, pd(foco.date)); quando = n === 1 ? "Amanhã" : `Daqui a ${n} dias`; } }
+const semN = d => Number(d.id.match(/^a(\d+)/)[1]) + 1;
+const ritmo = d => (d.stats.find(s => /^Ritmo/.test(s[0])) || [, ""])[1];
+const duracao = d => (d.stats.find(s => s[0] === "Duração") || [, ""])[1];
+const detalhe = d => {
+  if (!d) return "";
+  if (d.type === "rest") { const a = TREINOS.find(x => x.date > d.date); return a ? `Amanhã: ${a.type === "af" ? "força" : a.head}` : "Recupera"; }
+  if (d.type === "af") return "ActiveFlow · 30 min";
+  return [d.kind, ritmo(d), duracao(d)].filter(Boolean).join(" · ");
+};
+const fotoDe = d => !d ? "hero.jpg" : d.type === "af" ? "gym.jpg" : d.type === "rest" ? "rest.jpg" : "hero.jpg";
+
+// ---------- tamanhos ----------
+const SZ = (() => {
+  const w = Device.screenSize().width;
+  const t = { 440: [170, 364, 382], 430: [170, 364, 382], 428: [170, 364, 382], 414: [169, 360, 379], 402: [162, 345, 363], 393: [158, 338, 354], 390: [158, 338, 354], 375: [155, 329, 345] };
+  const v = t[w] || t[Object.keys(t).map(Number).sort((a, b) => Math.abs(a - w) - Math.abs(b - w))[0]];
+  return { small: new Size(v[0], v[0]), medium: new Size(v[1], v[0]), large: new Size(v[1], v[2]) };
+})();
+
+// ---------- desenho ----------
+function capa(img, w, h, fy = 0.3) { // recorta a foto para preencher w×h
+  const ctx = new DrawContext(); ctx.size = new Size(w, h); ctx.opaque = true; ctx.respectScreenScale = true;
+  if (img) { const s = Math.max(w / img.size.width, h / img.size.height), iw = img.size.width * s, ih = img.size.height * s;
+    ctx.drawImageInRect(img, new Rect((w - iw) / 2, (h - ih) * fy, iw, ih)); }
+  else { ctx.setFillColor(new Color("#5a8fb0")); ctx.fillRect(new Rect(0, 0, w, h)); }
+  return ctx;
+}
+function degrade(ctx, w, y0, y1, color, a0, a1) { // gradiente vertical feito com faixas finas
+  const n = 40, h = (y1 - y0) / n;
+  for (let i = 0; i < n; i++) { ctx.setFillColor(new Color(color, a0 + (a1 - a0) * (i / (n - 1)))); ctx.fillRect(new Rect(0, y0 + i * h, w, h + 0.6)); }
+}
+function fundoFoto(img, w, h, { fy = 0.3, topo = 0.32, base = 0.6, desvanece = null } = {}) {
+  const ctx = capa(img, w, h, fy);
+  degrade(ctx, w, 0, h * 0.45, "#000000", topo, 0);
+  if (desvanece) degrade(ctx, w, desvanece[0], desvanece[1], "#fafaf8", 0, 1), ctx.setFillColor(CARD), ctx.fillRect(new Rect(0, desvanece[1], w, h - desvanece[1]));
+  else degrade(ctx, w, h * 0.5, h, "#000000", 0, base);
+  return ctx.getImage();
+}
+function vidro(bg, x, y, w, h, escuro = 0.55) { // painel escuro e desfocado
+  const k = 14, small = new DrawContext(); small.size = new Size(Math.max(2, w / k), Math.max(2, h / k)); small.respectScreenScale = false;
+  small.drawImageInRect(bg, new Rect(-x / k, -y / k, bg.size.width / k, bg.size.height / k));
+  const ctx = new DrawContext(); ctx.size = new Size(w, h); ctx.respectScreenScale = true;
+  ctx.drawImageInRect(small.getImage(), new Rect(0, 0, w, h));
+  ctx.setFillColor(new Color("#111110", escuro)); ctx.fillRect(new Rect(0, 0, w, h));
+  return ctx.getImage();
+}
+function barra(w, pct, fg, bg, h = 5) {
+  const ctx = new DrawContext(); ctx.size = new Size(w, h); ctx.opaque = false; ctx.respectScreenScale = true;
+  const p1 = new Path(); p1.addRoundedRect(new Rect(0, 0, w, h), h / 2, h / 2); ctx.addPath(p1); ctx.setFillColor(bg); ctx.fillPath();
+  const fw = Math.max(pct > 0 ? h : 0, Math.min(1, pct) * w);
+  if (fw > 0) { const p2 = new Path(); p2.addRoundedRect(new Rect(0, 0, fw, h), h / 2, h / 2); ctx.addPath(p2); ctx.setFillColor(fg); ctx.fillPath(); }
+  return ctx.getImage();
+}
+function anel(estado, s = 20, claro = false) { // r0 tracejado · r1 meio · r2 cheio · fut tracejado claro
+  const ctx = new DrawContext(); ctx.size = new Size(s + 4, s + 4); ctx.opaque = false; ctx.respectScreenScale = true;
+  const c = (s + 4) / 2, r = s / 2 - 0.8;
+  const arco = (a0, a1, col, lw) => { const p = new Path(), n = 12; p.move(new Point(c + r * Math.cos(a0), c + r * Math.sin(a0)));
+    for (let i = 1; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.addLine(new Point(c + r * Math.cos(a), c + r * Math.sin(a))); }
+    ctx.addPath(p); ctx.setStrokeColor(col); ctx.setLineWidth(lw); ctx.strokePath(); };
+  if (estado === "r2") { const p = new Path(); p.addEllipse(new Rect(c - r - 0.8, c - r - 0.8, (r + 0.8) * 2, (r + 0.8) * 2)); ctx.addPath(p); ctx.setFillColor(OR); ctx.fillPath(); }
+  else if (estado === "r1") {
+    const p = new Path(); p.move(new Point(c, c - r)); for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 - Math.PI * i / 24; p.addLine(new Point(c + r * Math.cos(a), c + r * Math.sin(a))); } p.closeSubpath();
+    ctx.addPath(p); ctx.setFillColor(OR); ctx.fillPath(); arco(0, Math.PI * 2, OR, 1.5);
+  } else { const col = estado === "fut" ? (claro ? new Color("#ffffff", 0.45) : LINE) : (claro ? new Color("#ffffff", 0.75) : MUTE);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; arco(a, a + Math.PI / 14 * 1.1, col, 1.4); } }
+  return ctx.getImage();
+}
+function anelProteina(s) { // ecrã bloqueado
+  const ctx = new DrawContext(); ctx.size = new Size(s, s); ctx.opaque = false; ctx.respectScreenScale = true;
+  const c = s / 2, r = s / 2 - 4, pct = Math.min(1, P / META);
+  const tra = (a0, a1, col) => { const p = new Path(), n = 60; p.move(new Point(c + r * Math.cos(a0), c + r * Math.sin(a0)));
+    for (let i = 1; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.addLine(new Point(c + r * Math.cos(a), c + r * Math.sin(a))); }
+    ctx.addPath(p); ctx.setStrokeColor(col); ctx.setLineWidth(5); ctx.strokePath(); };
+  tra(0, Math.PI * 2, new Color("#ffffff", 0.25)); if (pct > 0) tra(-Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct, WHITE);
+  return ctx.getImage();
+}
+function estadoDia(k) {
+  const d = dia(k), past = k < TK, isT = k === TK, pOk = prot(k) >= META;
+  const tOk = d ? (d.type === "rest" ? (past || feitos.has(d.id)) : feitos.has(d.id)) : false;
+  const sc = (tOk ? 1 : 0) + (pOk ? 1 : 0);
+  return !past && !isT && !sc ? "fut" : "r" + sc;
+}
+const resumoSemana = () => { let td = 0, tt = 0, ph = 0, pdd = 0;
+  for (const k of semana) { if (k > TK) continue; const d = dia(k); if (d && d.type !== "rest") { tt++; if (feitos.has(d.id)) td++; } if (Object.keys(kv["dia:" + k] || {}).length) { pdd++; if (prot(k) >= META) ph++; } }
+  return `Treinos ${td}/${tt} · Proteína ${ph}/${pdd}`; };
+
+// ---------- texto ----------
+function txt(st, s, size, { cor = WHITE, peso = "regular", op = 1, linhas = 1 } = {}) {
+  const t = st.addText(String(s));
+  t.font = peso === "light" ? Font.lightSystemFont(size) : peso === "medium" ? Font.mediumSystemFont(size) : peso === "semibold" ? Font.semiboldSystemFont(size) : peso === "bold" ? Font.boldSystemFont(size) : Font.systemFont(size);
+  t.textColor = cor; t.textOpacity = op; t.lineLimit = linhas; t.minimumScaleFactor = 0.7; return t;
+}
+const linha = (st) => { const r = st.addStack(); r.layoutHorizontally(); r.centerAlignContent(); return r; };
+const col = (st) => { const r = st.addStack(); r.layoutVertically(); return r; };
+function pontoLaranja(st) { const d = st.addStack(); d.size = new Size(6, 6); d.cornerRadius = 3; d.backgroundColor = OR; st.addSpacer(5); }
+function semanaRow(st, w, claro = false) {
+  const r = linha(st); r.size = new Size(w, 0);
+  semana.forEach((k, j) => { const c = col(r); c.centerAlignContent(); c.size = new Size(w / 7, 0);
+    const l = linha(c); l.addSpacer(); txt(l, DL[j], 9, { cor: claro ? WHITE : MUTE, op: claro ? 0.75 : 1 }); l.addSpacer(); c.addSpacer(4);
+    const a = linha(c); a.addSpacer(); const im = a.addImage(anel(estadoDia(k), 20, claro)); im.imageSize = new Size(24, 24); a.addSpacer(); });
+}
+
+// ---------- widgets ----------
+async function pequenoTreino() {
+  const S = SZ.small, w = new ListWidget(); w.setPadding(14, 15, 14, 15); w.url = SITE;
+  w.backgroundImage = fundoFoto(await foto(fotoDe(foco)), S.width, S.height);
+  const top = col(w); txt(top, foco ? quando : "Plano concluído", 11, { peso: "semibold" });
+  if (foco) txt(top, curto(pd(foco.date)), 12, { op: 0.9 });
+  w.addSpacer();
+  if (foco) { txt(w, foco.head, foco.head.length > 6 ? 30 : 38, { peso: "regular" }); const r = linha(w); pontoLaranja(r); txt(r, detalhe(foco).replace(/ · [\d:]+\/km/, ""), 11.5, { op: 0.92 }); }
+  return w;
+}
+async function pequenoProteina() {
+  const S = SZ.small, w = new ListWidget(); w.setPadding(14, 15, 14, 15); w.url = SITE + "#comida";
+  w.backgroundImage = fundoFoto(await foto("food.jpg"), S.width, S.height, { fy: 0.55, topo: 0.4, base: 0.72 });
+  txt(w, "Proteína de hoje", 11, { peso: "semibold" }); w.addSpacer();
+  const r = linha(w); r.bottomAlignContent(); txt(r, P, 38); r.addSpacer(3); txt(r, `/ ${META} g`, 14, { peso: "light" });
+  w.addSpacer(6); w.addImage(barra(S.width - 30, P / META, WHITE, new Color("#ffffff", 0.3))).imageSize = new Size(S.width - 30, 5);
+  w.addSpacer(5); txt(w, FALTA ? `Faltam ${FALTA} g` : "Meta cumprida ✓", 11.5, { op: 0.92 });
+  return w;
+}
+async function medioTreino() {
+  const S = SZ.medium, w = new ListWidget(); w.setPadding(14, 15, 14, 15); w.url = SITE;
+  w.backgroundImage = fundoFoto(await foto(fotoDe(foco)), S.width, S.height, { fy: 0.28 });
+  const r = linha(w); r.topAlignContent();
+  const a = col(r); txt(a, foco ? quando : "Plano concluído", 11, { peso: "semibold" });
+  if (foco) txt(a, `${curto(pd(foco.date))} · semana ${semN(foco)}`, 12, { op: 0.9 });
+  a.addSpacer();
+  if (foco) { txt(a, foco.head, foco.head.length > 6 ? 34 : 42); const l = linha(a); pontoLaranja(l); txt(l, detalhe(foco), 11.5, { op: 0.92 }); }
+  r.addSpacer();
+  const b = col(r); b.addSpacer();
+  const b1 = linha(b); b1.addSpacer(); txt(b1, FALTAM > 0 ? "Faltam" : "", 11, { peso: "semibold", op: 0.85 });
+  const b2 = linha(b); b2.addSpacer(); b2.bottomAlignContent(); txt(b2, FALTAM > 0 ? FALTAM : "✓", 34, { peso: "light" }); b2.addSpacer(3); txt(b2, FALTAM === 1 ? "dia" : "dias", 14, { peso: "medium" });
+  const b3 = linha(b); b3.addSpacer(); txt(b3, "para a Half Marathon", 11.5, { op: 0.92 });
+  const b4 = linha(b); b4.addSpacer(); txt(b4, "Barcelona", 11.5, { op: 0.92 });
+  return w;
+}
+async function medioProteina() {
+  const S = SZ.medium, w = new ListWidget(); w.setPadding(8, 8, 8, 8); w.url = SITE + "#comida";
+  const bg = fundoFoto(await foto("food.jpg"), S.width, S.height, { fy: 0.55, topo: 0, base: 0.15 });
+  w.backgroundImage = bg;
+  const PW = 200, PH = S.height - 16, r = linha(w);
+  const p = col(r); p.size = new Size(PW, PH); p.cornerRadius = 16; p.setPadding(10, 12, 10, 12);
+  p.backgroundImage = vidro(bg, 8, 8, PW, PH);
+  const h = linha(p); txt(h, "Proteína de hoje", 11, { peso: "semibold", op: 0.75 }); h.addSpacer(); txt(h, FALTA ? `faltam ${FALTA} g` : "meta ✓", 11, { peso: "bold", cor: OR2 });
+  const n = linha(p); n.bottomAlignContent(); txt(n, P, 32); n.addSpacer(4); txt(n, `/ ${META} g`, 14, { peso: "light", op: 0.8 });
+  p.addSpacer(5); p.addImage(barra(PW - 24, P / META, WHITE, new Color("#ffffff", 0.22))).imageSize = new Size(PW - 24, 5);
+  p.addSpacer();
+  REFS.forEach(([nome, g], i) => {
+    if (i) { const ln = p.addStack(); ln.size = new Size(PW - 24, 1); ln.backgroundColor = new Color("#ffffff", 0.14); }
+    const l = linha(p); l.setPadding(3, 0, 3, 0); txt(l, nome, 12, { op: 0.72 }); l.addSpacer();
+    txt(l, g == null ? "por registar" : `${g} g`, 12, { peso: g == null ? "regular" : "semibold", op: g == null ? 0.72 : 1 }); });
+  r.addSpacer();
+  return w;
+}
+async function grande() {
+  const S = SZ.large, w = new ListWidget(); w.setPadding(0, 0, 0, 0); w.backgroundColor = CARD; w.url = SITE;
+  const TH = Math.round(S.height * 0.44), BH = Math.round(S.height * 0.27);
+  // treino
+  const t = col(w); t.size = new Size(S.width, TH); t.setPadding(14, 15, 14, 15);
+  t.backgroundImage = fundoFoto(await foto(fotoDe(foco)), S.width, TH, { fy: 0.28 });
+  const tl = linha(t); txt(tl, foco ? `${quando} · ${curto(pd(foco.date))}` : "Plano concluído", 11, { peso: "semibold" }); tl.addSpacer(); if (foco) txt(tl, `Semana ${semN(foco)}`, 11, { peso: "semibold" });
+  t.addSpacer();
+  if (foco) { txt(t, foco.head, 44); const l = linha(t); pontoLaranja(l); txt(l, detalhe(foco), 12, { op: 0.92 }); }
+  // blocos
+  w.addSpacer(10);
+  const row = linha(w); row.setPadding(0, 10, 0, 10);
+  const BW = (S.width - 28) / 2;
+  const a = col(row); a.size = new Size(BW, BH); a.cornerRadius = 16; a.setPadding(10, 12, 10, 12);
+  const fbg = capa(await foto("food.jpg"), BW, BH, 0.55); fbg.setFillColor(new Color("#000000", 0.45)); fbg.fillRect(new Rect(0, 0, BW, BH)); a.backgroundImage = fbg.getImage();
+  txt(a, "Proteína", 11, { peso: "semibold" }); a.addSpacer();
+  const an = linha(a); an.bottomAlignContent(); txt(an, P, 28); an.addSpacer(3); txt(an, `/ ${META} g`, 13, { peso: "light" });
+  a.addSpacer(5); a.addImage(barra(BW - 24, P / META, WHITE, new Color("#ffffff", 0.3))).imageSize = new Size(BW - 24, 5);
+  a.addSpacer(4); txt(a, FALTA ? `Faltam ${FALTA} g` : "Meta cumprida ✓", 11);
+  row.addSpacer(8);
+  const b = col(row); b.size = new Size(BW, BH); b.cornerRadius = 16; b.setPadding(10, 12, 10, 12);
+  const g = new DrawContext(); g.size = new Size(BW, BH); g.opaque = true; g.respectScreenScale = true; g.setFillColor(INK); g.fillRect(new Rect(0, 0, BW, BH));
+  for (let i = 18; i > 0; i--) { const rr = i * 7; g.setFillColor(new Color("#ff5b14", 0.05)); g.fillEllipse(new Rect(BW - rr * 0.9, BH - rr * 0.6, rr * 1.8, rr * 1.2)); }
+  b.backgroundImage = g.getImage();
+  txt(b, "Barcelona · 14 fev", 11, { peso: "semibold", cor: new Color("#efefed") }); b.addSpacer();
+  const bn = linha(b); bn.bottomAlignContent(); txt(bn, FALTAM > 0 ? FALTAM : "✓", 28, { peso: "light", cor: new Color("#efefed") }); bn.addSpacer(3); txt(bn, "dias", 13, { peso: "medium", cor: new Color("#efefed") });
+  b.addSpacer(5); b.addImage(barra(BW - 24, FEITOS / Math.max(1, TREINOS.length), WHITE, new Color("#ffffff", 0.25))).imageSize = new Size(BW - 24, 5);
+  b.addSpacer(4); txt(b, `${FEITOS} de ${TREINOS.length} treinos feitos`, 11, { cor: new Color("#efefed"), op: 0.8 });
+  // semana
+  w.addSpacer();
+  const s = col(w); s.setPadding(0, 15, 0, 15);
+  const sh = linha(s); txt(sh, "A tua semana", 12, { peso: "semibold", cor: INK }); sh.addSpacer(); txt(sh, resumoSemana(), 11, { cor: MUTE });
+  s.addSpacer(8); semanaRow(s, S.width - 30);
+  w.addSpacer(14);
+  return w;
+}
+function bloqueado() {
+  const w = new ListWidget();
+  if (FAM === "accessoryCircular") {
+    w.addAccessoryWidgetBackground = true;
+    if (MODO === "barcelona") { w.url = SITE + "#treino"; const r = linha(w); r.addSpacer(); txt(r, FALTAM, 20, { peso: "semibold" }); r.addSpacer(); const r2 = linha(w); r2.addSpacer(); txt(r2, "dias", 9, { op: 0.8 }); r2.addSpacer(); return w; }
+    w.url = SITE + "#comida"; w.backgroundImage = anelProteina(76);
+    const r = linha(w); r.addSpacer(); txt(r, P, 20, { peso: "semibold" }); r.addSpacer();
+    const r2 = linha(w); r2.addSpacer(); txt(r2, `de ${META} g`, 8, { op: 0.8 }); r2.addSpacer(); return w;
+  }
+  if (FAM === "accessoryInline") { w.url = SITE; txt(w, MODO === "proteina" ? `Proteína ${P}/${META} g` : foco ? `${foco.date === TK ? "Hoje" : curto(pd(foco.date))}: ${foco.type === "rest" ? "descanso" : foco.type === "af" ? "força" : foco.head}` : "ActiveLife", 12); return w; }
+  // retangular
+  w.addAccessoryWidgetBackground = true;
+  if (MODO === "proteina") { w.url = SITE + "#comida"; txt(w, "Proteína", 11, { peso: "semibold", op: 0.8 }); txt(w, FALTA ? `${P} g · faltam ${FALTA}` : `${P} g · meta ✓`, 16, { peso: "semibold" });
+    w.addSpacer(4); w.addImage(barra(140, P / META, WHITE, new Color("#ffffff", 0.25))).imageSize = new Size(140, 5); return w; }
+  w.url = SITE;
+  if (!foco) { txt(w, "Plano concluído", 15, { peso: "semibold" }); return w; }
+  const tipo = foco.type === "rest" ? "" : foco.type === "af" ? " · força" : " · corrida";
+  txt(w, (foco.date === TK ? "Hoje" : quando) + tipo, 11, { peso: "semibold", op: 0.8 });
+  txt(w, foco.type === "rest" ? "Descanso" : foco.type === "af" ? "ActiveFlow" : `${foco.head} · ${foco.kind}`, 16, { peso: "semibold" });
+  txt(w, foco.type === "rest" ? detalhe(foco) : foco.type === "af" ? "30 min" : [ritmo(foco), duracao(foco)].filter(Boolean).join(" · "), 11.5, { op: 0.8 });
+  return w;
+}
+
+// ---------- escolher ----------
+let W;
+if (!CODIGO && config.runsInWidget) { W = new ListWidget(); W.backgroundColor = INK; txt(W, "ActiveLife", 14, { peso: "semibold" }); W.addSpacer(4); txt(W, "Abre a Scriptable e corre o script ActiveLife uma vez para guardar o teu código.", 11, { op: 0.8, linhas: 3 }); }
+else if (FAM.startsWith("accessory")) W = bloqueado();
+else if (FAM === "small") W = MODO === "proteina" ? await pequenoProteina() : await pequenoTreino();
+else if (FAM === "medium") W = MODO === "proteina" ? await medioProteina() : await medioTreino();
+else W = await grande();
+W.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+
+if (config.runsInWidget) Script.setWidget(W);
+else { // na app da Scriptable: mostra uma pré-visualização
+  const a = new Alert(); a.title = "ActiveLife"; a.message = "Que widget queres ver?";
+  ["Pequeno · treino", "Pequeno · proteína", "Médio · treino", "Médio · proteína", "Grande"].forEach(x => a.addAction(x)); a.addCancelAction("Fechar");
+  const i = await a.presentSheet();
+  if (i === 0) await (await pequenoTreino()).presentSmall();
+  if (i === 1) await (await pequenoProteina()).presentSmall();
+  if (i === 2) await (await medioTreino()).presentMedium();
+  if (i === 3) await (await medioProteina()).presentMedium();
+  if (i === 4) await (await grande()).presentLarge();
+}
+Script.complete();
