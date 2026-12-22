@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-21T09:12:56.627Z",
+ "atualizado": "2026-12-22T05:58:51.339Z",
  "fonte": "tienda.mercadona.es (bcn1)",
  "ok": 39,
  "falhou": [],
@@ -21,13 +21,13 @@
   "maca": 0.5,
   "pepino": 0.33,
   "manga": 1.47,
-  "batdoce": 0.92,
-  "pat": 0.4,
+  "batdoce": 0.94,
+  "pat": 0.38,
   "ceb": 1.4,
   "cen": 0.8,
   "abob": 2.24,
   "calab": 0.76,
-  "broc": 1.27,
+  "broc": 1.24,
   "limon": 0.5,
   "edam": 1.75,
   "arroz": 2.1,
@@ -88,5 +88,5 @@
    "ovos6": 1.8
   }
  },
- "tentativa": "2026-12-21T09:12:56.628Z"
+ "tentativa": "2026-12-22T05:58:51.340Z"
 }
