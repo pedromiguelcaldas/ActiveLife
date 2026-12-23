@@ -520,7 +520,7 @@ main{padding-top:6px}
 // ActiveLife · Comida: catálogo, receitas, quantidades e compras (de «Semana à mesa»)
 const FOOD=(()=>{
 const STORES=[["M","Mercadona"],["C","Carrefour"]];
-const SECS=[["carne","Carne"],["peixe","Peixe e marisco"],["ovos","Ovos, sem lactose e proteína"],["frescos","Fruta e legumes"],["merc","Mercearia"],["desp","Despensa · compra só quando acabar"]];
+const SECS=[["carne","Carne"],["peixe","Peixe e marisco"],["ovos","Ovos, sem lactose e proteína"],["frescos","Fruta e legumes"],["merc","Mercearia"],["desp","Despensa · compra só quando acabar"],["casa","Casa e higiene · compra quando acabar"]];
 const C={
  picada:{st:"M",s:"carne",n:"Carne picada de vaca",es:"Preparado de carne picada vacuno",pk:"bandeja 500 g",u:"g",size:500,p:5.50,pr:19,id:2868,k:"vaca"},
  tacos:{st:"M",s:"carne",n:"Vaca para estufar (em cubos)",es:"Tacos de vacuno añojo para guisar",pk:"bandeja ~540 g",u:"g",size:540,p:8.75,pr:20,id:2807,k:"vaca"},
@@ -564,10 +564,25 @@ const C={
  oregaos:{st:"M",s:"desp",n:"Orégãos",es:"Orégano Hacendado",pk:"frasco 25 g",u:"un",size:1,p:1.00,id:5598,pantry:1},
  soja:{st:"M",s:"desp",n:"Molho de soja",es:"Salsa de soja Hacendado",pk:"garrafa 250 ml",u:"un",size:1,p:1.20,id:17360,pantry:1},
  mant:{st:"M",s:"desp",n:"Manteiga sem lactose",es:"Mantequilla sin lactosa Hacendado",pk:"250 g",u:"un",size:1,p:2.65,id:20991,pantry:1},
+ pasta:{st:"M",s:"casa",n:"Pasta de dentes",es:"Pasta dentífrica Deliplus",pk:"tubo 75 ml",u:"un",size:1,p:1.10,pantry:1,mo:1},
+ escova:{st:"M",s:"casa",n:"Escovas de dentes",es:"Cepillo dental Deliplus",pk:"pack de 2",u:"un",size:1,p:1.50,pantry:1,mo:.33},
+ gelbanho:{st:"M",s:"casa",n:"Gel de banho",es:"Gel de baño Deliplus",pk:"frasco 750 ml",u:"un",size:1,p:1.60,pantry:1,mo:.7},
+ champo:{st:"M",s:"casa",n:"Champô",es:"Champú Deliplus",pk:"frasco 750 ml",u:"un",size:1,p:1.50,pantry:1,mo:.5},
+ deso:{st:"M",s:"casa",n:"Desodorizante",es:"Desodorante Deliplus",pk:"spray 200 ml",u:"un",size:1,p:1.75,pantry:1,mo:.7},
+ papelhig:{st:"M",s:"casa",n:"Papel higiénico",es:"Papel higiénico Bosque Verde",pk:"pack de 12 rolos",u:"un",size:1,p:4.50,pantry:1,mo:.6},
+ rolococ:{st:"M",s:"casa",n:"Rolo de cozinha",es:"Rollo de cocina Bosque Verde",pk:"pack de 3",u:"un",size:1,p:2.40,pantry:1,mo:.5},
+ detroupa:{st:"M",s:"casa",n:"Detergente da roupa",es:"Detergente líquido Bosque Verde",pk:"40 doses",u:"un",size:1,p:5.50,pantry:1,mo:.5},
+ amaciador:{st:"M",s:"casa",n:"Amaciador",es:"Suavizante Bosque Verde",pk:"garrafa 2 l",u:"un",size:1,p:1.60,pantry:1,mo:.4},
+ loica:{st:"M",s:"casa",n:"Detergente da loiça",es:"Lavavajillas a mano Bosque Verde",pk:"garrafa 750 ml",u:"un",size:1,p:1.25,pantry:1,mo:.5},
+ multiusos:{st:"M",s:"casa",n:"Limpa-tudo multiusos",es:"Limpiador multiusos Bosque Verde",pk:"spray 750 ml",u:"un",size:1,p:1.30,pantry:1,mo:.5},
+ lixivia:{st:"M",s:"casa",n:"Lixívia",es:"Lejía Bosque Verde",pk:"garrafa 2 l",u:"un",size:1,p:0.95,pantry:1,mo:.3},
+ esponjas:{st:"M",s:"casa",n:"Esfregões / esponjas",es:"Estropajo con esponja Bosque Verde",pk:"pack de 3",u:"un",size:1,p:1.00,pantry:1,mo:.5},
+ sacoslixo:{st:"M",s:"casa",n:"Sacos do lixo",es:"Bolsas de basura Bosque Verde",pk:"rolo de 15",u:"un",size:1,p:1.50,pantry:1,mo:.5},
  tabasco:{st:"C",s:"desp",n:"Tabasco",es:"Tabasco",pk:"frasco 60 ml",u:"un",size:1,p:null,pantry:1},
  wasabi:{st:"C",s:"desp",n:"Wasabi",es:"Wasabi en pasta",pk:"tubo",u:"un",size:1,p:null,pantry:1}
 };
-const PANTRY=["pimenta","alho","pimentao","caril","oregaos","soja","mant","tabasco","wasabi"];
+const PANTRY=["pimenta","alho","pimentao","caril","oregaos","soja","mant","tabasco","wasabi","pasta","escova","gelbanho","champo","deso","papelhig","rolococ","detroupa","amaciador","loica","multiusos","lixivia","esponjas","sacoslixo"];
+const HH=PANTRY.reduce((a,k)=>a+((C[k]&&C[k].mo&&C[k].p)?C[k].p*C[k].mo:0),0);
 
 const ARROZ="Arroz basmati: lava o arroz, coze-o em 2 vezes o volume de água com sal, tapado, 12 min em lume brando. Desliga, junta uma colher pequena de manteiga sem lactose e deixa repousar 5 min tapado.";
 const SALADA={salada:80,cherry:6,maca:1};
@@ -748,7 +763,7 @@ function nextShop(now){
   if(!r.pantry){use+=r.use;const k=pl.buy[r.p]||0;if(!k){skip=true;cost=0;}else{n++;const p=r.c.packs?r.c.packs[0][1]:r.c.p;cost=p==null?null:p*k;buy=r.c.packs?`${k} × 12 ovos`:r.c.size===1?`${k} un`:`${k} × ${r.c.pk}`;}if(cost==null)miss++;else tot+=cost;}
   else ptot+=r.cost||0;
   return {...r,cost,buy,skip};});
- return {items,tot,use,ptot,miss,n,pl,month:Math.round(use*52/12/5)*5};
+ return {items,tot,use,ptot,miss,n,pl,hh:Math.round(HH),month:Math.round((use*52/12+HH)/5)*5};
 }
 return {STORES,SECS,C,RECIPES,hq,byId,prot,ptype,nextShop};
 })();
@@ -992,7 +1007,7 @@ function renderCompras(){
   $('cBanner').innerHTML=newWeekDue(v)?`<div class="banner"><span>Nova semana de compras. Revê o que tens em casa antes de ir.</span><button data-newweek="1">Rever</button></div>`:'';
   $('shSum').innerHTML=`<div class="lab">Próxima compra</div><div class="val">${eur(v.tot)}${v.miss?'<span class="g" style="font-size:13px;letter-spacing:0;margin-left:8px">+ a confirmar</span>':''}</div>
     <div class="when">${esc(DNL[wd(v.pl.mon)])}, ${v.pl.mon.getDate()} de ${MNL2[v.pl.mon.getMonth()]} · ${ds===0?'hoje':ds===1?'amanhã':`daqui a ${ds} dias`}</div>
-    <div class="sub">${ord} compra do mês · ${v.buy.length} produtos · ~${e0(v.month)} por mês</div>
+    <div class="sub">${ord} compra do mês · ${v.buy.length} produtos · ~${e0(v.month)} por mês${v.hh?`, com ~${e0(v.hh)} de casa e higiene`:''}</div>
     ${va?`<div class="chg">${Math.abs(va.tot)<.005?'<div class="g" style="font-size:14px">Sem alterações de preço desde segunda.</div>':`<div class="t"><b class="${va.tot>0?'up':''}">${va.tot>0?'Mais cara':'Mais barata'} ${eurA(va.tot)}</b><span class="g" style="font-size:13px">desde ${esc(dShort(pd(va.since)))}</span></div>
       <div class="pills">${va.up.length?`<span class="pill up">▲ ${va.up.length} ${va.up.length>1?'subiram':'subiu'}</span>`:''}${va.down.length?`<span class="pill">▼ ${va.down.length} ${va.down.length>1?'desceram':'desceu'}</span>`:''}</div>
       <details><summary>Ver produtos</summary><ul>${[...va.up,...va.down].map(c=>`<li><span>${c.b>c.a?'▲':'▼'} ${esc(c.n)}</span><span>${eur(c.a)} → ${eur(c.b)}</span></li>`).join('')}</ul></details>`}</div>`:''}`;
