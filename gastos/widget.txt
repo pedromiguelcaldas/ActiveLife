@@ -1,0 +1,118 @@
+// Gastos · widget para a Scriptable
+// Mostra quanto ainda podes gastar este mês no dia a dia, por dia, e se estás no ritmo.
+// Usa o mesmo código da ActiveLife: se já correste o script ActiveLife, não pede nada.
+// Tamanhos: pequeno, médio e ecrã bloqueado (redondo e retangular).
+
+const SITE = "https://pedromiguelcaldas.github.io/ActiveLife/gastos/";
+const SB = "https://mdhfugonrlhppnqfxqkg.supabase.co";
+const KEY = "sb_publishable_ciIZcZE4j__G0RRhX3b-wg_D_QB0RVt";
+const OR = new Color("#ff5b14"), OK = new Color("#7fe0a8"), INK = new Color("#111111"), WHITE = Color.white();
+const FAM = config.widgetFamily || "medium";
+
+// ---------- código (partilhado com a ActiveLife) ----------
+const eCodigo = x => /^[0-9a-f-]{36}$/i.test(x || "");
+const P = ((typeof args !== "undefined" && args.widgetParameter) || "").trim();
+let CODIGO = eCodigo(P) ? P : (Keychain.contains("activelife-codigo") ? Keychain.get("activelife-codigo") : "");
+if (eCodigo(P)) Keychain.set("activelife-codigo", P);
+if (!CODIGO && config.runsInApp) {
+  const a = new Alert(); a.title = "Gastos"; a.message = "Cola o teu código (ActiveLife → Conta → Copiar código). Fica guardado neste iPhone.";
+  a.addTextField("código", Pasteboard.paste() || ""); a.addAction("Guardar"); a.addCancelAction("Agora não");
+  if ((await a.present()) === 0) { const v = a.textFieldValue(0).trim(); if (eCodigo(v)) { CODIGO = v; Keychain.set("activelife-codigo", v); } }
+}
+
+// ---------- dados ----------
+const pad = n => String(n).padStart(2, "0");
+const now = new Date(), MK = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+const DIM = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), DAY = now.getDate(), LEFT_DAYS = DIM - DAY + 1;
+const MN = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const fm = FileManager.local(), CACHE = fm.joinPath(fm.documentsDirectory(), "gastos-widget.json");
+async function load() {
+  try {
+    const r = new Request(`${SB}/rest/v1/rpc/widget_kv`); r.method = "POST"; r.timeoutInterval = 12;
+    r.headers = { apikey: KEY, "Content-Type": "application/json" };
+    r.body = JSON.stringify({ t: CODIGO, ks: ["gastos:cfg", "gastos:" + MK] });
+    const j = await r.loadJSON(); if (!Array.isArray(j)) throw new Error(JSON.stringify(j));
+    const o = Object.fromEntries(j.map(x => [x.k, x.v])); fm.writeString(CACHE, JSON.stringify(o)); return o;
+  } catch (e) { return fm.fileExists(CACHE) ? JSON.parse(fm.readString(CACHE)) : {}; }
+}
+const D = CODIGO ? await load() : {};
+const cfg = D["gastos:cfg"] || null, M = D["gastos:" + MK] || { g: [] };
+const num = v => Number(v) || 0;
+const orc = cfg ? Object.values(cfg.orc || {}).reduce((a, v) => a + num(v), 0) : 0;
+const spent = (M.g || []).filter(x => !x.p).reduce((a, x) => a + num(x.v), 0);
+const left = orc - spent, perDay = left > 0 ? left / LEFT_DAYS : 0, allow = orc * DAY / DIM, ok = spent <= allow + 0.01;
+const pct = orc ? Math.min(1, spent / orc) : 0;
+const e0 = v => Math.round(v).toLocaleString("pt-PT") + " €";
+
+// ---------- desenho ----------
+function fundo(w, h) {
+  const c = new DrawContext(); c.size = new Size(w, h); c.opaque = true; c.respectScreenScale = true;
+  c.setFillColor(INK); c.fillRect(new Rect(0, 0, w, h));
+  for (let i = 22; i > 0; i--) { const r = i * 9; c.setFillColor(new Color("#ff5b14", 0.045)); c.fillEllipse(new Rect(w - r * 0.75, h - r * 0.55, r * 1.5, r * 1.1)); }
+  return c.getImage();
+}
+function barra(w, p, fg) {
+  const h = 6, c = new DrawContext(); c.size = new Size(w, h); c.opaque = false; c.respectScreenScale = true;
+  const a = new Path(); a.addRoundedRect(new Rect(0, 0, w, h), 3, 3); c.addPath(a); c.setFillColor(new Color("#ffffff", 0.2)); c.fillPath();
+  if (p > 0) { const b = new Path(); b.addRoundedRect(new Rect(0, 0, Math.max(h, w * p), h), 3, 3); c.addPath(b); c.setFillColor(fg); c.fillPath(); }
+  return c.getImage();
+}
+function txt(st, s, size, { cor = WHITE, peso = "regular", op = 1 } = {}) {
+  const t = st.addText(String(s)); t.textColor = cor; t.textOpacity = op; t.lineLimit = 1; t.minimumScaleFactor = 0.6;
+  t.font = peso === "light" ? Font.lightSystemFont(size) : peso === "semibold" ? Font.semiboldSystemFont(size) : peso === "medium" ? Font.mediumSystemFont(size) : Font.systemFont(size);
+  return t;
+}
+function ritmo(st) {
+  const r = st.addStack(); r.centerAlignContent();
+  const d = r.addStack(); d.size = new Size(7, 7); d.cornerRadius = 3.5; d.backgroundColor = ok ? OK : OR; r.addSpacer(5);
+  txt(r, ok ? "No ritmo" : "Acima do ritmo", 11.5, { peso: "semibold", cor: ok ? OK : OR });
+}
+function semDados(w) {
+  txt(w, "Gastos", 14, { peso: "semibold" }); w.addSpacer(4);
+  txt(w, CODIGO ? "Importa o teu plano na app Gastos." : "Abre a Scriptable e corre este script uma vez.", 11, { op: 0.75 });
+}
+
+// ---------- widgets ----------
+const W = new ListWidget(); W.url = SITE + "#mes"; W.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+if (FAM.startsWith("accessory")) {
+  W.addAccessoryWidgetBackground = true;
+  if (FAM === "accessoryCircular") {
+    const r = W.addStack(); r.addSpacer(); txt(r, left >= 0 ? Math.round(left) : "−" + Math.round(-left), 16, { peso: "semibold" }); r.addSpacer();
+    const r2 = W.addStack(); r2.addSpacer(); txt(r2, "€ livres", 8.5, { op: 0.8 }); r2.addSpacer();
+  } else if (FAM === "accessoryInline") {
+    txt(W, `${e0(Math.max(0, left))} livres · ${e0(perDay)}/dia`, 12);
+  } else {
+    txt(W, `Gastos · ${MN[now.getMonth()]}`, 11, { peso: "semibold", op: 0.8 });
+    txt(W, left >= 0 ? `${e0(left)} livres` : `${e0(-left)} acima`, 17, { peso: "semibold" });
+    txt(W, `${e0(perDay)} por dia · ${ok ? "no ritmo" : "acima do ritmo"}`, 11.5, { op: 0.8 });
+  }
+} else if (!cfg) {
+  W.backgroundColor = INK; W.setPadding(14, 15, 14, 15); semDados(W);
+} else if (FAM === "small") {
+  const S = Device.screenSize().width >= 428 ? 170 : 158;
+  W.backgroundImage = fundo(S, S); W.setPadding(14, 15, 14, 15);
+  txt(W, left >= 0 ? "Ainda podes gastar" : "Passaste em", 11, { peso: "semibold", op: 0.7 });
+  W.addSpacer(2); txt(W, e0(Math.abs(left)), 34, { peso: "light", cor: left >= 0 ? WHITE : OR });
+  W.addSpacer();
+  W.addImage(barra(S - 30, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(S - 30, 6);
+  W.addSpacer(7); txt(W, left > 0 ? `~${e0(perDay)}/dia · ${LEFT_DAYS} dias` : `${MN[now.getMonth()]}`, 11.5, { op: 0.8 });
+  W.addSpacer(3); ritmo(W);
+} else {
+  const sw = Device.screenSize().width, Wd = sw >= 428 ? 364 : 338, Hd = sw >= 428 ? 170 : 158;
+  W.backgroundImage = fundo(Wd, Hd); W.setPadding(15, 16, 15, 16);
+  const row = W.addStack(); row.layoutHorizontally();
+  const a = row.addStack(); a.layoutVertically();
+  txt(a, `${left >= 0 ? "Ainda podes gastar" : "Passaste o orçamento em"} · ${MN[now.getMonth()]}`, 11, { peso: "semibold", op: 0.7 });
+  a.addSpacer(2); txt(a, e0(Math.abs(left)), 40, { peso: "light", cor: left >= 0 ? WHITE : OR });
+  a.addSpacer();
+  a.addImage(barra(Wd - 32, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(Wd - 32, 6);
+  a.addSpacer(8);
+  const l = a.addStack(); l.centerAlignContent();
+  txt(l, `${e0(spent)} de ${e0(orc)}`, 12, { op: 0.85 }); l.addSpacer();
+  if (left > 0) { txt(l, `~${e0(perDay)}/dia · ${LEFT_DAYS} dias`, 12, { op: 0.85 }); l.addSpacer(10); }
+  ritmo(l);
+}
+
+if (config.runsInWidget) Script.setWidget(W);
+else if (FAM === "small" || !cfg) await W.presentSmall(); else await W.presentMedium();
+Script.complete();

@@ -424,6 +424,7 @@ main{padding-top:6px}
   <div id="shopList" class="stack"></div>
   <div class="sh"><h2>Em casa</h2><span class="g" style="font-size:13px">o que dura várias semanas</span></div>
   <div class="card home" id="shHome" style="padding:2px 16px"></div>
+  <button class="newwk" data-regshop="1" style="background:var(--ink);color:var(--bg)">Registar compra nos Gastos</button>
   <button class="newwk" data-newweek="1">Nova semana</button>
 </section>
 </main>
@@ -985,6 +986,8 @@ function renderComida(){
 // ---------- COMPRAS ----------
 function renderCompras(){
   const v=shopView(),va=variation(v),ds=Math.round((v.pl.mon-new Date(new Date().setHours(12,0,0,0)))/864e5);
+  // previsão do supermercado para a app Gastos
+  try{const mk=TK.slice(0,7),prev={m:mk,mes:Math.round(v.month||0),semana:Math.round(v.tot||0)},js=JSON.stringify(prev);if(localStorage.getItem('al-prev')!==js&&typeof saveKV==='function'&&typeof user!=='undefined'&&user){localStorage.setItem('al-prev',js);saveKV('compras:previsto',prev)}}catch(e){}
   const ord=['1.ª','2.ª','3.ª','4.ª','5.ª'][v.pl.idx-1];
   $('cBanner').innerHTML=newWeekDue(v)?`<div class="banner"><span>Nova semana de compras. Revê o que tens em casa antes de ir.</span><button data-newweek="1">Rever</button></div>`:'';
   $('shSum').innerHTML=`<div class="lab">Próxima compra</div><div class="val">${eur(v.tot)}${v.miss?'<span class="g" style="font-size:13px;letter-spacing:0;margin-left:8px">+ a confirmar</span>':''}</div>
@@ -1073,6 +1076,11 @@ document.addEventListener('click',e=>{
     toast(`Já tens em casa · ${FOOD.C[p0].n.split(' (')[0]}`,()=>{const v=shopView();F.stock[v.wk]={...(F.stock[v.wk]||{})};if(prev)F.stock[v.wk][p0]=prev;else delete F.stock[v.wk][p0];keep();saveKV('stock',F.stock);renderCompras();renderHome()});return}
   setStock(d.stock,d.v,t);return}
   if(d.newweek){openNewWeek();return}
+  if(d.regshop){const v=shopView();sheet(`<div class="shh"><span class="lab">Supermercado</span><h3>Registar compra</h3><p class="g" style="font-size:14px;margin:6px 0 0">Escreve o valor do talão. Fica registado na app Gastos, na categoria Supermercado.</p></div>
+    <input class="srch" id="rgV" inputmode="decimal" placeholder="Valor em € (previsto ${eur(v.tot)})" style="font-size:22px;font-weight:600">
+    <div class="dds" style="margin-top:8px"><select class="dd" id="rgL">${['Mercadona','Carrefour','Bonpreu','Lidl','Outro'].map(x=>`<option>${x}</option>`).join('')}</select><input class="srch" id="rgD" type="date" value="${TK}" style="min-height:46px"></div>
+    <div class="bts"><button class="or" data-regok="1">Registar</button></div><p class="g" id="rgM" style="font-size:13px"></p>`);return}
+  if(d.regok){regShop();return}
   if(d.nw){window._nw[d.nw]=d.v;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.nwok){const v=shopView();F.stock=F.stock||{};F.stock[v.wk]={...window._nw};F.bought={...F.checked};F.checked={};F.lastWeek=v.wk;keep();saveKV('stock',F.stock);saveKV('compras',F.checked);saveKV('semana',{w:v.wk,b:F.bought});closeSheets();renderCompras();renderHome();return}
 });
@@ -1138,6 +1146,14 @@ let sb=null,user=null;
 try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
 const dot=s=>{$('syncDot').className=s==='ok'?'ok':'';$('syncTxt').textContent=s==='ok'?'Sincronizado':user?'Sem ligação':'Sem sessão'};
 async function save(id,done){if(!sb||!user)return;const {error}=await sb.from('marcas').upsert({user_id:user.id,id,done,updated_at:new Date().toISOString()});dot(error?'off':'ok')}
+async function regShop(){const v=parseFloat(String($('rgV').value).replace(',','.'));if(!(v>0)){$('rgV').focus();return}
+  if(!sb||!user){$('rgM').textContent='Entra na tua conta para registar nos Gastos.';return}
+  const d=$('rgD').value||TK,k='gastos:'+d.slice(0,7);$('rgM').textContent='A registar…';
+  const {data,error}=await sb.from('kv').select('v').eq('k',k).maybeSingle();if(error){$('rgM').textContent='Não foi possível: '+error.message;return}
+  const M=(data&&data.v)||{g:[],e:[],fx:{}};M.g=M.g||[];M.g.push({id:Math.random().toString(36).slice(2,10),v:Math.round(v*100)/100,c:'super',n:$('rgL').value,d,ts:Date.now(),al:1});
+  const r=await sb.from('kv').upsert({user_id:user.id,k,v:M,updated_at:new Date().toISOString()});
+  if(r.error){$('rgM').textContent='Não foi possível: '+r.error.message;return}
+  closeSheets();toast(`${eur(v)} registados nos Gastos`)}
 async function saveKV(k,v){if(!sb||!user)return;const {error}=await sb.from('kv').upsert({user_id:user.id,k,v,updated_at:new Date().toISOString()});dot(error?'off':'ok')}
 async function pull(){
   if(!sb||!user)return;

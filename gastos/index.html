@@ -113,12 +113,38 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .pl .nm small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .num{width:96px;font:600 16px "Inter Tight",sans-serif;text-align:right;background:var(--bg);border:0;border-radius:12px;padding:9px 12px;color:var(--ink)}
 .note{font-size:14px;color:var(--mute);border-left:3px solid var(--or);padding:2px 0 2px 12px;margin:0}
+/* jogo */
+.game{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game>div{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.game .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.game .v{font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+.game .d{font-size:12.5px;color:var(--mute)}
+.pace{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.pace i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.pace.bad i{background:var(--or)}
+.goalbar{position:relative;height:8px;border-radius:99px;background:var(--line);margin:12px 0 6px}
+.goalbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ok)}
+.goalbar em{position:absolute;top:-3px;width:2px;height:14px;background:var(--card);border-radius:2px}
+.ms{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.ms b{color:var(--ink);font-weight:600}
+.alc{display:flex;align-items:center;gap:12px;font-size:14px}
+.alc .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
+/* planos */
+.pln{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%}
+.pln:first-child{border-top:0}
+.pln .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
+.pln .tx{flex:1}
+.pln .tx b{display:block;font-size:15px;font-weight:500}
+.pln .tx span{font-size:12.5px;color:var(--mute)}
+.pln .v{font-size:15px;font-weight:600;white-space:nowrap;text-align:right}
+.pln .v small{display:block;font-size:11.5px;font-weight:500;color:var(--ok)}
+.pln.done .tx b{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--ok)}
 /* botão + */
 .fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 18px);z-index:41;width:60px;height:60px;border-radius:50%;background:var(--or);color:#111;display:grid;place-items:center;box-shadow:0 10px 28px rgba(255,91,20,.35);transition:transform .15s}
 .fab:active{transform:scale(.92)}
 /* barra */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
-.tabbar nav{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tabbar nav{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;min-height:52px;justify-content:center}
 .tabbar a[aria-current=page]{color:var(--ink);background:var(--card)}
 .tabbar a[aria-current=page] svg{color:var(--or)}
@@ -164,10 +190,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <main class="wrap">
 <section class="view stack" id="v-mes">
   <div class="hero" id="hero"></div>
+  <div class="game" id="game"></div>
+  <div class="card alc" id="alCard" hidden></div>
   <div class="sh"><h2>Por categoria</h2><span class="g" style="font-size:13px" id="catSum"></span></div>
   <div class="card" id="cats" style="padding:4px 16px"></div>
   <div class="sh"><h2>Gastos</h2><button class="lk" id="addIn">+ Entrada extra</button></div>
   <div id="list"></div>
+</section>
+
+<section class="view stack" id="v-planos" hidden>
+  <div class="card" id="plSum"></div>
+  <div class="sh"><h2>Os teus planos</h2><button class="lk" data-newplan="1">+ Adicionar</button></div>
+  <div id="plList"></div>
 </section>
 
 <section class="view stack" id="v-fixos" hidden>
@@ -194,6 +228,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="sh"><h2>Orçamento por categoria</h2><span class="g" style="font-size:13px">2026 em média</span></div>
   <div class="card" id="plCat" style="padding:4px 16px"></div>
   <div class="card stack" id="pl26"></div>
+  <label class="lk" style="text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding:8px;cursor:pointer">Importar outro ficheiro de plano<input type="file" accept=".json,application/json" id="impF2" hidden></label>
 </section>
 </main>
 
@@ -201,9 +236,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <div class="tabbar"><nav aria-label="Secções">
   <a href="#mes" id="t-mes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Mês</a>
+  <a href="#planos" id="t-planos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>Planos</a>
   <a href="#fixos" id="t-fixos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 01-1 1h-15a1 1 0 01-1-1z"/><path d="M9 21v-6h6v6"/></svg>Fixos</a>
   <a href="#ano" id="t-ano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Ano</a>
-  <a href="#plano" id="t-plano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Plano</a>
+  <a href="#plano" id="t-plano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Orçamento</a>
 </nav></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastTx"></span><button id="toastUndo">Anular</button></div>
@@ -256,22 +292,27 @@ const mk=(y,m)=>`${y}-${pad(m+1)}`;
 const CK=()=>mk(cur.y,cur.m);
 
 // ---------- contas ----------
-const fixMT=()=>C().fixM.reduce((a,f)=>a+num(f.v),0);
+const fixMT=()=>C().fixM.reduce((a,f)=>a+num(f.v)/(num(f.f)||1),0);
+const PL=()=>C().planos||(C().planos=[]);
+const curK=()=>mk(now.getFullYear(),now.getMonth());
+const mDiff=(a,b)=>{const [y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return (y2-y1)*12+(m2-m1)};
+// quanto pôr de lado por mês para os planos ainda por fazer
+const contrib=()=>PL().filter(p=>!p.feito).reduce((a,p)=>a+num(p.v)/Math.max(1,mDiff(curK(),p.k)+1),0);
 const fixAT=()=>C().fixA.reduce((a,f)=>a+num(f.v),0);
 const reserva=()=>fixAT()/12;
 const incBase=()=>num(C().inc.sal)+num(C().inc.renda);
 const orcT=()=>Object.values(C().orc).reduce((a,v)=>a+num(v),0);
-function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={};let vt=0;
-  for(const x of M.g){by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v)}
+function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={};let vt=0,pt=0;
+  for(const x of M.g){if(x.p){pt+=num(x.v);continue}by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v)}
   const ext=M.e.reduce((a,x)=>a+num(x.v),0);
   const [y,m]=k.split('-').map(Number),anual=C().fixA.filter(f=>f.m===m).reduce((a,f)=>a+num(f.v),0);
-  return {by,vt,ext,anual,inc:incBase()+ext,fix:fixMT(),tot:vt+fixMT()+anual}}
+  return {by,vt,pt,ext,anual,inc:incBase()+ext,fix:fixMT(),tot:vt+pt+fixMT()+anual}}
 
 // ---------- MÊS ----------
 function renderMes(){
   const k=CK(),M=mo(k),s=monthStats(k),orc=orcT(),left=orc-s.vt,pc=orc?s.vt/orc:0;
   const isNow=cur.y===now.getFullYear()&&cur.m===now.getMonth(),dim=new Date(cur.y,cur.m+1,0).getDate(),dl=isNow?dim-now.getDate()+1:0;
-  const save=s.inc-s.fix-Math.max(s.vt,orc)-reserva();
+  const save=s.inc-s.fix-Math.max(s.vt,orc)-reserva()-contrib();
   $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7">${left>=0?'Ainda podes gastar':'Passaste o orçamento em'}</div>
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
     <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} no dia a dia${isNow&&left>0?` · ~${e0(left/dl)} por dia até ao fim do mês`:''}</div>
@@ -280,6 +321,9 @@ function renderMes(){
   const rows=CATS.filter(([id])=>num(C().orc[id])||s.by[id]).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0)).map(([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0);
     return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>de ${e0(o)}</small></span></button>`});
   $('cats').innerHTML=rows.join('')||'<p class="empty">Ainda sem orçamento.</p>';
+  renderGame(k,s,orc,dim,isNow);
+  const al=ST.al&&ST.al.m===k?ST.al:null;$('alCard').hidden=!al;
+  if(al)$('alCard').innerHTML=`<span class="dot">🛒</span><span style="flex:1">A ActiveLife prevê <b>${e0(al.mes)}</b> de supermercado este mês<br><span class="g" style="font-size:12.5px">Registado até agora: ${e0(s.by.super||0)} · próxima compra ~${e0(al.semana)}</span></span>`;
   $('catSum').textContent=`${Math.round(pc*100)}% do orçamento`;
   const all=[...M.g.map(x=>({...x,t:'g'})),...M.e.map(x=>({...x,t:'e'}))].sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.ts||0)-(a.ts||0));
   if(!all.length){$('list').innerHTML='<div class="card"><p class="empty">Ainda não há gastos neste mês. Carrega no <b style="color:var(--or)">+</b> para registar o primeiro.</p></div>';return}
@@ -287,15 +331,63 @@ function renderMes(){
   for(const d of Object.keys(grp)){const dt=new Date(d+'T12:00');const tl=d===TODAY?'Hoje':`${DN[dt.getDay()]}, ${dt.getDate()} ${MS[dt.getMonth()]}`;const sum=grp[d].filter(x=>x.t==='g').reduce((a,x)=>a+num(x.v),0);
     h+=`<div class="day" style="display:flex;justify-content:space-between"><span>${tl}</span><span>${sum?e0(sum):''}</span></div><div class="card" style="padding:2px 16px">${grp[d].map(x=>{const c=CN[x.c]||CN.outros;
       return x.t==='e'?`<button class="ex" data-ed="e:${x.id}"><span class="dot">↓</span><span class="tx"><b>${esc(x.n||'Entrada')}</b><span>Entrada extra</span></span><span class="v in">+${eur(num(x.v))}</span></button>`
-        :`<button class="ex" data-ed="g:${x.id}"><span class="dot">${c[2]}</span><span class="tx"><b>${esc(x.n||c[1])}</b><span>${esc(c[1])}</span></span><span class="v">${eur(num(x.v))}</span></button>`}).join('')}</div>`}
+        :`<button class="ex" data-ed="g:${x.id}"><span class="dot">${c[2]}</span><span class="tx"><b>${esc(x.n||c[1])}</b><span>${esc(c[1])}${x.p?' · plano':x.al?' · ActiveLife':''}</span></span><span class="v">${eur(num(x.v))}</span></button>`}).join('')}</div>`}
   $('list').innerHTML=h;
 }
+
+// ---------- jogo: ritmo, sequência e poupança do ano ----------
+function dayPace(k,orc,dim){const M=ST.m[k]||{g:[]},per={};for(const x of M.g){if(x.p)continue;const d=+x.d.slice(8,10);per[d]=(per[d]||0)+num(x.v)}
+  const out=[];let acc=0;for(let d=1;d<=dim;d++){acc+=per[d]||0;out.push(acc<=orc*d/dim+0.01)}return out}
+function yearSaved(y){const nowK=curK();let t=0,n=0;for(let i=0;i<12;i++){const k=mk(y,i);if(k>nowK)break;if(!(ST.m[k]&&(ST.m[k].g.length||ST.m[k].e.length)))continue;const s=monthStats(k);t+=s.inc-s.tot-reserva();n++}return {t,n}}
+function renderGame(k,s,orc,dim,isNow){
+  const today=isNow?now.getDate():dim,pace=dayPace(k,orc,dim);let st=0;for(let d=today-1;d>=0&&pace[d];d--)st++;
+  const allow=orc*today/dim,ok=s.vt<=allow+0.01;
+  const ys=yearSaved(cur.y),goal=num(C().meta)*12,pc=goal?Math.max(0,Math.min(1,ys.t/goal)):0;
+  const ms=[.25,.5,.75,1],next=ms.find(m=>pc<m);
+  $('game').innerHTML=`<div><div class="k">Ritmo</div><div class="v"><span class="pace ${ok?'':'bad'}"><i></i>${ok?'No ritmo':'Acima'}</span></div><div class="d">${ok?`Podias ter gasto ${e0(allow)} até hoje`:`${e0(s.vt-allow)} acima do previsto`}</div></div>
+    <div><div class="k">Sequência</div><div class="v">${st} ${st===1?'dia':'dias'}</div><div class="d">${st>=7?'🔥 Continua assim':'seguidos dentro do ritmo'}</div></div>
+    <div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="k">Poupado em ${cur.y}</span><b style="font-size:20px;font-weight:500;letter-spacing:-.02em">${e0(ys.t)} <span class="g" style="font-size:13px;font-weight:400">de ${e0(goal)}</span></b></div>
+    <div class="goalbar"><i style="width:${pc*100}%"></i>${ms.slice(0,3).map(m=>`<em style="left:${m*100}%"></em>`).join('')}</div>
+    <div class="ms">${ms.map(m=>`<span>${pc>=m?'<b>✓ ':''}${e0(goal*m)}${pc>=m?'</b>':''}</span>`).join('')}</div>
+    <div class="d" style="margin-top:6px">${next?`Próxima meta: ${e0(goal*next)} · faltam ${e0(goal*next-ys.t)}`:'🎉 Meta do ano cumprida'}</div></div>`;
+}
+
+// ---------- PLANOS ----------
+const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
+function renderPlanos(){
+  const L=PL().slice().sort((a,b)=>a.k.localeCompare(b.k)),tot=L.reduce((a,p)=>a+num(p.v),0),done=L.filter(p=>p.feito),gasto=done.reduce((a,p)=>a+num(p.real??p.v),0),falta=L.filter(p=>!p.feito).reduce((a,p)=>a+num(p.v),0);
+  $('plSum').innerHTML=`<div class="lab">Planos de ${cur.y}</div>
+    <div class="kv" style="margin-top:10px"><div><span>Previsto</span><b>${e0(tot)}</b></div><div><span>Já feito</span><b>${e0(gasto)}</b></div><div><span>Falta</span><b>${e0(falta)}</b></div><div><span>Pôr de lado / mês</span><b style="color:var(--or)">${e0(contrib())}</b></div></div>
+    <p class="note" style="margin-top:14px">O valor "pôr de lado" sai do que sobra cada mês, antes da poupança. Quando fizeres um plano, marca-o como feito com o valor real: não conta para o orçamento do dia a dia.</p>`;
+  if(!L.length){$('plList').innerHTML='<div class="card"><p class="empty">Ainda sem planos. Adiciona os concertos, a mobília, o terraço…</p></div>';return}
+  const G={};L.forEach(p=>{(G[p.k]=G[p.k]||[]).push(p)});
+  $('plList').innerHTML=Object.entries(G).map(([k,ps])=>{const [y,m]=k.split('-').map(Number);const late=k<curK()&&ps.some(p=>!p.feito);
+    return `<div class="day" style="display:flex;justify-content:space-between"><span>${MN[m-1]} ${y}${late?' · <span style="color:var(--or)">atrasado</span>':''}</span><span>${e0(ps.reduce((a,p)=>a+num(p.feito?(p.real??p.v):p.v),0))}</span></div><div class="card" style="padding:2px 16px">${ps.map(p=>{const c=CN[p.cat]||CN.outros;
+      return `<button class="pln ${p.feito?'done':''}" data-plan="${p.id}"><span class="dot">${p.feito?'✓':c[2]}</span><span class="tx"><b>${esc(p.n)}</b><span>${esc(c[1])}${p.nota?' · '+esc(p.nota):''}</span></span><span class="v">${e0(num(p.feito?(p.real??p.v):p.v))}${p.feito?`<small>feito${num(p.real)<num(p.v)?' · poupaste '+e0(num(p.v)-num(p.real)):''}</small>`:''}</span></button>`}).join('')}</div>`}).join('');
+}
+let edp=null;
+function openPlan(id){const p=id?PL().find(z=>z.id===id):null;edp={id,cat:p?p.cat:'viagens'};const k=p?p.k:curK();const [py,pm]=k.split('-').map(Number);
+  sheet(`<div class="lab">${p?'Editar plano':'Novo plano'}</div>
+    <div class="fld"><label for="qN">O quê</label><input id="qN" value="${esc(p?p.n:'')}" placeholder="Ex.: Concerto em Estocolmo (voo + hotel)"></div>
+    <div class="fld"><label for="qV">Quanto vai custar (estimativa)</label><input id="qV" inputmode="decimal" value="${p?String(num(p.v)).replace('.',','):''}"></div>
+    <div class="fld"><label for="qM">Quando</label><select id="qM">${[...Array(24)].map((_,i)=>{const y=now.getFullYear()+Math.floor((now.getMonth()+i)/12),m=(now.getMonth()+i)%12;const kk=mk(y,m);return `<option value="${kk}"${kk===k?' selected':''}>${MN[m]} ${y}</option>`}).join('')}</select></div>
+    <div class="fld"><label>Categoria</label><div class="chips">${PCATS.map(id=>`<button type="button" data-pcat="${id}" aria-pressed="${id===edp.cat}">${CN[id][2]} ${esc(CN[id][1])}</button>`).join('')}</div></div>
+    <div class="fld"><label for="qT">Nota (opcional)</label><input id="qT" value="${esc(p?p.nota||'':'')}" placeholder="Ex.: bilhete já comprado"></div>
+    ${p&&!p.feito?`<div class="fld"><label for="qR">Já fizeste? Valor real</label><input id="qR" inputmode="decimal" placeholder="${String(num(p.v)).replace('.',',')}"></div>`:''}
+    <div class="bts">${p?'<button type="button" class="del" data-delplan="1">Apagar</button>':''}${p&&!p.feito?'<button type="button" class="o" data-doneplan="1">Marcar feito</button>':''}<button type="button" class="or" data-saveplan="1">Guardar</button></div>`)}
+function savePlan(feito){const n=$('qN').value.trim();if(!n){$('qN').focus();return}
+  let p=edp.id&&PL().find(z=>z.id===edp.id);if(!p){p={id:uid()};PL().push(p)}
+  p.n=n;p.v=num($('qV').value);p.k=$('qM').value;p.cat=edp.cat;p.nota=$('qT').value.trim();
+  if(feito){const real=num($('qR')&&$('qR').value)||p.v;p.feito=true;p.real=real;const k=curK()<p.k?curK():p.k,d=k===curK()?TODAY:k+'-01';
+    mo(k).g.push({id:uid(),v:real,c:p.cat,n:p.n,d,ts:Date.now(),p:p.id});keep();saveMonth(k);toast(`🎉 ${p.n} feito`)}
+  keep();saveCfg();closeSheets();renderAll()}
+function delPlan(){const id=edp.id;C().planos=PL().filter(z=>z.id!==id);for(const k of Object.keys(ST.m)){const M=ST.m[k],n=M.g.length;M.g=M.g.filter(x=>x.p!==id);if(M.g.length!==n)saveMonth(k)}keep();saveCfg();closeSheets();renderAll()}
 
 // ---------- FIXOS ----------
 function renderFixos(){
   const k=CK(),M=mo(k),grp=(arr,fn)=>{const G={};arr.forEach(f=>{(G[f.g||'Outros']=G[f.g||'Outros']||[]).push(f)});return Object.entries(G).map(([g,fs])=>`<div class="day" style="margin-top:10px">${esc(g)}</div>${fs.map(fn).join('')}`).join('')};
   const paid=C().fixM.filter(f=>M.fx[f.id]).reduce((a,f)=>a+num(f.v),0);
-  $('fixM').innerHTML=grp(C().fixM,f=>`<div class="fx"><button class="chk ${M.fx[f.id]?'on':''}" data-pay="${f.id}" aria-pressed="${!!M.fx[f.id]}" aria-label="Pago: ${esc(f.n)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${M.fx[f.id]?'Pago em '+MS[cur.m]:'Por pagar'}</span></button><span class="v">${eur(num(f.v))}</span></div>`)+
+  $('fixM').innerHTML=grp(C().fixM,f=>`<div class="fx"><button class="chk ${M.fx[f.id]?'on':''}" data-pay="${f.id}" aria-pressed="${!!M.fx[f.id]}" aria-label="Pago: ${esc(f.n)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${M.fx[f.id]?'Pago em '+MS[cur.m]:num(f.f)===2?'A cada 2 meses · '+eur(num(f.v)/2)+'/mês':'Por pagar'}</span></button><span class="v">${eur(num(f.v))}</span></div>`)+
     `<div class="tot"><span>Total por mês</span><b>${e0(fixMT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">${e0(paid)} já pagos em ${MN[cur.m].toLowerCase()}</div>`;
   $('fixA').innerHTML=grp(C().fixA,f=>`<div class="fx"><button class="tx" data-editfix="a:${f.id}"><b>${esc(f.n)}</b><span>${num(f.v)?'Em '+MN[f.m-1].toLowerCase():'Põe o valor quando souberes'}</span></button><span class="v ${num(f.v)?'':'g'}">${num(f.v)?eur(num(f.v)):'—'}</span></div>`)+
     `<div class="tot"><span>Total por ano</span><b>${e0(fixAT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">Guarda ${e0(reserva())} por mês para estas despesas.</div>`;
@@ -321,9 +413,9 @@ function renderAno(){
 
 // ---------- PLANO ----------
 function renderPlano(){
-  const inc=incBase(),fx=fixMT(),rs=reserva(),orc=orcT(),save=inc-fx-rs-orc;
+  const inc=incBase(),fx=fixMT(),rs=reserva(),orc=orcT(),pc=contrib(),save=inc-fx-rs-orc-pc;
   $('plTop').innerHTML=`<div class="lab">O teu mês ideal</div>
-    <div class="kv" style="margin-top:10px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Dia a dia</span><b>${e0(orc)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div></div>
+    <div class="kv" style="margin-top:10px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Dia a dia</span><b>${e0(orc)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>Para os planos</span><b>${e0(pc)}</b></div></div>
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Sobra para poupar</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${save>=num(C().meta)?'var(--ok)':'var(--or)'}">${e0(save)}</b></div>
     <div class="pl" style="border-top:1px solid var(--line);margin-top:10px"><span class="nm">Meta de poupança por mês<small>${save>=num(C().meta)?'O plano chega para a meta.':'Falta '+e0(num(C().meta)-save)+': baixa algum orçamento.'}</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${num(C().meta)}"></div>`;
   $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário (líquido)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
@@ -376,12 +468,13 @@ function openFix(kind,id){const L=kind==='m'?C().fixM:C().fixA,f=id?L.find(z=>z.
   sheet(`<div class="lab">${f?'Editar':'Novo'} fixo ${kind==='m'?'mensal':'anual'}</div>
     <div class="fld"><label for="xN">Nome</label><input id="xN" value="${esc(f?f.n:'')}" placeholder="Ex.: Seguro do carro"></div>
     <div class="fld"><label for="xV">Valor (€)</label><input id="xV" inputmode="decimal" value="${f?String(num(f.v)).replace('.',','):''}"></div>
+    ${kind==='m'?`<div class="fld"><label for="xF">Frequência</label><select id="xF"><option value="1"${!f||num(f.f)!==2?' selected':''}>Todos os meses</option><option value="2"${f&&num(f.f)===2?' selected':''}>A cada 2 meses</option></select></div>`:''}
     ${kind==='a'?`<div class="fld"><label for="xM">Mês em que paga</label><select id="xM">${MN.map((n,i)=>`<option value="${i+1}"${f&&f.m===i+1?' selected':''}>${n}</option>`).join('')}</select></div>`:''}
     <div class="fld"><label for="xG">Grupo</label><select id="xG">${gs.map(g=>`<option${f&&f.g===g?' selected':''}>${g}</option>`).join('')}</select></div>
     <div class="bts">${f?'<button type="button" class="del" data-delfix="1">Apagar</button>':''}<button type="button" class="or" data-savefix="1">Guardar</button></div>`)}
 function saveFix(){const L=edf.kind==='m'?C().fixM:C().fixA,n=$('xN').value.trim();if(!n){$('xN').focus();return}
   let f=edf.id&&L.find(z=>z.id===edf.id);if(!f){f={id:uid()};L.push(f)}
-  f.n=n;f.v=num($('xV').value);f.g=$('xG').value;if(edf.kind==='a')f.m=+$('xM').value;
+  f.n=n;f.v=num($('xV').value);f.g=$('xG').value;if(edf.kind==='a')f.m=+$('xM').value;else f.f=+$('xF').value;
   keep();saveCfg();closeSheets();renderAll()}
 function delFix(){const k=edf.kind==='m'?'fixM':'fixA';C()[k]=C()[k].filter(z=>z.id!==edf.id);keep();saveCfg();closeSheets();renderAll()}
 
@@ -408,6 +501,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.savefix){saveFix();return}
   if(d.delfix){delFix();return}
   if(d.gomonth){cur.m=+d.gomonth;location.hash='#mes';return}
+  if(d.newplan){openPlan(null);return}
+  if(d.plan){openPlan(d.plan);return}
+  if(d.pcat){edp.cat=d.pcat;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  if(d.saveplan){savePlan(false);return}
+  if(d.doneplan){savePlan(true);return}
+  if(d.delplan){delPlan();return}
 });
 document.addEventListener('change',e=>{const el=e.target,p=el.dataset.cfg;if(!p)return;
   const v=num(el.value),ks=p.split('.');let o=C();for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks.at(-1)]=v;keep();saveCfg();renderAll()});
@@ -416,24 +515,25 @@ $('prevM').addEventListener('click',()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}re
 $('nextM').addEventListener('click',()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}renderAll()});
 
 // ---------- navegação ----------
-const VIEWS=['mes','fixos','ano','plano'];
-function title(v){$('pageTitle').textContent=v==='ano'?String(cur.y):v==='plano'?'Plano':MN[cur.m];$('yrLab').textContent=v==='ano'?'O teu ano':v==='plano'?'Por mês':String(cur.y);
-  $('prevM').hidden=$('nextM').hidden=v==='plano';$('fab').hidden=v!=='mes'}
+const VIEWS=['mes','planos','fixos','ano','plano'];
+function title(v){$('pageTitle').textContent=v==='ano'?String(cur.y):v==='plano'?'Orçamento':v==='planos'?'Planos':MN[cur.m];$('yrLab').textContent=v==='ano'?'O teu ano':v==='plano'?'Por mês':v==='planos'?'O que vem aí':String(cur.y);
+  $('prevM').hidden=$('nextM').hidden=v==='plano'||v==='planos';$('fab').hidden=v!=='mes'}
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'mes';
   VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   title(v);renderAll();scrollTo({top:0})}
 addEventListener('hashchange',route);
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-current')==='page'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}));
 function renderImp(){$('impCard').hidden=!!ST.imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
-function renderAll(){renderImp();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
+function renderAll(){renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
 
 // ---------- importar o plano (ficheiro privado) ----------
-$('impF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const m=$('impMsg');
+const impH=async e=>{const f=e.target.files[0];if(!f)return;const m=$('impMsg');
   try{const j=JSON.parse(await f.text());if(!j.cfg)throw new Error('ficheiro sem plano');
-    ST.cfg={...DEF,...j.cfg};ST.h26=j.h26||null;ST.notas=j.notas||[];ST.cmpNote=j.cmpNote||'';ST.imp=true;keep();
+    const keepPl=ST.imp&&C().planos&&C().planos.length&&!(j.cfg.planos&&j.cfg.planos.length)?C().planos:null;ST.cfg={...DEF,...j.cfg};if(keepPl)ST.cfg.planos=keepPl;ST.h26=j.h26||null;ST.notas=j.notas||[];ST.cmpNote=j.cmpNote||'';ST.imp=true;keep();
     if(user){await saveCfg();await up('gastos:h26',{h26:ST.h26,notas:ST.notas,cmpNote:ST.cmpNote})}
     m.textContent=user?'Importado ✓':'Importado neste aparelho. Entra na conta para ficar guardado em todos.';renderAll();toast('Plano importado')}
-  catch(err){m.textContent='Não consegui ler o ficheiro: '+err.message}});
+  catch(err){m.textContent='Não consegui ler o ficheiro: '+err.message;toast('Não consegui ler o ficheiro')}};
+$('impF').addEventListener('change',impH);$('impF2').addEventListener('change',impH);
 
 // ---------- Supabase ----------
 let sb=null,user=null;
@@ -441,8 +541,8 @@ try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,aut
 async function up(k,v){if(!sb||!user)return;await sb.from('kv').upsert({user_id:user.id,k,v,updated_at:new Date().toISOString()})}
 const saveCfg=()=>up('gastos:cfg',C());
 const saveMonth=k=>up('gastos:'+k,ST.m[k]);
-async function pull(){if(!sb||!user)return;const {data,error}=await sb.from('kv').select('k,v').like('k','gastos:%');if(error)return;
-  const got=new Set();for(const r of data){got.add(r.k);if(r.k==='gastos:cfg'){ST.cfg={...DEF,...r.v};ST.imp=true}else if(r.k==='gastos:h26'){ST.h26=r.v.h26;ST.notas=r.v.notas||[];ST.cmpNote=r.v.cmpNote||''}else ST.m[r.k.slice(7)]=r.v}
+async function pull(){if(!sb||!user)return;const {data,error}=await sb.from('kv').select('k,v').or('k.like."gastos:*",k.eq."compras:previsto"');if(error)return;
+  const got=new Set();for(const r of data){got.add(r.k);if(r.k==='compras:previsto'){ST.al=r.v;continue}if(r.k==='gastos:cfg'){ST.cfg={...DEF,...r.v};ST.imp=true}else if(r.k==='gastos:h26'){ST.h26=r.v.h26;ST.notas=r.v.notas||[];ST.cmpNote=r.v.cmpNote||''}else ST.m[r.k.slice(7)]=r.v}
   if(!got.has('gastos:cfg')&&ST.imp)saveCfg();if(!got.has('gastos:h26')&&ST.h26)up('gastos:h26',{h26:ST.h26,notas:ST.notas,cmpNote:ST.cmpNote});for(const k of Object.keys(ST.m))if(!got.has('gastos:'+k))saveMonth(k);
   keep();renderAll()}
 function showAcc(){$('login').hidden=!!user;$('logged').hidden=!user;if(user){$('who').textContent='Entraste como '+user.email+'.';pull()}}
