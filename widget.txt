@@ -213,19 +213,19 @@ async function medioTreino() {
 }
 async function medioProteina() {
   // painel quadrado do tamanho de um widget pequeno, encostado à esquerda (alinha com o widget pequeno por baixo)
-  const S = SZ.medium, w = new ListWidget(); w.setPadding(0, 0, 0, 0); w.url = SITE + "#comida";
+  const S = SZ.medium, M = 9, w = new ListWidget(); w.setPadding(M, M, M, M); w.url = SITE + "#comida";
   const bg = fundoFoto(await foto("food.jpg"), S.width, S.height, { fy: 0.55, topo: 0, base: 0.15 });
   w.backgroundImage = bg;
-  const PW = S.height, PH = S.height, r = linha(w);
-  const p = col(r); p.size = new Size(PW, PH); p.cornerRadius = 22; p.setPadding(14, 15, 13, 15);
-  p.backgroundImage = vidro(bg, 0, 0, PW, PH, 0.6);
+  const PW = S.height - 2 * M, PH = S.height - 2 * M, r = linha(w);
+  const p = col(r); p.size = new Size(PW, PH); p.cornerRadius = 15; p.setPadding(11, 12, 10, 12);
+  p.backgroundImage = vidro(bg, M, M, PW, PH, 0.6);
   txt(linha(p), "Proteína", 11, { peso: "semibold", op: 0.75 });
-  const n = linha(p); n.bottomAlignContent(); txt(n, P, 30); n.addSpacer(3); txt(n, `/ ${META} g`, 13, { peso: "light", op: 0.8 });
-  p.addSpacer(5); p.addImage(barra(PW - 30, P / META, FALTA ? WHITE : new Color("#7fe0a8"), new Color("#ffffff", 0.22))).imageSize = new Size(PW - 30, 5);
+  const n = linha(p); n.bottomAlignContent(); txt(n, P, 27); n.addSpacer(3); txt(n, `/ ${META} g`, 12, { peso: "light", op: 0.8 });
+  p.addSpacer(5); p.addImage(barra(PW - 24, P / META, FALTA ? WHITE : new Color("#7fe0a8"), new Color("#ffffff", 0.22))).imageSize = new Size(PW - 24, 5);
   p.addSpacer();
   REFS.forEach(([nome, g]) => {
-    const l = linha(p); l.setPadding(2, 0, 2, 0); txt(l, nome, 11.5, { op: 0.72 }); l.addSpacer();
-    txt(l, g == null ? "–" : `${g} g`, 11.5, { peso: g == null ? "regular" : "semibold", op: g == null ? 0.6 : 1 }); });
+    const l = linha(p); l.setPadding(2, 0, 2, 0); txt(l, nome, 11, { op: 0.72 }); l.addSpacer();
+    txt(l, g == null ? "–" : `${g} g`, 11, { peso: g == null ? "regular" : "semibold", op: g == null ? 0.6 : 1 }); });
   r.addSpacer();
   return w;
 }
