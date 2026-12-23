@@ -17,7 +17,8 @@ const PARAM = ((typeof args !== "undefined" && args.widgetParameter) || "").trim
 const eCodigo = x => /^[0-9a-f-]{36}$/i.test(x || "");
 let CODIGO = PARAM.find(eCodigo) || (Keychain.contains("activelife-codigo") ? Keychain.get("activelife-codigo") : "");
 const NOME = (typeof Script !== "undefined" && Script.name ? Script.name() : "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const MODO = (PARAM.find(x => !eCodigo(x)) || (NOME.includes("prote") ? "proteina" : NOME.includes("barcelona") ? "barcelona" : "")).toLowerCase();
+const PM = (PARAM.find(x => !eCodigo(x)) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const MODO = PM.includes("prote") || PM.includes("meal") || PM.includes("comida") ? "proteina" : PM.includes("barcelona") ? "barcelona" : PM.includes("treino") ? "" : (NOME.includes("prote") || NOME.includes("meal") ? "proteina" : NOME.includes("barcelona") ? "barcelona" : "");
 if (PARAM.find(eCodigo)) Keychain.set("activelife-codigo", CODIGO);
 if (!CODIGO && config.runsInApp) { // primeira vez: pede o código e guarda-o no iPhone
   const a = new Alert(); a.title = "ActiveLife"; a.message = "Cola o teu código (na app: Conta → Copiar código). Fica guardado neste iPhone.";
