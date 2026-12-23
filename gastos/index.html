@@ -416,6 +416,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <form id="login" hidden><input id="em" type="email" autocomplete="email" placeholder="Email" required><input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
     <div class="bts"><button type="submit">Entrar</button></div><div class="msg" id="lmsg"></div></form>
   <div id="logged" hidden><div class="msg" id="who"></div><div class="bts"><button type="button" class="o" id="out">Sair</button></div></div>
+  <button type="button" class="pbtn o" data-news="1" style="margin-top:18px">O que há de novo</button>
   <h3 style="font-size:22px;margin:26px 0 4px">Sugestões</h3>
   <p class="g" style="margin:0 0 10px;font-size:14px">Escreve o que melhorarias ou o que não está a correr bem. Quando quiseres, copia e envia ao Claude: as mudanças chegam sozinhas à app e aos widgets, sem reinstalar nada.</p>
   <textarea id="fbTx" rows="3" placeholder="Ex.: o widget podia mostrar…" style="width:100%;font:inherit;font-size:16px;border:0;border-radius:14px;background:var(--card);padding:12px 14px;color:var(--ink);resize:vertical"></textarea>
@@ -1137,6 +1138,7 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.dpcl
   if(d.gomonth){cur.m=+d.gomonth;location.hash='#mes';return}
   if(d.closesheet){window._fromAnual=0;closeSheets();return}
   if(d.newplan){editPlan(null);return}
+  if(d.news){closeSheets();setTimeout(openNews,380);return}
   if(d.anual){openAnual();return}
   if(d.supauto!==undefined){C().supAuto=d.supauto==='1';keep();saveCfg();renderAll();return}
   if(d.fbsave){const t=$('fbTx').value.trim();if(!t){$('fbTx').focus();return}(C().fb=C().fb||[]).unshift({d:TODAY,t});keep();saveCfg();$('fbTx').value='';renderFb();toast('Sugestão guardada');return}
@@ -1209,6 +1211,10 @@ addEventListener('hashchange',route);
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-current')==='page'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}));
 function renderImp(){$('impCard').hidden=!!ST.imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
 function renderFb(){const el=$('fbList');if(!el||!C())return;const L=C().fb||[];el.innerHTML=L.length?`<div class="wbox" style="padding:4px 14px;margin-top:14px">${L.map((x,i)=>`<div class="mv" style="cursor:default;align-items:flex-start"><span class="mvn" style="white-space:normal">${esc(x.t)}<small style="display:block;margin:2px 0 0">${+x.d.slice(8)} ${MS[+x.d.slice(5,7)-1]}</small></span><button type="button" data-fbdel="${i}" aria-label="Apagar" style="all:unset;cursor:pointer;color:var(--mute)">${ico('close',18)}</button></div>`).join('')}</div><button type="button" class="pbtn o" data-fbcopy="1" style="margin-top:10px">Copiar ${L.length} ${L.length===1?'sugestão':'sugestões'} para o Claude</button>`:''}
+// ---------- o que há de novo ----------
+const NEWS=[{v:'2026-12-23',d:'23 dez',t:['O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água, psicóloga, ActiveFlow): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
+function openNews(){const n=NEWS[0];sheet(`<div class="shead"><div><span class="lab">${n.d}</span><h3>O que há de novo</h3></div></div><div class="wbox" style="padding:6px 16px">${n.t.map(x=>`<div class="wr" style="justify-content:flex-start;gap:10px;align-items:flex-start"><span style="color:var(--or);flex:none">${ico('star',16)}</span><span>${esc(x)}</span></div>`).join('')}</div><div class="bts"><button type="button" class="or" data-closesheet="1">Entendido</button></div>`);try{localStorage.setItem('gastos-news',n.v)}catch(e){}}
+setTimeout(()=>{try{if(localStorage.getItem('gastos-news')!==NEWS[0].v&&!$('sheet').classList.contains('on')&&$('accSheet').hidden)openNews()}catch(e){}},1500);
 function renderAll(){renderFb();processSobras();renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
 
 // ---------- importar o plano (ficheiro privado) ----------
