@@ -389,11 +389,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section class="view stack" id="v-plano" hidden>
   <div class="card stack" id="impCard" hidden><b style="font-size:17px">Importar o teu plano</b><p class="g" style="margin:0;font-size:14px">Escolhe o ficheiro <b>Gastos plano 2027.json</b> que o Claude te enviou. Fica guardado só na tua conta: o site público não tem nenhum dos teus números.</p><label style="display:grid;place-items:center;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;border-radius:99px;min-height:50px;background:var(--or);color:#111;cursor:pointer">Escolher ficheiro<input type="file" accept=".json,application/json" id="impF" hidden></label><div class="msg" id="impMsg"></div></div>
   <div class="card" id="plTop"></div>
-  <div class="sh"><h2>Rendimento por mês</h2></div>
   <div class="card" id="plInc" style="padding:4px 16px"></div>
-  <div class="sh"><h2>Orçamento por categoria</h2><span class="g" style="font-size:13px">2026 em média</span></div>
+  <div class="sh"><h2>Essencial ou dispensável</h2></div>
+  <p class="g" style="font-size:13px;margin:-6px 2px 0">A app usa isto para sugerir quando registas um gasto. Toca para mudar.</p>
   <div class="card" id="plCat" style="padding:4px 16px"></div>
-  <div class="card stack" id="pl26"></div>
+  <div id="pl26" hidden></div>
   <label class="lk" style="text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding:8px;cursor:pointer">Importar outro ficheiro de plano<input type="file" accept=".json,application/json" id="impF2" hidden></label>
 </section>
 </main>
@@ -971,19 +971,17 @@ function renderAno(){
 
 // ---------- PLANO ----------
 function renderPlano(){
-  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contribL(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),cat=orcT(),ess=num(C().orc.super)+num(C().orc.carro);
-  $('plTop').innerHTML=`<div class="lab">Poupar primeiro</div>
-    <div class="pl" style="border-top:0"><span class="nm" style="font-size:17px">Pôr de lado todos os meses<small>${num(C().inc.renda)&&meta!==num(C().inc.renda)?`<button type="button" class="esst on" data-metarenda="1">🏠 Guardar a renda toda (${e0(num(C().inc.renda))})</button><br>`:''}Sai logo no dia em que recebes.</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
-    <div class="pl"><span class="nm" style="font-size:15px">🛒 Supermercado e casa por mês<small>Comida, higiene e casa. Fica fora do plafond diário; o que sobrar em cada semana passa para ele.</small></span><input class="num" inputmode="decimal" data-cfg="sup" value="${supM()}"></div>
-    <div class="kv" style="margin-top:8px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>${fundX()?'Planos (pagos com o prémio)':'Para os planos'}</span><b>${e0(pc)}</b></div></div>
-    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${L>=ess?'var(--ink)':'var(--or)'}">${e0(L)}</b></div>
-    <div class="g" style="font-size:13.5px;margin-top:2px">≈ ${e0((L-Math.min(supM(),L))/30.4)} por dia fora o supermercado${L<ess?` · <span style="color:var(--or)">não chega para o supermercado e o combustível (${e0(ess)})</span>`:''}</div>
-    ${Math.abs(cat-L)>5?`<p class="note" style="margin-top:12px">Os orçamentos por categoria somam ${e0(cat)}: ${cat>L?`mais ${e0(cat-L)} do que tens. Baixa algumas categorias ou a poupança.`:`sobram ${e0(L-cat)} sem categoria.`}</p>`:''}`;
-  $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário de referência (o mais baixo habitual)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
-    <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${num(C().inc.renda)}"></div>
-    <div class="g" style="font-size:13px;padding:4px 0 10px">O prémio e os freelances registam-se como entradas extra no mês em que chegam.</div>`;
-  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}<small><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}">${isEss(id)?'Essencial':'Dispensável'}</button>${has26()?` · 2026: ${e0(avg26(id))}/mês`:''}</small></span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orcT())}</b></div><div style="height:10px"></div>`;
-  $('pl26').hidden=!(ST.notas&&ST.notas.length);$('pl26').innerHTML=ST.notas&&ST.notas.length?`<b style="font-size:15px">O que aprendi com 2026</b>${ST.notas.map(t=>`<p class="note">${esc(t)}</p>`).join('')}`:'';
+  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contribL(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),sup=Math.min(supM(),L),day=L-sup,ren=num(C().inc.renda);
+  const row=(a,b,c)=>`<div class="wr"><span>${a}</span><b style="font-weight:500;${c?`color:${c}`:''}">${b}</b></div>`;
+  $('plTop').innerHTML=`<div class="lab">Como se divide o teu mês</div>
+    <div style="margin-top:6px">${row('Entradas',e0(inc))}${row('Saídas fixas','− '+e0(fx))}${row('Gastos anuais (mealheiro)','− '+e0(rs))}${pc?row('Mealheiros','− '+e0(pc)):''}${row('Poupança','− '+e0(meta),'var(--ok)')}</div>
+    <div style="margin-top:10px;padding-top:12px;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em">${e0(L)}</b></div>
+    <div class="ytg" style="margin-top:12px"><div class="yt"><span>Supermercado e casa</span><b>${e0(sup)}</b><small>por mês</small></div><div class="yt"><span>Plafond diário</span><b>${e0(day)}</b><small>≈ ${e0(day/30.4)} por dia</small></div></div>`;
+  $('plInc').innerHTML=`<div class="pl" style="border-top:0"><span class="nm">Salário de referência<small>O mais baixo que costumas receber</small></span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
+    <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${ren}"></div>
+    <div class="pl"><span class="nm">Poupar primeiro<small>${ren&&meta!==ren?`<button type="button" class="esst on" data-metarenda="1">Guardar a renda toda (${e0(ren)})</button>`:'Sai logo no dia em que recebes'}</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
+    <div class="pl"><span class="nm">Supermercado e casa<small>Por mês. O que sobrar em cada semana passa para o plafond diário.</small></span><input class="num" inputmode="decimal" data-cfg="sup" value="${supM()}"></div>`;
+  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm" style="display:flex;align-items:center;gap:10px"><span style="color:var(--or);display:inline-flex">${ic}</span>${esc(n)}</span><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}" style="margin:0">${isEss(id)?'Essencial':'Dispensável'}</button></div>`).join('');
 }
 
 // ---------- gavetas ----------
