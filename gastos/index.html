@@ -149,7 +149,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .wbox{background:var(--card);border-radius:20px;padding:6px 16px 8px;margin-top:10px}
 .wbox .wh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 6px;font-weight:600;font-size:15px}.wbox .wh b{font-size:19px;font-weight:500;letter-spacing:-.02em}
-.wbox.wsav{padding:6px 16px 8px}.wbox.wsav .wh b{color:var(--ok);font-size:22px}
+.wbox.wsav{padding:6px 16px 8px}.wbox.wout .wh b{color:#e5484d}
+.wedit{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--or);font-weight:600}
+.mv .bar2{flex:none;width:4px;height:18px;border-radius:2px}.wbox.wsav .wh b{color:var(--ok);font-size:22px}
 .wr{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;color:var(--ink)}.wr+.wr{border-top:1px solid var(--line)}
 .mv{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;font-size:14px}.mv+.mv{border-top:1px solid var(--line)}
 .mv .lg{flex:none;margin:0}.mv .mvn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mv .mvn small{color:var(--mute);font-size:12px;margin-left:6px}.mv b{font-weight:500;white-space:nowrap}
@@ -546,14 +548,14 @@ function openWhere(){const k=CK(),s=monthStats(k),M=ST.m[k]||{g:[]},tot=s.vt||0,
   const row=(a,b,c)=>`<div class="wr"><span>${a}</span><span>${b}${c?` <span class="g">${c}</span>`:''}</span></div>`;
   const inT=sal+ren+ext,outT=s.fix+rs+MD.supSpent+MD.cum[MD.dim];
   sheet(`<div class="lab">${MN[cur.m]} em detalhe</div>
-    <div class="wbox"><div class="wh"><span>Entradas</span><b>${e0(inT)}</b></div>${row('Salário',e0(sal),ST.m[k]&&ST.m[k].sal!=null?'':'previsto')}${row('Renda de Lisboa',e0(ren))}${ext?row('Entradas extra',e0(ext)):''}</div>
-    <div class="wbox"><div class="wh"><span>Saídas</span><b>${e0(outT)}</b></div>${row('Saídas fixas',e0(s.fix))}${row('Reserva para os anuais',e0(rs))}${row('Supermercado',e0(MD.supSpent),`de ${e0(MD.sup)}`)}${row('Dia a dia',e0(MD.cum[MD.dim]),`de ${e0(pot)}`)}</div>
+    <div class="wbox"><div class="wh"><span>Entradas</span><b>${e0(inT)}</b></div>${ST.m[k]&&ST.m[k].sal!=null?row('Salário',e0(sal)):`<div class="wr"><span>Salário <span class="g">previsto</span></span><button type="button" class="wedit" data-sal="${k}">${e0(sal)} ${ico('pen',16)}</button></div>`}${row('Renda de Lisboa',e0(ren))}${ext?row('Entradas extra',e0(ext)):''}</div>
+    <div class="wbox wout"><div class="wh"><span>Saídas</span><b>${e0(outT)}</b></div>${row('Saídas fixas',e0(s.fix))}${row('Reserva para os anuais',e0(rs))}${row('Supermercado',e0(MD.supSpent),`de ${e0(MD.sup)}`)}${row('Dia a dia',e0(MD.cum[MD.dim]),`de ${e0(pot)}`)}</div>
     <div class="wbox wsav"><div class="wh"><span>Vais poupar</span><b>${e0(poup)}</b></div>${row('A meta do mês',e0(num(C().meta)))}${salUp(k)?row('Salário acima do previsto',e0(salUp(k))):''}${(fundX()?savX(k):ext)?row('Do dinheiro extra',e0(fundX()?savX(k):ext)):''}</div>
     <div class="lab" style="margin-top:18px">Essencial ou dispensável</div>
     <div class="split"><i style="width:${pe}%;background:var(--ok)"></i><i style="width:${100-pe}%;background:var(--or)"></i></div>
     <div style="display:flex;justify-content:space-between;font-size:13.5px"><span><i class="lg" style="background:var(--ok)"></i>Essencial <b>${e0(s.es)}</b></span><span><i class="lg" style="background:var(--or)"></i>Dispensável <b>${e0(s.ds)}</b></span></div>
     <div class="lab" style="margin-top:18px">Movimentos</div>
-    ${gs.length?`<div class="wbox" style="padding:4px 14px">${gs.map(x=>`<button class="mv" data-edd="g:${x.id}:${x.d}"><i class="lg" style="background:${xEss(x)?'var(--ok)':'var(--or)'}"></i><span class="mvn">${esc(x.n||CN[x.c][1])}<small>${esc(CN[x.c][1])} · ${+x.d.slice(8)}/${+x.d.slice(5,7)}</small></span><b>${eur(num(x.v))}</b></button>`).join('')}</div>`:'<p class="empty">Ainda sem gastos este mês.</p>'}`)}
+    ${gs.length?`<div class="wbox" style="padding:4px 14px">${gs.map(x=>`<button class="mv" data-edd="g:${x.id}:${x.d}"><i class="bar2" style="background:${xEss(x)?'var(--ok)':'var(--or)'}"></i><span class="mvn">${esc(x.n||CN[x.c][1])}<small>${esc(CN[x.c][1])} · ${+x.d.slice(8)} de ${MN[+x.d.slice(5,7)-1].toLowerCase()}</small></span><b>${eur(num(x.v))}</b></button>`).join('')}</div>`:'<p class="empty">Ainda sem gastos este mês.</p>'}`)}
 // ---------- registar por voz, extrato ou print ----------
 const inBar=()=>`<div class="inbar"><button type="button" data-voice="1">${ico('mic',16)} Ditar</button><button type="button" data-imp="stmt">${ico('doc',16)} Extrato Revolut</button><button type="button" data-imp="img">${ico('cam',16)} Print Revolut</button></div>`;
 function loadJS(src){return new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
@@ -949,7 +951,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.distok){distOk();return}
   if(d.distlater){closeSheets();toast('Fica no saldo livre dos planos');return}
   if(d.distfree){const f=freeX().free;if(f>0.5)openDist(Math.round(f),null);return}
-  if(d.salsave){const v=num($('sV').value);if(!v){$('sV').focus();return}const k=d.salsave;mo(k).sal=v;keep();saveMonth(k);closeSheets();renderAll();const dlt=v-salRef();toast(dlt>0?`+${e0(dlt)} vão para a poupança`:dlt<0?`Plafond do mês desce ${e0(-dlt)}`:'Salário registado');return}
+  if(d.salsave){const v=num($('sV').value);if(!v){$('sV').focus();return}const k=d.salsave;mo(k).sal=v;keep();saveMonth(k);closeSheets();renderAll();const dlt=v-salRef();if($('sheet').dataset.fromWhere){}toast(dlt>0?`+${e0(dlt)} vão para a poupança`:dlt<0?`Plafond do mês desce ${e0(-dlt)}`:'Salário registado');return}
   if(d.salclr){const M=mo(d.salclr);delete M.sal;keep();saveMonth(d.salclr);closeSheets();renderAll();return}
   if(d.more){const el=$('moreBox');el.hidden=!el.hidden;t.textContent=el.hidden?'Ver detalhes do mês':'Esconder detalhes';return}
   if(d.close0){closeDay(d.close0,true);return}
