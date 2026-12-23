@@ -56,7 +56,7 @@ const left = orc - spent, perDay = Math.max(0, todayLeft), allow = orc * DAY / D
 const pct = orc ? Math.min(1, spent / orc) : 0;
 // plafond diário que acumula: base por dia + o que não gastaste antes
 const base = orc / DIM, acc = todayCan - base;
-const amanha = DAY < DIM ? Math.max(0, todayLeft) + base : null;
+const amanha = DAY < DIM ? todayLeft + base : null;
 // semana (segunda a domingo): ★ dentro do plafond, ✕ acima
 const perD = {}; (M.g || []).filter(x => !x.p && !x.w).forEach(x => { const d = +String(x.d).slice(8, 10); perD[d] = (perD[d] || 0) + num(x.v); });
 const semana = []; { const wd = (now.getDay() + 6) % 7; let cum = 0; for (let d = 1; d < DAY - wd; d++) cum += perD[d] || 0;
@@ -128,7 +128,7 @@ if (FAM.startsWith("accessory")) {
   txt(a, acc > 0.5 ? `🐷 +${e0(acc)} juntados` : acc < -0.5 ? `${e0(-acc)} gastos a mais antes` : `${e0(base)} por dia`, 11.5, { op: 0.85, cor: acc > 0.5 ? OK : acc < -0.5 ? OR : WHITE });
   row.addSpacer();
   const b = row.addStack(); b.layoutVertically();
-  if (amanha !== null) { const r = b.addStack(); r.addSpacer(); txt(r, "Amanhã", 11, { peso: "semibold", op: 0.7 }); const r2 = b.addStack(); r2.addSpacer(); txt(r2, e0(amanha), 20, { peso: "regular" }); const r3 = b.addStack(); r3.addSpacer(); txt(r3, "se não gastares", 10, { op: 0.6 }); }
+  if (amanha !== null) { const r = b.addStack(); r.addSpacer(); txt(r, "Amanhã", 11, { peso: "semibold", op: 0.7 }); const r2 = b.addStack(); r2.addSpacer(); txt(r2, (amanha < 0 ? "−" : "") + e0(Math.abs(amanha)), 20, { peso: "regular", cor: amanha < 0 ? OR : WHITE }); const r3 = b.addStack(); r3.addSpacer(); txt(r3, "se não gastares", 10, { op: 0.6 }); }
   b.addSpacer(8);
   const sr = b.addStack(); sr.spacing = 5; ["S","T","Q","Q","S","S","D"].forEach((l, i) => { const c = sr.addStack(); c.layoutVertically(); c.centerAlignContent();
     const t1 = c.addStack(); t1.addSpacer(); txt(t1, semana[i][0], 11, { cor: semana[i][2] || WHITE, op: semana[i][1], peso: "semibold" }); t1.addSpacer();
