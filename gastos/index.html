@@ -463,11 +463,19 @@ function needOf(p){if(p.id==='anual'){const A=anualBox();return A?Math.max(0,A.T
 function prioList(){const open=PL().filter(p=>!p.feito),ids=[...(anualBox()?['anual']:[]),...open.map(p=>p.id)],o=(C().plOrder||[]).filter(id=>ids.includes(id));
   const rest=ids.filter(id=>!o.includes(id)).sort((a,b)=>{const pa=PL().find(p=>p.id===a),pb=PL().find(p=>p.id===b);const r=x=>x==='anual'?0:(PL().find(p=>p.id===x)||{}).cat==='outros'?1:2;return r(a)-r(b)||((pa&&pa.k)||'0').localeCompare((pb&&pb.k)||'0')});
   return [...o,...rest]}
-function freeX(){const e=Object.values(ST.m).reduce((a,M)=>a+(M.e||[]).reduce((t,x)=>t+num(x.v),0),0);const al=ALC().reduce((a,x)=>a+num(x.sav)+Object.values(x.to||{}).reduce((t,v)=>t+num(v),0),0);return {e,al,free:e-al}}
+function freeX(){const e=Object.values(ST.m).reduce((a,M)=>a+(M.e||[]).reduce((t,x)=>t+num(x.v),0),0);const al=ALC().filter(x=>x.src!=='sobra').reduce((a,x)=>a+num(x.sav)+Object.values(x.to||{}).reduce((t,v)=>t+num(v),0),0);return {e,al,free:e-al}}
 function suggestDist(amt){let rest=amt;const sav=Math.round(amt*xPct()/100);rest-=sav;const to={};
   const ord=prioList().map(id=>id==='anual'?{id:'anual'}:PL().find(p=>p.id===id)).filter(p=>p&&needOf(p)>0);
   for(const p of ord){if(rest<=0)break;const g=Math.min(Math.ceil(needOf(p)),rest);to[p.id]=g;rest-=g}
   return {sav:sav+Math.max(0,rest),to}}
+// o que sobra do dia a dia num mês fechado vai para os mealheiros
+function processSobras(){if(!fundX()||!C())return;const S=C().sobras=C().sobras||{},nowK=curK();let msg=[];
+  for(const k of Object.keys(ST.m).sort()){if(k>=nowK||S[k]!=null)continue;const M=ST.m[k];if(!M||!(M.g||[]).length)continue;
+    const s=monthStats(k),left=Math.floor(limitOf(s)-s.vt);S[k]=Math.max(0,left);if(left<1)continue;
+    const [y,m]=k.split('-').map(Number),sg=suggestDist(left);ALC().push({id:uid(),src:'sobra',k,d:`${k}-${new Date(y,m,0).getDate()}`,sav:sg.sav,to:sg.to});
+    msg.push(`${MN[m-1]}: sobraram ${e0(left)}`)}
+  if(Object.keys(S).length){keep();saveCfg()}
+  if(msg.length)setTimeout(()=>toast(`${msg.join(' · ')} → foram para os mealheiros`),900)}
 function autoDist(amt,eid){const sg=suggestDist(amt),a={id:uid(),eid:eid||null,d:TODAY,sav:sg.sav,to:sg.to};ALC().push(a);keep();saveCfg();renderAll();
   const nm=id=>id==='anual'?'Gastos anuais':(PL().find(p=>p.id===id)||{n:'?'}).n,parts=Object.entries(sg.to).map(([id,v])=>`${nm(id)} ${e0(v)}`);if(sg.sav>0.5)parts.push(`poupança ${e0(sg.sav)}`);
   toast(`${e0(amt)} distribuídos${Object.keys(sg.to).length?` por ${Object.keys(sg.to).length} ${Object.keys(sg.to).length===1?'mealheiro':'mealheiros'}`:''}${sg.sav>0.5?` · ${e0(sg.sav)} para a poupança`:''}`,()=>{C().alloc=ALC().filter(x=>x.id!==a.id);keep();saveCfg();renderAll();toast('Ficou por distribuir')})}
@@ -518,7 +526,7 @@ function renderMes(){
   const isNow=cur.y===now.getFullYear()&&cur.m===now.getMonth(),dim=new Date(cur.y,cur.m+1,0).getDate(),dl=isNow?dim-now.getDate()+1:0;
   // o "bolo" do dia a dia, sem o supermercado (que tem orçamento próprio)
   const MDh=model(k),dd=isNow?now.getDate():(k<curK()?dim+1:1),pot=MDh.Ld+MDh.adj(dd),spNS=MDh.cum[dim],left=pot-spNS,pc=pot>0?spNS/pot:(spNS?1.01:0),supLeft=MDh.sup-MDh.supSpent;
-  const extra=Math.max(0,left)*(k<curK()?1:0);
+  const extra=0;
   $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7;display:flex;justify-content:space-between"><span>${left>=0?'Ainda podes gastar':'Passaste o limite em'}</span><span style="display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0">Detalhes ${ico('arrow',14)}</span></div>
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))} <span style="font-size:18px;font-weight:400;letter-spacing:0;opacity:.6">(de ${e0(pot)})</span></div>
     <div class="sub">${isNow&&left>0?`≈ <b>${e0(left/dl)}</b> por dia nos ${dl} ${dl===1?'dia que falta':'dias que faltam'}`:isNow?'Até ao fim do mês, cada gasto aumenta este valor':k<curK()?'Mês fechado':'Mês por começar'}</div>
@@ -598,7 +606,7 @@ function openWhere(){const k=CK(),s=monthStats(k),M=ST.m[k]||{g:[]},tot=s.vt||0,
   sheet(`<div class="lab">${MN[cur.m]} em detalhe</div>
     <div class="wbox"><div class="wh"><span>Entradas</span><b>${e0(inT)}</b></div>${ST.m[k]&&ST.m[k].sal!=null?row('Salário',e0(sal)):`<div class="wr"><span>Salário</span><button type="button" class="wedit" data-sal="${k}">${e0(sal)} ${ico('pen',16)}</button></div>`}${row('Renda de Lisboa',e0(ren))}${ext?row('Entradas extra',e0(ext)):''}</div>
     <div class="wbox wout"><div class="wh"><span>Saídas</span><b>${e0(outT)}</b></div>${row('Saídas fixas',e0(s.fix))}${row('Reserva para os anuais',e0(rs))}${row('Supermercado',e0(MD.supSpent),`de ${e0(MD.sup)}`)}${row('Dia a dia',e0(MD.cum[MD.dim]),`de ${e0(pot)}`)}</div>
-    <div class="wbox wsav"><div class="wh"><span>Vais poupar</span><b>${e0(poup)}</b></div>${row('A meta do mês',e0(num(C().meta)))}${salUp(k)?row('Salário acima do previsto',e0(salUp(k))):''}${(fundX()?savX(k):ext)?row('Do dinheiro extra',e0(fundX()?savX(k):ext)):''}</div>
+    <div class="wbox wsav"><div class="wh"><span>Vais poupar</span><b>${e0(poup)}</b></div>${row('A meta do mês',e0(num(C().meta)))}${salUp(k)?row('Salário acima do previsto',e0(salUp(k))):''}${(fundX()?savX(k):ext)?row('Do dinheiro extra',e0(fundX()?savX(k):ext)):''}${(C().sobras||{})[k]?row('<span class="g">E sobraram para os mealheiros</span>',`<span class="g">${e0(C().sobras[k])}</span>`):''}</div>
     <div class="lab" style="margin-top:18px">Essencial ou dispensável</div>
     <div class="split"><i style="width:${pe}%;background:var(--ok)"></i><i style="width:${100-pe}%;background:var(--or)"></i></div>
     <div style="display:flex;justify-content:space-between;font-size:13.5px"><span><i class="lg" style="background:var(--ok)"></i>Essencial <b>${e0(s.es)}</b></span><span><i class="lg" style="background:var(--or)"></i>Dispensável <b>${e0(s.ds)}</b></span></div>
@@ -809,10 +817,10 @@ function renderPlanos(){const L=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0').
   $('plList').innerHTML=(h||'<div class="card"><p class="empty">Ainda sem mealheiros. Cria um para a casa, uma viagem ou os imprevistos.</p></div>')+(done.length?`<div class="g" style="font-size:13px;margin:6px 4px 0">${done.length} ${done.length===1?'mealheiro fechado':'mealheiros fechados'}: ${done.map(p=>esc(p.n)).join(', ')}</div>`:'');
   const f=freeX();
   $('xCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Dinheiro extra</b><span class="g" style="font-size:13px">prémio, freelances, prendas</span></div>
-    <div class="kv" style="margin-top:10px"><div><span>Recebido</span><b>${e0(f.e)}</b></div><div><span>Livre para distribuir</span><b style="color:${f.free>0.5?'var(--or)':'inherit'}">${e0(f.free)}</b></div></div>
+    <div class="kv" style="margin-top:10px"><div><span>Recebido</span><b>${e0(f.e)}</b></div>${(()=>{const sb=Object.values(C().sobras||{}).reduce((a,v)=>a+num(v),0);return sb?`<div><span>Sobras do dia a dia</span><b>${e0(sb)}</b></div>`:''})()}<div><span>Livre para distribuir</span><b style="color:${f.free>0.5?'var(--or)':'inherit'}">${e0(f.free)}</b></div></div>
     ${f.free>0.5?`<button type="button" class="pbtn" data-distfree="1" style="margin-top:12px">Distribuir os ${e0(f.free)}</button>`:''}
     <button type="button" class="pbtn o" id="addIn2" style="margin-top:10px">+ Entrada extra</button>
-    <p class="note" style="margin-top:12px">Cada entrada extra enche os mealheiros pela ordem de prioridade. Quando estiverem todos cheios, o resto vai para a poupança.</p>`;
+    <p class="note" style="margin-top:12px">Cada entrada extra e o que sobrar do dia a dia no fim de cada mês enchem os mealheiros pela ordem de prioridade. Quando estiverem todos cheios, o resto vai para a poupança.</p>`;
 }
 let edp=null;
 function openPlan(id){const p=id?PL().find(z=>z.id===id):null;edp={id,cat:p?p.cat:'casa'};const k=p?p.k||'':curK();
@@ -1085,7 +1093,7 @@ function route(){let h=location.hash.slice(1);
 addEventListener('hashchange',route);
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-current')==='page'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}));
 function renderImp(){$('impCard').hidden=!!ST.imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
-function renderAll(){renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
+function renderAll(){processSobras();renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
 
 // ---------- importar o plano (ficheiro privado) ----------
 const impH=async e=>{const f=e.target.files[0];if(!f)return;const m=$('impMsg');
