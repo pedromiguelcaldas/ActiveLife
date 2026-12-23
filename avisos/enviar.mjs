@@ -66,6 +66,12 @@ if(modo==='fecho'||modo==='ontem'){try{
       ?{title:'Como correu hoje? 🌙',body:hj?`Registaste ${Math.round(hj)} € hoje. Falta alguma coisa? Fecha o dia em 30 segundos.`:`Ainda tens ${resto} € no plafond. Não gastaste nada? Um toque e fica fechado ⭐`,url:'./gastos/#fecho='+dia,tag:'fecho'}
       :{title:'Ontem ficou por fechar 📝',body:hj?`Já tens ${Math.round(hj)} € registados. Confirma e fecha o dia.`:'Gastaste alguma coisa ontem? Um toque se não gastaste nada.',url:'./gastos/#fecho='+dia,tag:'fecho'});
   }}catch(e){console.log('Gastos:',e.message)}}
+// Gastos: fixos variáveis por atualizar (7 e 2 dias antes do fim do mês)
+if(modo==='fixos'){try{const MK=hoje.slice(0,7),D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate();
+  if(D===dim-7||D===dim-2){const g=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['gastos:cfg','gastos:'+MK]})).map(r=>[r.k,r.v]));const c=g['gastos:cfg'],M=g['gastos:'+MK]||{};
+    const isVar=f=>f.var!=null?!!f.var:/luz|g[áa]s|[áa]gua|psic|activeflow/i.test(f.n||'');const falta=c?(c.fixM||[]).filter(f=>isVar(f)&&!(M.fxv&&M.fxv[f.id]!=null)).map(f=>f.n):[];
+    if(falta.length)msgs.push({title:'Fixos por atualizar',body:`Ainda não puseste quanto pagaste de ${falta.slice(0,4).join(', ').toLowerCase()}${falta.length>4?'…':''}.`,url:'./gastos/#fixos',tag:'fixos'})}
+}catch(e){console.log('Gastos:',e.message)}}
 if(modo==='compras')msgs.push({title:'Nova semana de compras',body:'Revê o que tens em casa antes de ires às compras.',url:'./#novasemana',tag:'compras'});
 if(modo==='teste')msgs.push({title:'ActiveLife',body:'As notificações estão a funcionar ✓',url:'./',tag:'teste'});
 

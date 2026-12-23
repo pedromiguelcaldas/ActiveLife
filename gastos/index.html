@@ -161,6 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fx2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .fx2 .tx{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column}.fx2 .tx b{font-weight:500;font-size:15px}.fx2 .tx span{font-size:12.5px;color:var(--mute);margin-top:2px}
 .fxr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fx2 .v{font-weight:500;white-space:nowrap}.fx2 .v small{font-size:11px;color:var(--mute);font-weight:400}
+.fxedit{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.fxedit svg{color:var(--mute)}.fxedit.todo .v{color:var(--mute)}.fxedit.todo svg{color:var(--or)}
 .fxreal{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--bg);color:var(--or)}.fxreal.on{color:var(--ink)}
 .wbox{background:var(--card);border-radius:20px;padding:6px 16px 8px;margin-top:10px}
 .wbox .wh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 6px;font-weight:600;font-size:15px}.wbox .wh b{font-size:19px;font-weight:500;letter-spacing:-.02em}
@@ -905,20 +906,20 @@ function delPlan(){const id=edp.id;C().planos=PL().filter(z=>z.id!==id);for(cons
 // ---------- FIXOS ----------
 const isVar=f=>f.var!=null?!!f.var:/luz|g[áa]s|[áa]gua|psic|activeflow|electric|eletric/i.test(f.n||'');
 const fxReal=(k,f)=>{const M=ST.m[k];return M&&M.fxv&&M.fxv[f.id]!=null?num(M.fxv[f.id]):null};
-const fxDiff=k=>C().fixM.filter(isVar).reduce((a,f)=>{const r=fxReal(k,f);return r==null?a:a+(num(f.v)-r)},0);
+const fxDiff=k=>C().fixM.filter(isVar).reduce((a,f)=>{const r=fxReal(k,f);return r==null||r<0?a:a+(num(f.v)-r)},0);
 function openFxReal(id){const f=C().fixM.find(z=>z.id===id),k=CK(),r=fxReal(k,f);edf={kind:'m',id};
   sheet(`<div class="shead"><div><span class="lab">${MN[cur.m]}</span><h3>Quanto pagaste de ${esc(f.n.toLowerCase())}?</h3></div></div>
-    <div class="amtl"><input id="sV" inputmode="decimal" placeholder="${String(num(f.v)).replace('.',',')}" value="${r!=null?String(r).replace('.',','):''}" aria-label="Valor pago"><span>€</span><i class="meas" id="sM"></i></div>
+    <div class="amtl"><input id="sV" inputmode="decimal" placeholder="${String(num(f.v)).replace('.',',')}" value="${r!=null&&r>=0?String(r).replace('.',','):''}" aria-label="Valor pago"><span>€</span><i class="meas" id="sM"></i></div>
     <p class="note">O previsto é ${eur(num(f.v))}${num(f.f)>1?` a cada ${num(f.f)} meses`:''}. Se pagares menos, a diferença vai para os mealheiros no fim do mês.</p>
-    <div class="bts">${r!=null?'<button type="button" class="del" data-fxclr="1">Limpar</button>':''}<button type="button" class="or" data-fxsave="1">Guardar</button></div>`);
+    <div class="bts">${r!=null?'<button type="button" class="del" data-fxclr="1">Limpar</button>':''}${num(f.f)>1?'<button type="button" class="o" data-fxnone="1">Este mês não houve fatura</button>':''}<button type="button" class="or" data-fxsave="1">Guardar</button></div>`);
   const fit=()=>{$('sM').textContent=$('sV').value||$('sV').placeholder;$('sV').style.width=($('sM').offsetWidth+4)+'px'};$('sV').addEventListener('input',fit);fit();setTimeout(()=>$('sV').focus(),380)}
 function renderFixos(){
   const k=CK(),M=mo(k),grp=(arr,fn)=>{const G={};arr.forEach(f=>{(G[f.g||'Outros']=G[f.g||'Outros']||[]).push(f)});return Object.entries(G).map(([g,fs])=>`<div class="day" style="margin-top:10px">${esc(g)}</div>${fs.map(fn).join('')}`).join('')};
   const dif=fxDiff(k),freq=f=>num(f.f)>1?`a cada ${num(f.f)} meses · ${eur(num(f.v))}`:'todos os meses';
   $('fixM').innerHTML=`<div class="wh" style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px"><span style="font-weight:600">Total por mês</span><b style="font-size:26px;font-weight:400;letter-spacing:-.03em">${e0(fixMT())}</b></div>
     ${dif?`<div class="g" style="font-size:13px;padding-bottom:6px;color:${dif>0?'var(--ok)':'var(--or)'}">${dif>0?`Este mês pagaste ${e0(dif)} a menos nos variáveis: vão para os mealheiros.`:`Este mês pagaste ${e0(-dif)} a mais nos variáveis.`}</div>`:''}`+
-    grp(C().fixM,f=>{const v=isVar(f),r=fxReal(k,f);return `<div class="fx2"><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${freq(f)}${v?' · varia':''}</span></button>
-      <div class="fxr">${v?`<button type="button" class="fxreal ${r!=null?'on':''}" data-fxreal="${f.id}">${r!=null?`${eur(r)} ${ico('pen',14)}`:'Quanto pagaste?'}</button>`:''}<span class="v">${eur(num(f.v)/(num(f.f)||1))}${num(f.f)>1?'<small>/mês</small>':''}</span></div></div>`});
+    grp(C().fixM,f=>{const v=isVar(f),r=fxReal(k,f);return `<div class="fx2"><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${freq(f)}${v?(r==null?' · <b style="color:var(--or);font-weight:600">por atualizar</b>':r<0?' · sem fatura este mês':' · pago este mês'):''}</span></button>
+      ${v?`<button type="button" class="fxedit ${r==null?'todo':''}" data-fxreal="${f.id}"><span class="v">${r==null?eur(num(f.v)):r<0?'—':eur(r)}</span>${ico('pen',16)}</button>`:`<span class="v">${eur(num(f.v)/(num(f.f)||1))}${num(f.f)>1?'<small>/mês</small>':''}</span>`}</div>`});
   $('fixA').innerHTML=grp(C().fixA,f=>`<div class="fx"><button class="tx" data-editfix="a:${f.id}"><b>${esc(f.n)}</b><span>${num(f.v)?'Em '+MN[f.m-1].toLowerCase():'Põe o valor quando souberes'}</span></button><span class="v ${num(f.v)?'':'g'}">${num(f.v)?eur(num(f.v)):'—'}</span></div>`)+
     `<div class="tot"><span>Total por ano</span><b>${e0(fixAT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">Guarda ${e0(reserva())} por mês para estas despesas.</div>`;
 }
@@ -1109,6 +1110,7 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.dpcl
   if(d.anual){openAnual();return}
   if(d.fxreal){openFxReal(d.fxreal);return}
   if(d.fxsave){const v=num($('sV').value);if(!$('sV').value.trim()){$('sV').focus();return}const M=mo(CK());(M.fxv=M.fxv||{})[edf.id]=v;keep();saveMonth(CK());closeSheets();renderAll();toast('Valor guardado');return}
+  if(d.fxnone){const M=mo(CK());(M.fxv=M.fxv||{})[edf.id]=-1;keep();saveMonth(CK());closeSheets();renderAll();return}
   if(d.fxclr){const M=mo(CK());if(M.fxv)delete M.fxv[edf.id];keep();saveMonth(CK());closeSheets();renderAll();return}
   if(d.fxvar!==undefined){edf.var=+d.fxvar;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.editplan){editPlan(edp.id);return}
