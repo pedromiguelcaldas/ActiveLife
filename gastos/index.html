@@ -131,7 +131,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chal .ct{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
 .mrow{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}
 .mrow div{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--bg);color:var(--mute)}
-.mrow .win{background:var(--or);color:#111}.mrow .lose{background:var(--bg);color:var(--mute);text-decoration:line-through}.mrow .now{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}.mrow .fut{opacity:.4}
+.mrow .win{background:var(--ok);color:#fff}.mrow .lose{background:#e5484d;color:#fff}.mrow .now{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}.mrow .fut{opacity:.4}
 .ms b{color:var(--ink);font-weight:600}
 .alc{display:flex;align-items:center;gap:12px;font-size:14px}
 .alc .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
@@ -178,12 +178,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cal .d.cl::after{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5;margin-top:1px}
 .nudge{text-align:center}
 #nudgeCard{padding:0;background:none;box-shadow:none}
-.wkn{border-radius:24px;padding:22px 20px 20px;text-align:center;color:#111;background:radial-gradient(circle at 20% 0%,#ffb27a,transparent 60%),linear-gradient(160deg,#ff7a33,#ff5b14)}
-.wkn.ok{background:radial-gradient(circle at 20% 0%,#bdf0d0,transparent 60%),linear-gradient(160deg,#5fd18f,#2fa866)}
-.wkn .wkic{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.35)}
-.wkn .wkt{font-size:26px;font-weight:600;letter-spacing:-.03em;margin-top:10px}
-.wkn .wks{font-size:14px;opacity:.75;margin-top:2px}
-.wkn button{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;background:#111;color:#fff;padding:0 22px;min-height:48px;font:600 15px/1 inherit}.nudge .nic{color:var(--or);margin-bottom:6px}
+.wkn{border-radius:24px;overflow:hidden;text-align:center;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.wkn .wkimg{height:190px;background:url(pizza.jpg) center 40%/cover;position:relative}
+.wkn .wkimg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,var(--card) 100%)}
+.wkn.ok .wkimg{filter:saturate(.7)}
+.wkn .wkb{padding:0 20px 20px;margin-top:-30px;position:relative}
+.wkn .wkt{font-size:26px;font-weight:600;letter-spacing:-.03em}
+.wkn .wks{font-size:14px;color:var(--mute);margin-top:2px}
+.wkn button{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);padding:0 22px;min-height:48px;font:600 15px/1 inherit}
 .nudge button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .nudge p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
 .nudge button{border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:10px 16px;font:600 14px/1 inherit;width:100%}
@@ -523,8 +525,8 @@ function weekendStreak(){const all=Object.values(ST.m).flatMap(M=>M.g||[]);if(!a
   for(let i=0;i<60;i++){d.setDate(d.getDate()-7);const k=d.toISOString().slice(0,10);if(k<first||bad.has(k))break;n++}return n}
 function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].includes(wd)||h<17)return '';
   const M=mo(k),done=(M.r||[]).includes(TODAY),n=(M.r||[]).length,stk=weekendStreak(),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
-  if(done)return `<div class="wkn ok"><div class="wkic">${ico('chef',40)}</div><div class="wkt">Jantar em casa</div><div class="wks">+${e0(DELIV)} poupados${n>1?` · ${n}× este mês`:''}</div></div>`;
-  return `<div class="wkn"><div class="wkic">${ico('pizza',40)}</div><div class="wkt">${dia} à noite</div><div class="wks">Delivery ≈ ${e0(DELIV)}${stk?` · ${stk} ${stk===1?'fim de semana':'fins de semana'} sem pedir`:''}</div><button type="button" data-resist="1">${ico('chef',18)} Hoje cozinho</button></div>`}
+  if(done)return `<div class="wkn ok"><div class="wkimg"></div><div class="wkb"><div class="wkt">Jantar em casa</div><div class="wks">+${e0(DELIV)} poupados${n>1?` · ${n}× este mês`:''}</div></div></div>`;
+  return `<div class="wkn"><div class="wkimg"></div><div class="wkb"><div class="wkt">${dia} à noite</div><div class="wks">Delivery ≈ ${e0(DELIV)}${stk?` · ${stk} ${stk===1?'fim de semana':'fins de semana'} sem pedir`:''}</div><button type="button" data-resist="1">${ico('chef',18)} Hoje cozinho</button></div></div>`}
 
 // ---------- onde gastei ----------
 function openWhere(){const k=CK(),s=monthStats(k),M=ST.m[k]||{g:[]},tot=s.vt||0,pe=tot?s.es/tot*100:0;
@@ -707,7 +709,7 @@ function renderCal(k,L,dim,isNow){
     cells+=`<button type="button" class="d ${cls}${cl?' cl':''}${isNow&&d===today?' now':''}" ${fut?'disabled':`data-fecho="${ds}"`} title="${d}: ${eur(v)}"><b>${fut?'':open?'?':ok?'★':'✕'}</b>${d}</button>`}
   $('calCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">As tuas estrelas</b><span class="g" style="font-size:12.5px">toca num dia para o fechar</span></div>
     <div class="cal">${cells}</div>
-    <div class="cstats"><div><b>${stars}<small>/${today}</small></b><span>dias dentro do plafond</span></div><div><b>${zeros}</b><span>dias sem gastos</span></div><div><b>${e0((today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b><span>média por dia</span></div></div>`}
+    <div class="cstats"><div><b>${stars}</b><span>dias a cumprir o plafond</span></div><div><b>${zeros}</b><span>dias sem gastos</span></div><div><b>${e0((today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b><span>média por dia</span></div></div>`}
 
 // ---------- PLANOS ----------
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
