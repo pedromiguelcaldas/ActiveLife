@@ -15,7 +15,7 @@ const P = ((typeof args !== "undefined" && args.widgetParameter) || "").trim();
 let CODIGO = eCodigo(P) ? P : (Keychain.contains("activelife-codigo") ? Keychain.get("activelife-codigo") : "");
 if (eCodigo(P)) Keychain.set("activelife-codigo", P);
 if (!CODIGO && config.runsInApp) {
-  const a = new Alert(); a.title = "Gastos"; a.message = "Cola o teu código (ActiveLife → Conta → Copiar código). Fica guardado neste iPhone.";
+  const a = new Alert(); a.title = "Margin"; a.message = "Cola o teu código (ActiveLife → Conta → Copiar código). Fica guardado neste iPhone.";
   a.addTextField("código", Pasteboard.paste() || ""); a.addAction("Guardar"); a.addCancelAction("Agora não");
   if ((await a.present()) === 0) { const v = a.textFieldValue(0).trim(); if (eCodigo(v)) { CODIGO = v; Keychain.set("activelife-codigo", v); } }
 }
@@ -89,8 +89,8 @@ function ritmo(st) {
   txt(r, ok ? "No ritmo" : "Acima do ritmo", 11.5, { peso: "semibold", cor: ok ? OK : OR });
 }
 function semDados(w) {
-  txt(w, "Gastos", 14, { peso: "semibold" }); w.addSpacer(4);
-  txt(w, CODIGO ? "Importa o teu plano na app Gastos." : "Abre a Scriptable e corre este script uma vez.", 11, { op: 0.75 });
+  txt(w, "Margin", 14, { peso: "semibold" }); w.addSpacer(4);
+  txt(w, CODIGO ? "Importa o teu plano na app Margin." : "Abre a Scriptable e corre este script uma vez.", 11, { op: 0.75 });
 }
 
 // ---------- widgets ----------
@@ -105,7 +105,7 @@ if (FAM.startsWith("accessory")) {
   } else if (FAM === "accessoryInline") {
     txt(W, left >= 0 ? `Restam ${e0(left)} · hoje ${e0(perDay)}` : `Gastaste ${e0(-left)} a mais`, 12);
   } else {
-    txt(W, `Gastos · ${MN[now.getMonth()]}`, 11, { peso: "semibold", op: 0.8 });
+    txt(W, `Margin · ${MN[now.getMonth()]}`, 11, { peso: "semibold", op: 0.8 });
     txt(W, left >= 0 ? `Restam ${e0(left)}` : `${e0(-left)} a mais`, 17, { peso: "semibold" });
     txt(W, `Hoje ${e0(perDay)} · ${ok ? "no ritmo" : "acima do ritmo"}`, 11.5, { op: 0.8 });
   }
