@@ -149,6 +149,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .mstats div{background:var(--bg);border-radius:16px;padding:12px 10px;text-align:center}.mstats b{display:block;font-size:20px;font-weight:500;letter-spacing:-.03em}.mstats span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.mhw{display:flex;gap:8px;align-items:center}.mhw .mh{flex:1}
+.mvb{display:flex;flex-direction:column;gap:6px}.mvb button{width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center}.mvb button:first-child svg{transform:rotate(-90deg)}.mvb button:last-child svg{transform:rotate(90deg)}.mvb button:disabled{opacity:.3}
 .mh{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:22px;padding:16px;cursor:pointer;box-shadow:0 1px 0 var(--line)}
 .mhic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--or)}
 .mhb{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -455,13 +457,20 @@ const planRest=p=>p.feito?0:Math.max(0,num(p.v)-planSpent(p.id));
 const ALC=()=>C().alloc||(C().alloc=[]);
 const funded=id=>ALC().reduce((a,x)=>a+num((x.to||{})[id]),0);
 const savX=k=>ALC().filter(x=>!k||x.d.startsWith(k)).reduce((a,x)=>a+num(x.sav),0);
-const xPct=()=>C().xPct!=null?num(C().xPct):50;
-function needOf(p){return p.feito?0:Math.max(0,num(p.v)-funded(p.id))}
+const xPct=()=>0;
+function needOf(p){if(p.id==='anual'){const A=anualBox();return A?Math.max(0,A.T-A.put):0}return p.feito?0:Math.max(0,num(p.v)-funded(p.id))}
+// ordem de prioridade: gastos anuais, imprevistos e depois pela ordem que escolheres
+function prioList(){const open=PL().filter(p=>!p.feito),ids=[...(anualBox()?['anual']:[]),...open.map(p=>p.id)],o=(C().plOrder||[]).filter(id=>ids.includes(id));
+  const rest=ids.filter(id=>!o.includes(id)).sort((a,b)=>{const pa=PL().find(p=>p.id===a),pb=PL().find(p=>p.id===b);const r=x=>x==='anual'?0:(PL().find(p=>p.id===x)||{}).cat==='outros'?1:2;return r(a)-r(b)||((pa&&pa.k)||'0').localeCompare((pb&&pb.k)||'0')});
+  return [...o,...rest]}
 function freeX(){const e=Object.values(ST.m).reduce((a,M)=>a+(M.e||[]).reduce((t,x)=>t+num(x.v),0),0);const al=ALC().reduce((a,x)=>a+num(x.sav)+Object.values(x.to||{}).reduce((t,v)=>t+num(v),0),0);return {e,al,free:e-al}}
 function suggestDist(amt){let rest=amt;const sav=Math.round(amt*xPct()/100);rest-=sav;const to={};
-  const ord=PL().filter(p=>!p.feito&&needOf(p)>0).sort((a,b)=>(a.k||'0000').localeCompare(b.k||'0000'));
-  for(const p of ord){if(rest<=0)break;const g=Math.min(needOf(p),rest);to[p.id]=Math.round(g);rest-=Math.round(g)}
+  const ord=prioList().map(id=>id==='anual'?{id:'anual'}:PL().find(p=>p.id===id)).filter(p=>p&&needOf(p)>0);
+  for(const p of ord){if(rest<=0)break;const g=Math.min(Math.ceil(needOf(p)),rest);to[p.id]=g;rest-=g}
   return {sav:sav+Math.max(0,rest),to}}
+function autoDist(amt,eid){const sg=suggestDist(amt),a={id:uid(),eid:eid||null,d:TODAY,sav:sg.sav,to:sg.to};ALC().push(a);keep();saveCfg();renderAll();
+  const nm=id=>id==='anual'?'Gastos anuais':(PL().find(p=>p.id===id)||{n:'?'}).n,parts=Object.entries(sg.to).map(([id,v])=>`${nm(id)} ${e0(v)}`);if(sg.sav>0.5)parts.push(`poupança ${e0(sg.sav)}`);
+  toast(`${e0(amt)} distribuídos${Object.keys(sg.to).length?` por ${Object.keys(sg.to).length} ${Object.keys(sg.to).length===1?'mealheiro':'mealheiros'}`:''}${sg.sav>0.5?` · ${e0(sg.sav)} para a poupança`:''}`,()=>{C().alloc=ALC().filter(x=>x.id!==a.id);keep();saveCfg();renderAll();toast('Ficou por distribuir')})}
 let dst=null;
 function openDist(amt,eid){const sg=suggestDist(amt);dst={amt,eid};
   const ord=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0000').localeCompare(b.k||'0000'));
@@ -783,7 +792,7 @@ function renderCal(k,L,dim,isNow){
 
 // ---------- PLANOS ----------
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
-function anualBox(){const T=fixAT();if(!T)return null;const mi=cur.y<now.getFullYear()?12:cur.y>now.getFullYear()?0:now.getMonth()+1,put=reserva()*mi,
+function anualBox(){const T=fixAT();if(!T)return null;const mi=cur.y<now.getFullYear()?12:cur.y>now.getFullYear()?0:now.getMonth()+1,put=reserva()*mi+funded('anual'),
   paid=C().fixA.filter(f=>f.m<=mi).reduce((a,f)=>a+num(f.v),0),nx=C().fixA.filter(f=>f.m>mi).sort((a,b)=>a.m-b.m)[0];return {T,put,paid,nx}}
 function renderPlanos(){const L=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0').localeCompare(b.k||'0')),A=anualBox();
   const tot=L.reduce((a,p)=>a+num(p.v),0)+(A?A.T:0),put=L.reduce((a,p)=>a+Math.min(num(p.v),funded(p.id)),0)+(A?Math.min(A.T,A.put):0),falta=Math.max(0,tot-put),pc=tot?put/tot:0,n=L.length+(A?1:0);
@@ -791,10 +800,11 @@ function renderPlanos(){const L=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0').
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><b style="font-size:38px;font-weight:300;letter-spacing:-.045em">${e0(put)}</b><span class="g" style="font-size:14px">de ${e0(tot)}</span></div>
     <div class="bar" style="margin-top:8px;height:8px"><i style="width:${Math.min(100,pc*100)}%;background:var(--ok)"></i></div>
     <div class="mstats"><div><b>${n}</b><span>mealheiros</span></div><div><b>${e0(put)}</b><span>já colocado</span></div><div><b style="color:${falta>0.5?'var(--or)':'var(--ok)'}">${falta>0.5?e0(falta):'✓'}</b><span>${falta>0.5?'ainda falta':'tudo cheio'}</span></div></div>`;
-  const card=(ic,n,sub,f,T,attr)=>{const p=T?Math.min(1,f/T):0;return `<button class="mh" ${attr}><span class="mhic">${ic}</span><span class="mhb"><span class="mht"><b>${esc(n)}</b><span>${e0(f)} <span class="g">de ${e0(T)}</span></span></span><span class="bar" style="height:6px;margin:8px 0 6px"><i style="width:${p*100}%;background:${p>=1?'var(--ok)':'var(--ink)'}"></i></span><span class="mhs"><span>${sub}</span><span style="color:${p>=1?'var(--ok)':'var(--mute)'}">${p>=1?'cheio':'faltam '+e0(Math.max(0,T-f))}</span></span></span></button>`};
+  const ro=!!window._reord,PLs=prioList();
+  const card=(id,ic,n,sub,f,T,attr)=>{const p=T?Math.min(1,f/T):0,k=PLs.indexOf(id),full=T-f<1;return `<div class="mhw">${ro?`<div class="mvb"><button type="button" data-mv="${id}:-1" ${k===0?'disabled':''} aria-label="Subir">${ico('arrow',16)}</button><button type="button" data-mv="${id}:1" ${k===PLs.length-1?'disabled':''} aria-label="Descer">${ico('arrow',16)}</button></div>`:''}<button class="mh" ${ro?'':attr}><span class="mhic">${ic}</span><span class="mhb"><span class="mht"><b>${esc(n)}</b><span>${e0(f)} <span class="g">de ${e0(T)}</span></span></span><span class="bar" style="height:6px;margin:8px 0 6px"><i style="width:${full?100:p*100}%;background:${full?'var(--ok)':'var(--ink)'}"></i></span><span class="mhs"><span>${sub||''}</span><span style="color:${full?'var(--ok)':'var(--mute)'}">${full?'cheio':'faltam '+e0(Math.max(0,T-f))}</span></span></span></button></div>`};
   const icOf=p=>p.cat==='outros'?ico('shield',20):(CN[p.cat]||CN.outros)[2];
-  let h=L.map(p=>{const [y,m]=p.k?p.k.split('-').map(Number):[0,0],sp=planSpent(p.id);return card(icOf(p),p.n,(p.k?`${MS[m-1]} ${y}`:'sempre à mão')+(sp?` · gastaste ${e0(sp)}`:''),Math.min(num(p.v),funded(p.id)),num(p.v),`data-plan="${p.id}"`)}).join('');
-  if(A)h=card(ico('bill',20),'Gastos anuais',A.nx?`seguros, IMI… · próximo: ${MS[A.nx.m-1]}, ${e0(A.nx.v)}`:'seguros, IMI…',Math.min(A.T,A.put),A.T,'data-goto="fixos"')+h;
+  let h=PLs.map(id=>{if(id==='anual')return A?card('anual',ico('bill',20),'Gastos anuais','Seguros, IMI, dentista…',Math.min(A.T,A.put),A.T,'data-goto="fixos"'):'';const p=L.find(z=>z.id===id);if(!p)return '';return card(p.id,icOf(p),p.n,'',Math.min(num(p.v),funded(p.id)),num(p.v),`data-plan="${p.id}"`)}).join('');
+  h=`<div class="sh" style="margin:2px 0 -2px"><h2 style="font-size:15px">Por ordem de prioridade</h2><button class="lk" data-reord="1">${ro?'Feito':'Reordenar'}</button></div>`+h;
   const done=PL().filter(p=>p.feito);
   $('plList').innerHTML=(h||'<div class="card"><p class="empty">Ainda sem mealheiros. Cria um para a casa, uma viagem ou os imprevistos.</p></div>')+(done.length?`<div class="g" style="font-size:13px;margin:6px 4px 0">${done.length} ${done.length===1?'mealheiro fechado':'mealheiros fechados'}: ${done.map(p=>esc(p.n)).join(', ')}</div>`:'');
   const f=freeX();
@@ -802,7 +812,7 @@ function renderPlanos(){const L=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0').
     <div class="kv" style="margin-top:10px"><div><span>Recebido</span><b>${e0(f.e)}</b></div><div><span>Livre para distribuir</span><b style="color:${f.free>0.5?'var(--or)':'inherit'}">${e0(f.free)}</b></div></div>
     ${f.free>0.5?`<button type="button" class="pbtn" data-distfree="1" style="margin-top:12px">Distribuir os ${e0(f.free)}</button>`:''}
     <button type="button" class="pbtn o" id="addIn2" style="margin-top:10px">+ Entrada extra</button>
-    <div class="pl" style="margin-top:8px"><span class="nm" style="font-size:14px">Do dinheiro extra, poupar primeiro<small>O resto vai para os mealheiros que precisam mais cedo</small></span><input class="num" inputmode="decimal" data-cfg="xPct" value="${xPct()}" style="width:64px"><span style="margin-left:4px">%</span></div>`;
+    <p class="note" style="margin-top:12px">Cada entrada extra enche os mealheiros pela ordem de prioridade. Quando estiverem todos cheios, o resto vai para a poupança.</p>`;
 }
 let edp=null;
 function openPlan(id){const p=id?PL().find(z=>z.id===id):null;edp={id,cat:p?p.cat:'casa'};const k=p?p.k||'':curK();
@@ -955,7 +965,7 @@ function saveX(){const v=num($('fV').value);if(!v){$('fV').focus();return}
   const isNew=!ed.id,undoAdd=isNew?()=>{const M=mo(k);M[arr]=M[arr].filter(z=>z.id!==item.id);keep();saveMonth(k);renderAll();toast('Gasto anulado')}:null;
   renderAll();toast(arr==='e'?`Entrada de ${eur(v)} registada`:`${eur(v)} · ${CN[item.c][1]} · ${item.e?'essencial':'dispensável'}`,undoAdd);
   if(back)setTimeout(()=>openFecho(back),380);
-  else if(arr==='e'&&!ed.id&&fundX())setTimeout(()=>openDist(v,item.id),400)}
+  else if(arr==='e'&&!ed.id&&fundX())setTimeout(()=>autoDist(v,item.id),400)}
 function delX(){const arr=ed.t==='e'?'e':'g';if(arr==='e'&&C().alloc){C().alloc=C().alloc.filter(x=>x.eid!==ed.id);saveCfg()}for(const kk of Object.keys(ST.m)){const M=ST.m[kk];const i=M[arr].findIndex(z=>z.id===ed.id);if(i>=0){const [it]=M[arr].splice(i,1);keep();saveMonth(kk);closeSheets();renderAll();toast('Apagado',()=>{M[arr].push(it);keep();saveMonth(kk);renderAll()});return}}}
 
 // editar fixos
@@ -1033,7 +1043,9 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.dpcl
   if(d.rve!==undefined){const x=rv.find(z=>z.i===+d.rve);x.e=!x.e;t.classList.toggle('on',x.e);t.textContent=x.e?'Essencial':'Dispensável';return}
   if(d.distok){distOk();return}
   if(d.distlater){closeSheets();toast('Fica no saldo livre dos planos');return}
-  if(d.distfree){const f=freeX().free;if(f>0.5)openDist(Math.round(f),null);return}
+  if(d.distfree){const f=freeX().free;if(f>0.5)autoDist(Math.round(f),null);return}
+  if(d.reord){window._reord=!window._reord;renderPlanos();return}
+  if(d.mv){const L=prioList(),[id,dir]=d.mv.split(':'),i=L.indexOf(id),j=i+(+dir);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];C().plOrder=L;keep();saveCfg();renderPlanos();return}
   if(d.salsave){const v=num($('sV').value);if(!v){$('sV').focus();return}const k=d.salsave;mo(k).sal=v;keep();saveMonth(k);closeSheets();renderAll();const dlt=v-salRef();if($('sheet').dataset.fromWhere){}toast(dlt>0?`+${e0(dlt)} vão para a poupança`:dlt<0?`Plafond do mês desce ${e0(-dlt)}`:'Salário registado');return}
   if(d.salclr){const M=mo(d.salclr);delete M.sal;keep();saveMonth(d.salclr);closeSheets();renderAll();return}
   if(d.more){const el=$('moreBox');el.hidden=!el.hidden;t.textContent=el.hidden?'Ver detalhes do mês':'Esconder detalhes';return}
