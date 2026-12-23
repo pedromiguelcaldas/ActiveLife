@@ -329,7 +329,10 @@ const PL=()=>C().planos||(C().planos=[]);
 const curK=()=>mk(now.getFullYear(),now.getMonth());
 const mDiff=(a,b)=>{const [y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return (y2-y1)*12+(m2-m1)};
 // quanto pôr de lado por mês para os planos ainda por fazer
-const contrib=()=>PL().filter(p=>!p.feito).reduce((a,p)=>a+num(p.v)/Math.max(1,mDiff(curK(),p.k)+1),0);
+const planBuys=id=>Object.values(ST.m).flatMap(M=>(M.g||[]).filter(x=>x.p===id)).sort((a,b)=>b.d.localeCompare(a.d));
+const planSpent=id=>planBuys(id).reduce((a,x)=>a+num(x.v),0);
+const planRest=p=>p.feito?0:Math.max(0,num(p.v)-planSpent(p.id));
+const contrib=()=>PL().filter(p=>!p.feito).reduce((a,p)=>a+planRest(p)/Math.max(1,mDiff(curK(),p.k||curK())+1),0);
 const fixAT=()=>C().fixA.reduce((a,f)=>a+num(f.v),0);
 const reserva=()=>fixAT()/12;
 const incBase=()=>num(C().inc.sal)+num(C().inc.renda);
@@ -339,7 +342,7 @@ const fundX=()=>C().plFund==='extra';
 const contribL=()=>fundX()?0:contrib();
 const limitOf=s=>Math.max(0,incBase()-fixMT()-reserva()-contribL()-num(C().meta));
 // fundo dos planos (modo prémio): entradas extra do ano − planos já feitos
-function planFund(){let e=0;for(const M of Object.values(ST.m))e+=(M.e||[]).reduce((a,x)=>a+num(x.v),0);const d=PL().filter(p=>p.feito).reduce((a,p)=>a+num(p.real??p.v),0);return {e,d,saldo:e-d}}
+function planFund(){let e=0;for(const M of Object.values(ST.m))e+=(M.e||[]).reduce((a,x)=>a+num(x.v),0);const d=Object.values(ST.m).flatMap(M=>(M.g||[]).filter(x=>x.p)).reduce((a,x)=>a+num(x.v),0);return {e,d,saldo:e-d}}
 // desafio da renda: mês cumprido se o dia a dia ficou dentro do limite com a renda toda poupada
 function rentChallenge(y){const r=num(C().inc.renda),nowK=curK();let ok=0,n=0,list=[];if(!r)return null;
   for(let i=0;i<12;i++){const k=mk(y,i);if(k>nowK)break;const M=ST.m[k];if(!(M&&(M.g.length||M.e.length)))continue;const s=monthStats(k);
@@ -378,7 +381,7 @@ function renderMes(){
   for(const d of Object.keys(grp)){const dt=new Date(d+'T12:00');const tl=d===TODAY?'Hoje':`${DN[dt.getDay()]}, ${dt.getDate()} ${MS[dt.getMonth()]}`;const sum=grp[d].filter(x=>x.t==='g').reduce((a,x)=>a+num(x.v),0);
     h+=`<div class="day" style="display:flex;justify-content:space-between"><span>${tl}</span><span>${sum?e0(sum):''}</span></div><div class="card" style="padding:2px 16px">${grp[d].map(x=>{const c=CN[x.c]||CN.outros;
       return x.t==='e'?`<button class="ex" data-ed="e:${x.id}"><span class="dot">↓</span><span class="tx"><b>${esc(x.n||'Entrada')}</b><span>Entrada extra</span></span><span class="v in">+${eur(num(x.v))}</span></button>`
-        :`<button class="ex" data-ed="g:${x.id}"><span class="dot">${c[2]}</span><span class="tx"><b>${esc(x.n||c[1])}</b><span>${esc(c[1])}${x.w?' · '+WAL[x.w][0]:''}${x.p?' · plano':x.al?' · ActiveLife':''}</span></span><span class="v">${eur(num(x.v))}</span></button>`}).join('')}</div>`}
+        :`<button class="ex" data-ed="g:${x.id}"><span class="dot">${c[2]}</span><span class="tx"><b>${esc(x.n||c[1])}</b><span>${esc(c[1])}${x.w?' · '+WAL[x.w][0]:''}${x.p?' · ✉️ '+esc((PL().find(z=>z.id===x.p)||{n:'plano'}).n):x.al?' · ActiveLife':''}</span></span><span class="v">${eur(num(x.v))}</span></button>`}).join('')}</div>`}
   $('list').innerHTML=h;
 }
 
@@ -446,34 +449,44 @@ function renderCal(k,L,dim,isNow){
 // ---------- PLANOS ----------
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
 function renderPlanos(){
-  const L=PL().slice().sort((a,b)=>a.k.localeCompare(b.k)),tot=L.reduce((a,p)=>a+num(p.v),0),done=L.filter(p=>p.feito),gasto=done.reduce((a,p)=>a+num(p.real??p.v),0),falta=L.filter(p=>!p.feito).reduce((a,p)=>a+num(p.v),0);
+  const L=PL().slice().sort((a,b)=>(a.k||'0').localeCompare(b.k||'0')),tot=L.reduce((a,p)=>a+num(p.v),0),gasto=L.reduce((a,p)=>a+planSpent(p.id),0),falta=L.reduce((a,p)=>a+planRest(p),0);
   $('plSum').innerHTML=`<div class="lab">Planos de ${cur.y}</div>
-    <div class="kv" style="margin-top:10px"><div><span>Previsto</span><b>${e0(tot)}</b></div><div><span>Já feito</span><b>${e0(gasto)}</b></div><div><span>Falta</span><b>${e0(falta)}</b></div><div><span>${fundX()?'Por pagar':'Pôr de lado / mês'}</span><b style="color:var(--or)">${e0(fundX()?falta:contrib())}</b></div></div>
+    <div class="kv" style="margin-top:10px"><div><span>Previsto</span><b>${e0(tot)}</b></div><div><span>Já gasto</span><b>${e0(gasto)}</b></div><div><span>Por gastar</span><b>${e0(falta)}</b></div>${fundX()?(()=>{const sb=planFund().saldo-falta;return `<div><span>${sb>=0?'Sobra depois dos planos':'Falta para os planos'}</span><b style="color:${sb<0?'var(--or)':'inherit'}">${e0(Math.abs(sb))}</b></div>`})():`<div><span>Pôr de lado / mês</span><b style="color:var(--or)">${e0(contrib())}</b></div>`}</div>
     <div class="lab" style="margin-top:16px">Os planos são pagos com</div>
     <div class="chips" style="margin-top:6px"><button type="button" data-plfund="extra" aria-pressed="${fundX()}">🎁 Prémio e extras</button><button type="button" data-plfund="mes" aria-pressed="${!fundX()}">📅 O que sobra de cada mês</button></div>
     ${fundX()?(()=>{const f=planFund();return `<div class="kv" style="margin-top:12px"><div><span>Extras recebidos</span><b>${e0(f.e)}</b></div><div><span>Saldo para planos</span><b style="color:${f.saldo<0?'var(--or)':'inherit'}">${e0(f.saldo)}</b></div></div><p class="note" style="margin-top:12px">O prémio e os freelances que registares como <b>entrada extra</b> pagam os planos. Assim o salário chega para o dia a dia e a renda fica toda guardada.${falta>f.saldo?` Faltam ${e0(falta-Math.max(0,f.saldo))} para cobrir todos os planos.`:''}</p>`})():`<p class="note" style="margin-top:14px">O valor "pôr de lado" sai do que sobra cada mês, antes da poupança. Quando fizeres um plano, marca-o como feito com o valor real: não conta para o orçamento do dia a dia.</p>`}`;
   if(!L.length){$('plList').innerHTML='<div class="card"><p class="empty">Ainda sem planos. Adiciona os concertos, a mobília, o terraço…</p></div>';return}
-  const G={};L.forEach(p=>{(G[p.k]=G[p.k]||[]).push(p)});
-  $('plList').innerHTML=Object.entries(G).map(([k,ps])=>{const [y,m]=k.split('-').map(Number);const late=k<curK()&&ps.some(p=>!p.feito);
-    return `<div class="day" style="display:flex;justify-content:space-between"><span>${MN[m-1]} ${y}${late?' · <span style="color:var(--or)">atrasado</span>':''}</span><span>${e0(ps.reduce((a,p)=>a+num(p.feito?(p.real??p.v):p.v),0))}</span></div><div class="card" style="padding:2px 16px">${ps.map(p=>{const c=CN[p.cat]||CN.outros;
-      return `<button class="pln ${p.feito?'done':''}" data-plan="${p.id}"><span class="dot">${p.feito?'✓':c[2]}</span><span class="tx"><b>${esc(p.n)}</b><span>${esc(c[1])}${p.nota?' · '+esc(p.nota):''}</span></span><span class="v">${e0(num(p.feito?(p.real??p.v):p.v))}${p.feito?`<small>feito${num(p.real)<num(p.v)?' · poupaste '+e0(num(p.v)-num(p.real)):''}</small>`:''}</span></button>`}).join('')}</div>`}).join('');
+  const G={};L.forEach(p=>{(G[p.k||'']=G[p.k||'']||[]).push(p)});
+  $('plList').innerHTML=Object.entries(G).map(([k,ps])=>{const [y,m]=k?k.split('-').map(Number):[0,0];const late=k&&k<curK()&&ps.some(p=>!p.feito&&planRest(p)>0&&!planSpent(p.id));
+    return `<div class="day" style="display:flex;justify-content:space-between"><span>${k?`${MN[m-1]} ${y}`:'Sempre à mão'}${late?' · <span style="color:var(--or)">atrasado</span>':''}</span><span>${e0(ps.reduce((a,p)=>a+num(p.v),0))}</span></div><div class="card" style="padding:2px 16px">${ps.map(p=>{const c=CN[p.cat]||CN.outros,sp=planSpent(p.id),rest=num(p.v)-sp,pc=num(p.v)?sp/num(p.v):0;
+      return `<button class="pln ${p.feito?'done':''}" data-plan="${p.id}"><span class="dot">${p.feito?'✓':p.cat==='outros'?'🛟':c[2]}</span><span class="tx"><b>${esc(p.n)}</b><span>${p.feito?`Fechado · gastaste ${e0(sp)}${rest>0?` · poupaste ${e0(rest)}`:''}`:sp?`${e0(sp)} de ${e0(p.v)} · ${planBuys(p.id).length} ${planBuys(p.id).length===1?'compra':'compras'}`:esc(c[1])+(p.nota?' · '+esc(p.nota):'')}</span>${!p.feito&&sp?`<div class="bar" style="margin-top:6px"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>`:''}</span><span class="v">${p.feito?e0(sp):e0(Math.abs(rest))}<small style="color:${rest<0?'var(--or)':'var(--mute)'}">${p.feito?'':rest<0?'acima':sp?'restam':'teto'}</small></span></button>`}).join('')}</div>`}).join('');
 }
 let edp=null;
-function openPlan(id){const p=id?PL().find(z=>z.id===id):null;edp={id,cat:p?p.cat:'viagens'};const k=p?p.k:curK();const [py,pm]=k.split('-').map(Number);
-  sheet(`<div class="lab">${p?'Editar plano':'Novo plano'}</div>
-    <div class="fld"><label for="qN">O quê</label><input id="qN" value="${esc(p?p.n:'')}" placeholder="Ex.: Concerto em Estocolmo (voo + hotel)"></div>
-    <div class="fld"><label for="qV">Quanto vai custar (estimativa)</label><input id="qV" inputmode="decimal" value="${p?String(num(p.v)).replace('.',','):''}"></div>
-    <div class="fld"><label for="qM">Quando</label><select id="qM">${[...Array(24)].map((_,i)=>{const y=now.getFullYear()+Math.floor((now.getMonth()+i)/12),m=(now.getMonth()+i)%12;const kk=mk(y,m);return `<option value="${kk}"${kk===k?' selected':''}>${MN[m]} ${y}</option>`}).join('')}</select></div>
+function openPlan(id){const p=id?PL().find(z=>z.id===id):null;edp={id,cat:p?p.cat:'casa'};const k=p?p.k||'':curK();
+  const buys=p?planBuys(p.id):[],sp=buys.reduce((a,x)=>a+num(x.v),0),rest=p?num(p.v)-sp:0;
+  sheet(`<div class="lab">${p?(p.feito?'Plano fechado':'Envelope'):'Novo plano'}</div>
+    ${p?`<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 2px"><b style="font-size:22px;font-weight:500;letter-spacing:-.02em">${esc(p.n)}</b><span class="g" style="font-size:13px">teto ${e0(p.v)}</span></div>
+      <div style="font-size:34px;font-weight:400;letter-spacing:-.04em;color:${rest<0?'var(--or)':'inherit'}">${e0(Math.abs(rest))} <span style="font-size:15px;letter-spacing:0;color:var(--mute)">${rest<0?'acima do teto':'ainda no envelope'}</span></div>
+      <div class="bar" style="margin:8px 0 4px"><i class="${rest<0?'over':''}" style="width:${Math.min(100,num(p.v)?sp/num(p.v)*100:0)}%"></i></div>
+      ${!p.feito?`<div class="fld" style="margin-top:14px"><label>Nova compra</label><div style="display:flex;gap:8px"><input id="bN" placeholder="Ex.: almofadas" style="flex:1;min-width:0"><input id="bV" inputmode="decimal" placeholder="€" style="width:84px;text-align:right"></div></div>
+      <button type="button" data-buyplan="1" style="width:100%;margin-top:8px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:12px;font:600 14.5px/1 inherit;text-align:center">Registar compra</button>`:''}
+      ${buys.length?`<div style="margin-top:14px">${buys.map(x=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px"><span>${esc(x.n||'Compra')}<span class="g" style="font-size:12px"> · ${+x.d.slice(8,10)} ${MS[+x.d.slice(5,7)-1]}</span></span><span>${eur(num(x.v))} <button type="button" data-unbuy="${x.id}" aria-label="Apagar compra" style="border:0;background:none;color:var(--mute);font-size:16px;padding:0 0 0 6px">×</button></span></div>`).join('')}</div>`:''}
+      <details style="margin-top:14px"><summary class="g" style="font-size:13.5px;font-weight:600;cursor:pointer">Editar plano</summary>`:''}
+    <div class="fld"><label for="qN">O quê</label><input id="qN" value="${esc(p?p.n:'')}" placeholder="Ex.: Decoração da casa"></div>
+    <div class="fld"><label for="qV">Teto (quanto podes gastar no total)</label><input id="qV" inputmode="decimal" value="${p?String(num(p.v)).replace('.',','):''}"></div>
+    <div class="fld"><label for="qM">Quando</label><select id="qM"><option value=""${!k?' selected':''}>Sem data · sempre à mão</option>${[...Array(24)].map((_,i)=>{const y=now.getFullYear()+Math.floor((now.getMonth()+i)/12),m=(now.getMonth()+i)%12;const kk=mk(y,m);return `<option value="${kk}"${kk===k?' selected':''}>${MN[m]} ${y}</option>`}).join('')}</select></div>
     <div class="fld"><label>Categoria</label><div class="chips">${PCATS.map(id=>`<button type="button" data-pcat="${id}" aria-pressed="${id===edp.cat}">${CN[id][2]} ${esc(CN[id][1])}</button>`).join('')}</div></div>
-    <div class="fld"><label for="qT">Nota (opcional)</label><input id="qT" value="${esc(p?p.nota||'':'')}" placeholder="Ex.: bilhete já comprado"></div>
-    ${p&&!p.feito?`<div class="fld"><label for="qR">Já fizeste? Valor real</label><input id="qR" inputmode="decimal" placeholder="${String(num(p.v)).replace('.',',')}"></div>`:''}
-    <div class="bts">${p?'<button type="button" class="del" data-delplan="1">Apagar</button>':''}${p&&!p.feito?'<button type="button" class="o" data-doneplan="1">Marcar feito</button>':''}<button type="button" class="or" data-saveplan="1">Guardar</button></div>`)}
+    <div class="fld"><label for="qT">Nota (opcional)</label><input id="qT" value="${esc(p?p.nota||'':'')}" placeholder="Ex.: candeeiro, almofadas, quadro"></div>
+    ${p?'</details>':''}
+    <div class="bts">${p?'<button type="button" class="del" data-delplan="1">Apagar</button>':''}${p&&!p.feito?'<button type="button" class="o" data-doneplan="1">Fechar envelope</button>':p&&p.feito?'<button type="button" class="o" data-reopen="1">Reabrir</button>':''}<button type="button" class="or" data-saveplan="1">Guardar</button></div>`)}
 function savePlan(feito){const n=$('qN').value.trim();if(!n){$('qN').focus();return}
   let p=edp.id&&PL().find(z=>z.id===edp.id);if(!p){p={id:uid()};PL().push(p)}
   p.n=n;p.v=num($('qV').value);p.k=$('qM').value;p.cat=edp.cat;p.nota=$('qT').value.trim();
-  if(feito){const real=num($('qR')&&$('qR').value)||p.v;p.feito=true;p.real=real;const k=curK()<p.k?curK():p.k,d=k===curK()?TODAY:k+'-01';
-    mo(k).g.push({id:uid(),v:real,c:p.cat,n:p.n,d,ts:Date.now(),p:p.id});keep();saveMonth(k);toast(`🎉 ${p.n} feito`)}
+  if(feito){p.feito=true;toast(`🎉 ${p.n}: envelope fechado`)}
   keep();saveCfg();closeSheets();renderAll()}
+function buyPlan(){const p=PL().find(z=>z.id===edp.id);const v=num($('bV').value);if(!p||!v){$('bV').focus();return}
+  const k=curK();mo(k).g.push({id:uid(),v,c:p.cat,n:$('bN').value.trim()||p.n,d:TODAY,ts:Date.now(),p:p.id});keep();saveMonth(k);
+  const r=num(p.v)-planSpent(p.id);renderAll();openPlan(p.id);toast(r>=0?`${eur(v)} · restam ${e0(r)} no envelope`:`Passaste o teto em ${e0(-r)}`)}
 function delPlan(){const id=edp.id;C().planos=PL().filter(z=>z.id!==id);for(const k of Object.keys(ST.m)){const M=ST.m[k],n=M.g.length;M.g=M.g.filter(x=>x.p!==id);if(M.g.length!==n)saveMonth(k)}keep();saveCfg();closeSheets();renderAll()}
 
 // ---------- FIXOS ----------
@@ -537,12 +550,13 @@ document.querySelectorAll('.sheet').forEach(el=>{let y0=null,dy=0,t0=0;
 let ed=null;
 function openGasto(x,tipo='g'){
   const isE=tipo==='e';ed={id:x?x.id:null,t:tipo,c:x?x.c:'super',w:x&&x.w||''};
-  const cw=[];
+  const cw=[];ed.p=x&&x.p||'';const ops=PL().filter(p=>!p.feito);
   const d=x?x.d:(CK()===TODAY.slice(0,7)?TODAY:CK()+'-01');
   sheet(`<div class="lab" style="text-align:center">${x?'Editar':'Novo'} ${isE?'entrada extra':'gasto'}</div>
     <div class="amt"><input id="fV" inputmode="decimal" placeholder="0" value="${x?String(num(x.v)).replace('.',','):''}" aria-label="Valor"><span>€</span></div>
     ${isE?'':`<div class="chips" id="fC">${CATS.map(([id,n,ic])=>`<button type="button" data-pickc="${id}" aria-pressed="${id===ed.c}">${ic} ${esc(n)}</button>`).join('')}</div>`}
     ${isE||!cw.length?'':`<div class="lab" style="margin:4px 0 -4px">Pago com</div><div class="chips"><button type="button" data-pickw="" aria-pressed="${!ed.w}">💳 Conta</button>${cw.map(w=>`<button type="button" data-pickw="${w}" aria-pressed="${ed.w===w}">${WAL[w][1]} ${WAL[w][0]}</button>`).join('')}</div>`}
+    ${isE||!ops.length?'':`<div class="lab" style="margin:4px 0 -4px">Sai de</div><div class="chips"><button type="button" data-pickp="" aria-pressed="${!ed.p}">📅 Dia a dia</button>${ops.map(p=>`<button type="button" data-pickp="${p.id}" aria-pressed="${ed.p===p.id}">${(CN[p.cat]||CN.outros)[2]} ${esc(p.n)} · ${e0(planRest(p))}</button>`).join('')}</div>`}
     <div class="fld"><label for="fN">${isE?'De onde veio':'Onde (opcional)'}</label><input id="fN" value="${esc(x?x.n:'')}" placeholder="${isE?'Ex.: prémio, freelance':'Ex.: Mercadona, Uber, jantar'}" autocomplete="off"></div>
     <div class="fld"><label for="fD">Data</label><input id="fD" type="date" value="${d}"></div>
     <div class="bts">${x?'<button type="button" class="del" data-delx="1">Apagar</button>':''}<button type="button" class="or" data-savex="1">${x?'Guardar':'Adicionar'}</button></div>`);
@@ -552,7 +566,7 @@ function saveX(){const v=num($('fV').value);if(!v){$('fV').focus();return}
   const d=$('fD').value||TODAY,k=d.slice(0,7),n=$('fN').value.trim(),arr=ed.t==='e'?'e':'g';
   // tirar do mês antigo (se mudou de data)
   for(const kk of Object.keys(ST.m)){const M=ST.m[kk];const i=M[arr].findIndex(z=>z.id===ed.id);if(i>=0&&ed.id){M[arr].splice(i,1);if(kk!==k)saveMonth(kk)}}
-  const item={id:ed.id||uid(),v,n,d,ts:Date.now()};if(arr==='g'){item.c=ed.c;if(ed.w)item.w=ed.w}
+  const item={id:ed.id||uid(),v,n,d,ts:Date.now()};if(arr==='g'){item.c=ed.c;if(ed.w)item.w=ed.w;if(ed.p)item.p=ed.p}
   mo(k)[arr].push(item);keep();saveMonth(k);closeSheets();
   if(k!==CK()){const [y,m]=k.split('-').map(Number);cur={y,m:m-1}}
   renderAll();toast(arr==='e'?`Entrada de ${eur(v)} registada`:`${eur(v)} · ${CN[item.c][1]}${item.w?' · '+WAL[item.w][0]:''}`)}
@@ -608,6 +622,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.pcat){edp.cat=d.pcat;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.saveplan){savePlan(false);return}
   if(d.doneplan){savePlan(true);return}
+  if(d.buyplan){buyPlan();return}
+  if(d.reopen){const p=PL().find(z=>z.id===edp.id);if(p){p.feito=false;keep();saveCfg();renderAll();openPlan(p.id)}return}
+  if(d.unbuy){for(const k of Object.keys(ST.m)){const M=ST.m[k],n=M.g.length;M.g=M.g.filter(x=>x.id!==d.unbuy);if(M.g.length!==n)saveMonth(k)}keep();renderAll();openPlan(edp.id);return}
+  if(d.pickp!==undefined){ed.p=d.pickp;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.delplan){delPlan();return}
 });
 document.addEventListener('change',e=>{const el=e.target,p=el.dataset.cfg;if(!p)return;
