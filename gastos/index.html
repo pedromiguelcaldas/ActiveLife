@@ -224,19 +224,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <main class="wrap">
 <section class="view stack" id="v-mes">
   <div class="hero" id="hero"></div>
+  <div class="card" id="salCard" hidden></div>
   <div class="card" id="todayCard"></div>
   <div class="game" id="game"></div>
   <div class="card" id="calCard"></div>
+  <button type="button" class="pbtn o" data-more="1" style="margin-top:4px">Ver detalhes do mês</button>
+  <div id="moreBox" class="stack" hidden>
   <div class="card alc" id="alCard" hidden></div>
   <div class="sh"><h2>Por categoria</h2><span class="g" style="font-size:13px" id="catSum"></span></div>
   <div class="card" id="cats" style="padding:4px 16px"></div>
   <div class="card" id="nessCard" hidden></div>
   <div class="sh"><h2>Gastos</h2><button class="lk" id="addIn">+ Entrada extra</button></div>
   <div id="list"></div>
+  </div>
 </section>
 
 <section class="view stack" id="v-planos" hidden>
   <div class="card" id="plSum"></div>
+  <button type="button" class="pbtn o" id="addIn2">+ Entrada extra (prémio, freelance, prendas)</button>
   <div class="sh"><h2>Os teus planos</h2><button class="lk" data-newplan="1">+ Adicionar</button></div>
   <div id="plList"></div>
 </section>
@@ -352,20 +357,23 @@ const orcT=()=>Object.values(C().orc).reduce((a,v)=>a+num(v),0);
 // limite do mês para o dia a dia: primeiro a poupança, depois o resto
 const fundX=()=>C().plFund==='extra';
 const contribL=()=>fundX()?0:contrib();
-const limitOf=s=>Math.max(0,incBase()-fixMT()-reserva()-contribL()-num(C().meta));
+const salRef=()=>num(C().inc.sal);
+const salOf=k=>{const M=ST.m[k];return M&&M.sal!=null?num(M.sal):salRef()};
+const salDown=k=>Math.min(0,salOf(k)-salRef()),salUp=k=>Math.max(0,salOf(k)-salRef());
+const limitOf=s=>Math.max(0,incBase()+salDown(s.k||CK())-fixMT()-reserva()-contribL()-num(C().meta));
 // fundo dos planos (modo prémio): entradas extra do ano − planos já feitos
 function planFund(){let e=0;for(const M of Object.values(ST.m))e+=(M.e||[]).reduce((a,x)=>a+num(x.v),0);const d=Object.values(ST.m).flatMap(M=>(M.g||[]).filter(x=>x.p)).reduce((a,x)=>a+num(x.v),0);return {e,d,saldo:e-d}}
 // desafio da renda: mês cumprido se o dia a dia ficou dentro do limite com a renda toda poupada
 function rentChallenge(y){const r=num(C().inc.renda),nowK=curK();let ok=0,n=0,list=[];if(!r)return null;
   for(let i=0;i<12;i++){const k=mk(y,i);if(k>nowK)break;const M=ST.m[k];if(!(M&&(M.g.length||M.e.length)))continue;const s=monthStats(k);
-    const L=Math.max(0,incBase()-fixMT()-reserva()-contribL()-r),good=s.vt<=L+0.01;n++;if(good&&k<nowK)ok++;list.push([i,good,k===nowK])}
+    const L=Math.max(0,incBase()+salDown(k)-fixMT()-reserva()-contribL()-r),good=s.vt<=L+0.01;n++;if(good&&k<nowK)ok++;list.push([i,good,k===nowK])}
   return {ok,n,list}}
 function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={},wal={ref:0,tr:0},wby={};let vt=0,pt=0,es=0,ds=0;
   for(const x of M.g){if(x.p){pt+=num(x.v);continue}if(x.w){wal[x.w]=(wal[x.w]||0)+num(x.v);wby[x.c]=(wby[x.c]||0)+num(x.v);continue}
     by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v);if(xEss(x))es+=num(x.v);else ds+=num(x.v)}
   const ext=M.e.reduce((a,x)=>a+num(x.v),0);
   const [y,m]=k.split('-').map(Number),anual=C().fixA.filter(f=>f.m===m).reduce((a,f)=>a+num(f.v),0);
-  return {by,wal,wby,es,ds,vt,pt,ext,anual,inc:incBase()+ext,fix:fixMT(),tot:vt+pt+fixMT()+anual}}
+  return {k,by,wal,wby,es,ds,vt,pt,ext,anual,inc:incBase()-salRef()+salOf(k)+ext,fix:fixMT(),tot:vt+pt+fixMT()+anual}}
 
 // ---------- MÊS ----------
 function renderMes(){
@@ -376,8 +384,10 @@ function renderMes(){
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
     <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow?` · ${e0(orc/dim)} por dia`:''}</div>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
-    <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+(fundX()?0:s.ext)+extra)}</b></div><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Planos</span><b>${fundX()?'prémio':e0(contrib())}</b></div></div>${chalHTML(k)}`;
+    <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?0:s.ext)+extra)}</b></div><button type="button" data-sal="${k}" style="all:unset;cursor:pointer"><span>Salário ✎</span><b>${e0(salOf(k))}${ST.m[k]&&ST.m[k].sal!=null?'':'<small style="opacity:.6;font-size:11px"> previsto</small>'}</b></button><div><span>Fixos</span><b>${e0(s.fix)}</b></div></div>${chalHTML(k)}`;
   renderToday(k,s,orc,dim,isNow);
+  {const M=ST.m[k],ask=isNow&&!(M&&M.sal!=null)&&salRef();$('salCard').hidden=!ask;
+   if(ask)$('salCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:15px">Já recebeste o salário de ${MN[cur.m]}?</b><div class="g" style="font-size:13px;margin-top:3px">Por agora conto com ${e0(salRef())}. Se vier mais, o resto vai para a poupança.</div></div><button type="button" class="pbtn" data-sal="${k}" style="width:auto;flex:none;white-space:nowrap;min-height:44px;padding:0 18px">Registar</button></div>`}
   const catRow=([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0),w=s.wby[id]||0;
     return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>${o?`de ${e0(o)}`:''}</small></span></button>`};
   const grpC=(ess)=>{const list=CATS.filter(([id])=>isEss(id)===ess&&(num(C().orc[id])||s.by[id]||s.wby[id])).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0));
@@ -434,6 +444,12 @@ function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].in
   if(done)return `<div class="nudge"><p>💪 Hoje resististe ao delivery. ${n>1?`Este mês já foram <b>${n} vezes</b>, cerca de <b>${e0(n*DELIV)}</b> que ficam contigo.`:'São ~25 € que ficam contigo.'}</p></div>`;
   return `<div class="nudge"><p>🍕 <b>Noite de ${dia}.</b> Antes de abrires o Uber Eats: um pedido custa ~${e0(DELIV)}${rest<=0?', e hoje já não tens margem':DELIV>=rest?`, mais do que os ${e0(rest)} que tens hoje`:`, ${Math.round(DELIV/rest*100)}% do que tens hoje`}. ${stk?`Levas <b>${stk} ${stk===1?'fim de semana':'fins de semana'}</b> sem delivery.`:'Faz o jantar em casa e começa uma sequência.'}</p><button type="button" data-resist="1">Hoje não peço 💪</button></div>`}
 
+// ---------- salário do mês ----------
+function openSal(k){const [y,m]=k.split('-').map(Number),M=ST.m[k];
+  sheet(`<div class="lab" style="text-align:center">Salário de ${MN[m-1]}</div>
+    <div class="amt"><input id="sV" inputmode="decimal" placeholder="${salRef()}" value="${M&&M.sal!=null?String(num(M.sal)).replace('.',','):''}" aria-label="Salário"><span>€</span></div>
+    <p class="note">O teu salário de referência é <b>${e0(salRef())}</b> (muda-o no Orçamento). Se receberes <b>mais</b>, a diferença vai direta para a poupança e o teu dia a dia não muda. Se receberes <b>menos</b>, o plafond do mês desce na mesma medida.</p>
+    <div class="bts">${M&&M.sal!=null?'<button type="button" class="del" data-salclr="'+k+'">Limpar</button>':''}<button type="button" class="or" data-salsave="${k}">Guardar</button></div>`);setTimeout(()=>$('sV').focus(),380)}
 // ---------- exportar ----------
 function exportCSV(){const rows=[['Data','Tipo','Descrição','Categoria','Essencial','Sai de','Valor (€)']];
   for(const k of Object.keys(ST.m).sort()){const M=ST.m[k];for(const x of (M.g||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)))rows.push([x.d,'Gasto',x.n||'',CN[x.c]?CN[x.c][1]:x.c,xEss(x)?'Sim':'Não',x.p?(PL().find(p=>p.id===x.p)||{n:'Plano'}).n:'Dia a dia',String(num(x.v)).replace('.',',')]);
@@ -572,7 +588,7 @@ function renderPlano(){
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${L>=ess?'var(--ink)':'var(--or)'}">${e0(L)}</b></div>
     <div class="g" style="font-size:13.5px;margin-top:2px">≈ ${e0(L/30.4)} por dia${L<ess?` · <span style="color:var(--or)">não chega para o supermercado e o combustível (${e0(ess)})</span>`:''}</div>
     ${Math.abs(cat-L)>5?`<p class="note" style="margin-top:12px">Os orçamentos por categoria somam ${e0(cat)}: ${cat>L?`mais ${e0(cat-L)} do que tens. Baixa algumas categorias ou a poupança.`:`sobram ${e0(L-cat)} sem categoria.`}</p>`:''}`;
-  $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário (líquido)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
+  $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário de referência (o mais baixo habitual)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
     <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${num(C().inc.renda)}"></div>
     <div class="g" style="font-size:13px;padding:4px 0 10px">O prémio e os freelances registam-se como entradas extra no mês em que chegam.</div>`;
   $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}<small><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}">${isEss(id)?'Essencial':'Dispensável'}</button>${has26()?` · 2026: ${e0(avg26(id))}/mês`:''}</small></span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orcT())}</b></div><div style="height:10px"></div>`;
@@ -657,7 +673,7 @@ $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()})
 // ---------- eventos ----------
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(t.id==='fab'){openGasto(null,'g');return}
-  if(t.id==='addIn'){openGasto(null,'e');return}
+  if(t.id==='addIn'||t.id==='addIn2'){openGasto(null,'e');return}
   if(d.metarenda){C().meta=num(C().inc.renda);keep();saveCfg();renderAll();toast('Desafio da renda ligado 🏠');return}
   if(d.plfund){C().plFund=d.plfund;keep();saveCfg();renderAll();return}
   if(d.resist){const M=mo(CK());(M.r=M.r||[]).includes(TODAY)||M.r.push(TODAY);keep();saveMonth(CK());renderAll();toast('Boa! ~25 € que ficam contigo ⭐');return}
@@ -682,6 +698,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.saveplan){savePlan(false);return}
   if(d.doneplan){savePlan(true);return}
   if(d.fecho){openFecho(d.fecho);return}
+  if(d.sal){openSal(d.sal);return}
+  if(d.salsave){const v=num($('sV').value);if(!v){$('sV').focus();return}const k=d.salsave;mo(k).sal=v;keep();saveMonth(k);closeSheets();renderAll();const dlt=v-salRef();toast(dlt>0?`+${e0(dlt)} vão para a poupança`:dlt<0?`Plafond do mês desce ${e0(-dlt)}`:'Salário registado');return}
+  if(d.salclr){const M=mo(d.salclr);delete M.sal;keep();saveMonth(d.salclr);closeSheets();renderAll();return}
+  if(d.more){const el=$('moreBox');el.hidden=!el.hidden;t.textContent=el.hidden?'Ver detalhes do mês':'Esconder detalhes';return}
   if(d.close0){closeDay(d.close0,true);return}
   if(d.close1){closeDay(d.close1,false);return}
   if(d.reopenday){const M=mo(d.reopenday.slice(0,7));M.z=(M.z||[]).filter(x=>x!==d.reopenday);keep();saveMonth(d.reopenday.slice(0,7));renderAll();openFecho(d.reopenday);return}

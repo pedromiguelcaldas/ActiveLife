@@ -42,7 +42,7 @@ const num = v => Number(v) || 0;
 // limite do mês = entradas fixas − fixos − reserva anual − planos − poupança (poupar primeiro)
 const mDiff = (a, b) => { const [y1, m1] = a.split("-").map(Number), [y2, m2] = b.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1); };
 const orc = cfg ? Math.max(0,
-  num((cfg.inc || {}).sal) + num((cfg.inc || {}).renda)
+  Math.min(num((cfg.inc || {}).sal), M.sal != null ? num(M.sal) : Infinity) + num((cfg.inc || {}).renda)
   - (cfg.fixM || []).reduce((a, f) => a + num(f.v) / (num(f.f) || 1), 0)
   - (cfg.fixA || []).reduce((a, f) => a + num(f.v), 0) / 12
   - (cfg.plFund === "extra" ? [] : (cfg.planos || [])).filter(p => !p.feito).reduce((a, p) => a + num(p.v) / Math.max(1, mDiff(MK, p.k) + 1), 0)

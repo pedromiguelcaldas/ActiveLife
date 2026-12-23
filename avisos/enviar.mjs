@@ -42,7 +42,7 @@ if(modo==='noite'&&[5,6,0].includes(wd)){try{
   const c=g['gastos:cfg'],M=g['gastos:'+MK]||{g:[]},n=v=>Number(v)||0;
   if(c&&!(M.r||[]).includes(hoje)){
     const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
-    const L=Math.max(0,n(c.inc&&c.inc.sal)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k)+1),0)-n(c.meta));
+    const L=Math.max(0,Math.min(n(c.inc&&c.inc.sal),M.sal!=null?n(M.sal):Infinity)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k)+1),0)-n(c.meta));
     const D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
     const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===hoje).reduce((a,x)=>a+n(x.v),0);
     const resto=Math.round(L/dim*D-antes-hj),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
@@ -56,7 +56,7 @@ if(modo==='fecho'||modo==='ontem'){try{
   const c=g['gastos:cfg'],M=g['gastos:'+MK]||{g:[]},n=v=>Number(v)||0;
   if(c&&!(M.z||[]).includes(dia)){
     const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
-    const L=Math.max(0,n(c.inc&&c.inc.sal)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k||MK)+1),0)-n(c.meta));
+    const L=Math.max(0,Math.min(n(c.inc&&c.inc.sal),M.sal!=null?n(M.sal):Infinity)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k||MK)+1),0)-n(c.meta));
     const D=+dia.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
     const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===dia).reduce((a,x)=>a+n(x.v),0),resto=Math.round(L/dim*D-antes-hj);
     msgs.push(modo==='fecho'
