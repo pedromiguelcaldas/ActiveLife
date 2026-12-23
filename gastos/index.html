@@ -129,6 +129,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .ms b{color:var(--ink);font-weight:600}
 .alc{display:flex;align-items:center;gap:12px;font-size:14px}
 .alc .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
+/* calendário */
+.today{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.today .v{font-size:34px;font-weight:400;letter-spacing:-.04em;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center}
+.cal .h{font-size:10.5px;color:var(--mute);text-transform:uppercase;font-weight:600;padding-bottom:2px}
+.cal .d{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--bg);font-size:11px;color:var(--mute);line-height:1.1}
+.cal .d b{font-size:16px;line-height:1}
+.cal .d.star b{color:#f5a400}
+.cal .d.zero{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.cal .d.miss b{color:var(--or);font-size:13px}
+.cal .d.fut{opacity:.45}
+.cal .d.now{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.cal .d.x{background:none}
+.calsum{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.calsum b{color:var(--ink)}
 /* planos */
 .pln{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%}
 .pln:first-child{border-top:0}
@@ -190,7 +205,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <main class="wrap">
 <section class="view stack" id="v-mes">
   <div class="hero" id="hero"></div>
+  <div class="card" id="todayCard"></div>
   <div class="game" id="game"></div>
+  <div class="card" id="calCard"></div>
   <div class="card alc" id="alCard" hidden></div>
   <div class="sh"><h2>Por categoria</h2><span class="g" style="font-size:13px" id="catSum"></span></div>
   <div class="card" id="cats" style="padding:4px 16px"></div>
@@ -302,6 +319,8 @@ const fixAT=()=>C().fixA.reduce((a,f)=>a+num(f.v),0);
 const reserva=()=>fixAT()/12;
 const incBase=()=>num(C().inc.sal)+num(C().inc.renda);
 const orcT=()=>Object.values(C().orc).reduce((a,v)=>a+num(v),0);
+// limite do mês para o dia a dia: primeiro a poupança, depois o resto
+const limitOf=s=>Math.max(0,incBase()-fixMT()-reserva()-contrib()-num(C().meta));
 function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={};let vt=0,pt=0;
   for(const x of M.g){if(x.p){pt+=num(x.v);continue}by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v)}
   const ext=M.e.reduce((a,x)=>a+num(x.v),0);
@@ -310,18 +329,19 @@ function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={};let vt=0,p
 
 // ---------- MÊS ----------
 function renderMes(){
-  const k=CK(),M=mo(k),s=monthStats(k),orc=orcT(),left=orc-s.vt,pc=orc?s.vt/orc:0;
+  const k=CK(),M=mo(k),s=monthStats(k),orc=limitOf(s),left=orc-s.vt,pc=orc?s.vt/orc:(s.vt?1.01:0);
   const isNow=cur.y===now.getFullYear()&&cur.m===now.getMonth(),dim=new Date(cur.y,cur.m+1,0).getDate(),dl=isNow?dim-now.getDate()+1:0;
-  const save=s.inc-s.fix-Math.max(s.vt,orc)-reserva()-contrib();
-  $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7">${left>=0?'Ainda podes gastar':'Passaste o orçamento em'}</div>
+  const extra=Math.max(0,left)*(k<curK()?1:0);
+  $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7">${left>=0?'Ainda podes gastar':'Passaste o limite em'}</div>
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
-    <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} no dia a dia${isNow&&left>0?` · ~${e0(left/dl)} por dia até ao fim do mês`:''}</div>
+    <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow&&left>0?` · ~${e0(left/dl)} por dia`:''}</div>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
-    <div class="row3"><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Entradas</span><b>${e0(s.inc)}</b></div><div><span>Poupança prevista</span><b style="color:${save>=C().meta?'#7fe0a8':save>=0?'inherit':'var(--or)'}">${e0(save)}</b></div></div>`;
+    <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+s.ext+extra)}</b></div><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Planos</span><b>${e0(contrib())}</b></div></div>`;
+  renderToday(k,s,orc,dim,isNow);
   const rows=CATS.filter(([id])=>num(C().orc[id])||s.by[id]).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0)).map(([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0);
     return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>de ${e0(o)}</small></span></button>`});
   $('cats').innerHTML=rows.join('')||'<p class="empty">Ainda sem orçamento.</p>';
-  renderGame(k,s,orc,dim,isNow);
+  renderGame(k,s,orc,dim,isNow);renderCal(k,orc,dim,isNow);
   const al=ST.al&&ST.al.m===k?ST.al:null;$('alCard').hidden=!al;
   if(al)$('alCard').innerHTML=`<span class="dot">🛒</span><span style="flex:1">A ActiveLife prevê <b>${e0(al.mes)}</b> de supermercado este mês<br><span class="g" style="font-size:12.5px">Registado até agora: ${e0(s.by.super||0)} · próxima compra ~${e0(al.semana)}</span></span>`;
   $('catSum').textContent=`${Math.round(pc*100)}% do orçamento`;
@@ -351,6 +371,23 @@ function renderGame(k,s,orc,dim,isNow){
     <div class="ms">${ms.map(m=>`<span>${pc>=m?'<b>✓ ':''}${e0(goal*m)}${pc>=m?'</b>':''}</span>`).join('')}</div>
     <div class="d" style="margin-top:6px">${next?`Próxima meta: ${e0(goal*next)} · faltam ${e0(goal*next-ys.t)}`:'🎉 Meta do ano cumprida'}</div></div>`;
 }
+
+// ---------- hoje e calendário ----------
+function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p)continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
+function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidden=true;return}el.hidden=false;
+  const pdx=perDay(k),d=now.getDate();let before=0;for(let i=1;i<d;i++)before+=pdx[i]||0;
+  const can=Math.max(0,(L-before)/(dim-d+1)),hoje=pdx[d]||0,rest=can-hoje;
+  el.innerHTML=`<div class="today"><div><div class="lab">Hoje podes gastar</div><div class="v" style="margin-top:4px;color:${rest<0?'var(--or)':'inherit'}">${e0(Math.max(0,rest))}</div><div class="g" style="font-size:13px;margin-top:4px">${hoje?`Já gastaste ${eur(hoje)} hoje, de ${e0(can)}`:`De ${e0(can)} · os dias sem gastos fazem subir este valor`}</div></div><div style="font-size:44px;line-height:1">${hoje===0?'⭐':rest>=0?'👍':'⚠️'}</div></div>`}
+function renderCal(k,L,dim,isNow){
+  const [y,m]=k.split('-').map(Number),pdx=perDay(k),first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
+  let acc=0,stars=0,zeros=0,cells=['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(first);
+  for(let d=1;d<=dim;d++){const v=pdx[d]||0;acc+=v;const fut=d>today,ok=acc<=L*d/dim+0.01;
+    if(!fut){if(ok)stars++;if(!v)zeros++}
+    const cls=fut?'fut':ok?(v?'star':'star zero'):'miss';
+    cells+=`<div class="d ${cls}${isNow&&d===today?' now':''}" title="${d}: ${eur(v)}"><b>${fut?'':ok?'★':'✕'}</b>${d}</div>`}
+  $('calCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">As tuas estrelas</b><span class="g" style="font-size:12.5px">★ = dentro do limite até esse dia</span></div>
+    <div class="cal">${cells}</div>
+    <div class="calsum"><span><b>${stars}</b> ★ em ${today} ${today===1?'dia':'dias'}</span><span><b>${zeros}</b> dias sem gastos</span>${today?`<span>Média: <b>${e0((acc&&today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b>/dia</span>`:''}</div>`}
 
 // ---------- PLANOS ----------
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
@@ -413,15 +450,17 @@ function renderAno(){
 
 // ---------- PLANO ----------
 function renderPlano(){
-  const inc=incBase(),fx=fixMT(),rs=reserva(),orc=orcT(),pc=contrib(),save=inc-fx-rs-orc-pc;
-  $('plTop').innerHTML=`<div class="lab">O teu mês ideal</div>
-    <div class="kv" style="margin-top:10px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Dia a dia</span><b>${e0(orc)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>Para os planos</span><b>${e0(pc)}</b></div></div>
-    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Sobra para poupar</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${save>=num(C().meta)?'var(--ok)':'var(--or)'}">${e0(save)}</b></div>
-    <div class="pl" style="border-top:1px solid var(--line);margin-top:10px"><span class="nm">Meta de poupança por mês<small>${save>=num(C().meta)?'O plano chega para a meta.':'Falta '+e0(num(C().meta)-save)+': baixa algum orçamento.'}</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${num(C().meta)}"></div>`;
+  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contrib(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),cat=orcT(),ess=num(C().orc.super)+num(C().orc.carro);
+  $('plTop').innerHTML=`<div class="lab">Poupar primeiro</div>
+    <div class="pl" style="border-top:0"><span class="nm" style="font-size:17px">Pôr de lado todos os meses<small>Sai logo no dia em que recebes.</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
+    <div class="kv" style="margin-top:8px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>Para os planos</span><b>${e0(pc)}</b></div></div>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${L>=ess?'var(--ink)':'var(--or)'}">${e0(L)}</b></div>
+    <div class="g" style="font-size:13.5px;margin-top:2px">≈ ${e0(L/30.4)} por dia${L<ess?` · <span style="color:var(--or)">não chega para o supermercado e o combustível (${e0(ess)})</span>`:''}</div>
+    ${Math.abs(cat-L)>5?`<p class="note" style="margin-top:12px">Os orçamentos por categoria somam ${e0(cat)}: ${cat>L?`mais ${e0(cat-L)} do que tens. Baixa algumas categorias ou a poupança.`:`sobram ${e0(L-cat)} sem categoria.`}</p>`:''}`;
   $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário (líquido)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
     <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${num(C().inc.renda)}"></div>
     <div class="g" style="font-size:13px;padding:4px 0 10px">O prémio e os freelances registam-se como entradas extra no mês em que chegam.</div>`;
-  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}${has26()?`<small>2026: ${e0(avg26(id))}/mês</small>`:''}</span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orc)}</b></div><div style="height:10px"></div>`;
+  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}${has26()?`<small>2026: ${e0(avg26(id))}/mês</small>`:''}</span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orcT())}</b></div><div style="height:10px"></div>`;
   $('pl26').hidden=!(ST.notas&&ST.notas.length);$('pl26').innerHTML=ST.notas&&ST.notas.length?`<b style="font-size:15px">O que aprendi com 2026</b>${ST.notas.map(t=>`<p class="note">${esc(t)}</p>`).join('')}`:'';
 }
 
