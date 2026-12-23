@@ -158,6 +158,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .mhb{flex:1;min-width:0;display:flex;flex-direction:column}
 .mht{display:flex;justify-content:space-between;gap:8px;font-size:15px}.mht b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mht>span{white-space:nowrap}
 .mhs{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute)}.mhs>span:last-child{white-space:nowrap}
+.fx2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.fx2 .tx{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column}.fx2 .tx b{font-weight:500;font-size:15px}.fx2 .tx span{font-size:12.5px;color:var(--mute);margin-top:2px}
+.fxr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fx2 .v{font-weight:500;white-space:nowrap}.fx2 .v small{font-size:11px;color:var(--mute);font-weight:400}
+.fxreal{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--bg);color:var(--or)}.fxreal.on{color:var(--ink)}
 .wbox{background:var(--card);border-radius:20px;padding:6px 16px 8px;margin-top:10px}
 .wbox .wh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 6px;font-weight:600;font-size:15px}.wbox .wh b{font-size:19px;font-weight:500;letter-spacing:-.02em}
 .wbox.wsav{padding:6px 16px 8px}.wbox.wout .wh b{color:#e5484d}
@@ -360,8 +364,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </section>
 
 <section class="view stack" id="v-fixos" hidden>
-  <p class="note">Marca cada fixo quando sair da conta. Os valores repetem-se todos os meses; muda-os aqui se mudarem.</p>
-  <div class="sh"><h2>Todos os meses</h2><button class="lk" data-newfix="m">+ Adicionar</button></div>
+  <div class="sh"><h2>Saídas fixas</h2><button class="lk" data-newfix="m">+ Adicionar</button></div>
   <div class="card" id="fixM" style="padding:4px 16px"></div>
   <div class="card" id="fixA" hidden></div>
 </section>
@@ -480,7 +483,7 @@ function suggestDist(amt){let rest=amt;const sav=Math.round(amt*xPct()/100);rest
 // o que sobra do dia a dia num mês fechado vai para os mealheiros
 function processSobras(){if(!fundX()||!C())return;const S=C().sobras=C().sobras||{},nowK=curK();let msg=[];
   for(const k of Object.keys(ST.m).sort()){if(k>=nowK||S[k]!=null)continue;const M=ST.m[k];if(!M||!(M.g||[]).length)continue;
-    const s=monthStats(k),left=Math.floor(limitOf(s)-s.vt);S[k]=Math.max(0,left);if(left<1)continue;
+    const s=monthStats(k),left=Math.floor(limitOf(s)-s.vt+fxDiff(k));S[k]=Math.max(0,left);if(left<1)continue;
     const [y,m]=k.split('-').map(Number),sg=suggestDist(left);ALC().push({id:uid(),src:'sobra',k,d:`${k}-${new Date(y,m,0).getDate()}`,sav:sg.sav,to:sg.to});
     msg.push(`${MN[m-1]}: sobraram ${e0(left)}`)}
   if(Object.keys(S).length){keep();saveCfg()}
@@ -541,7 +544,7 @@ function renderMes(){
     <div class="sub">${isNow&&left>0?`≈ <b>${e0(left/dl)}</b> por dia nos ${dl} ${dl===1?'dia que falta':'dias que faltam'}`:isNow?'Até ao fim do mês, cada gasto aumenta este valor':k<curK()?'Mês fechado':'Mês por começar'}</div>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
     ${MDh.sup?`<div class="suprow"><span>${ico('super',15)} Supermercado, à parte</span><span><b>${e0(Math.max(0,supLeft))}</b> de ${e0(MDh.sup)}${supLeft<0?` <em>(+${e0(-supLeft)})</em>`:''}</span></div>`:''}
-    <div class="row3"><div><span>Entradas</span><b>${e0(salOf(k)+num(C().inc.renda))}</b></div><div><span>Saídas fixas</span><b>${e0(s.fix+reserva())}</b></div><div><span>Vais poupar</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?savX(k):s.ext)+extra)}</b></div></div>`;
+    <div class="row3"><div><span>Entradas</span><b>${e0(salOf(k)+num(C().inc.renda))}</b></div><div><span>Saídas fixas</span><b>${e0(s.fix)}</b></div><div><span>Vais poupar</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?savX(k):s.ext)+extra)}</b></div></div>`;
   renderToday(k,s,orc,dim,isNow);
   {const d0=now.getDate(),pk=(()=>{const dt=new Date(cur.y,cur.m-1,1);return mk(dt.getFullYear(),dt.getMonth())})();
    const sk=isNow&&d0>=dim-6?k:isNow&&d0<=5?pk:null,M2=sk&&ST.m[sk],ask=sk&&!(M2&&M2.sal!=null)&&salRef();$('salCard').hidden=!ask;
@@ -900,11 +903,22 @@ function buyPlan(){const p=PL().find(z=>z.id===edp.id);const v=num($('bV').value
 function delPlan(){const id=edp.id;C().planos=PL().filter(z=>z.id!==id);for(const k of Object.keys(ST.m)){const M=ST.m[k],n=M.g.length;M.g=M.g.filter(x=>x.p!==id);if(M.g.length!==n)saveMonth(k)}keep();saveCfg();closeSheets();renderAll()}
 
 // ---------- FIXOS ----------
+const isVar=f=>f.var!=null?!!f.var:/luz|g[áa]s|[áa]gua|psic|activeflow|electric|eletric/i.test(f.n||'');
+const fxReal=(k,f)=>{const M=ST.m[k];return M&&M.fxv&&M.fxv[f.id]!=null?num(M.fxv[f.id]):null};
+const fxDiff=k=>C().fixM.filter(isVar).reduce((a,f)=>{const r=fxReal(k,f);return r==null?a:a+(num(f.v)-r)},0);
+function openFxReal(id){const f=C().fixM.find(z=>z.id===id),k=CK(),r=fxReal(k,f);edf={kind:'m',id};
+  sheet(`<div class="shead"><div><span class="lab">${MN[cur.m]}</span><h3>Quanto pagaste de ${esc(f.n.toLowerCase())}?</h3></div></div>
+    <div class="amtl"><input id="sV" inputmode="decimal" placeholder="${String(num(f.v)).replace('.',',')}" value="${r!=null?String(r).replace('.',','):''}" aria-label="Valor pago"><span>€</span><i class="meas" id="sM"></i></div>
+    <p class="note">O previsto é ${eur(num(f.v))}${num(f.f)>1?` a cada ${num(f.f)} meses`:''}. Se pagares menos, a diferença vai para os mealheiros no fim do mês.</p>
+    <div class="bts">${r!=null?'<button type="button" class="del" data-fxclr="1">Limpar</button>':''}<button type="button" class="or" data-fxsave="1">Guardar</button></div>`);
+  const fit=()=>{$('sM').textContent=$('sV').value||$('sV').placeholder;$('sV').style.width=($('sM').offsetWidth+4)+'px'};$('sV').addEventListener('input',fit);fit();setTimeout(()=>$('sV').focus(),380)}
 function renderFixos(){
   const k=CK(),M=mo(k),grp=(arr,fn)=>{const G={};arr.forEach(f=>{(G[f.g||'Outros']=G[f.g||'Outros']||[]).push(f)});return Object.entries(G).map(([g,fs])=>`<div class="day" style="margin-top:10px">${esc(g)}</div>${fs.map(fn).join('')}`).join('')};
-  const paid=C().fixM.filter(f=>M.fx[f.id]).reduce((a,f)=>a+num(f.v),0);
-  $('fixM').innerHTML=grp(C().fixM,f=>`<div class="fx"><button class="chk ${M.fx[f.id]?'on':''}" data-pay="${f.id}" aria-pressed="${!!M.fx[f.id]}" aria-label="Pago: ${esc(f.n)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${M.fx[f.id]?'Pago em '+MS[cur.m]:num(f.f)>1?'A cada '+num(f.f)+' meses · '+eur(num(f.v)/num(f.f))+'/mês':'Por pagar'}</span></button><span class="v">${eur(num(f.v))}</span></div>`)+
-    `<div class="tot"><span>Total por mês</span><b>${e0(fixMT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">${e0(paid)} já pagos em ${MN[cur.m].toLowerCase()}</div>`;
+  const dif=fxDiff(k),freq=f=>num(f.f)>1?`a cada ${num(f.f)} meses · ${eur(num(f.v))}`:'todos os meses';
+  $('fixM').innerHTML=`<div class="wh" style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px"><span style="font-weight:600">Total por mês</span><b style="font-size:26px;font-weight:400;letter-spacing:-.03em">${e0(fixMT())}</b></div>
+    ${dif?`<div class="g" style="font-size:13px;padding-bottom:6px;color:${dif>0?'var(--ok)':'var(--or)'}">${dif>0?`Este mês pagaste ${e0(dif)} a menos nos variáveis: vão para os mealheiros.`:`Este mês pagaste ${e0(-dif)} a mais nos variáveis.`}</div>`:''}`+
+    grp(C().fixM,f=>{const v=isVar(f),r=fxReal(k,f);return `<div class="fx2"><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${freq(f)}${v?' · varia':''}</span></button>
+      <div class="fxr">${v?`<button type="button" class="fxreal ${r!=null?'on':''}" data-fxreal="${f.id}">${r!=null?`${eur(r)} ${ico('pen',14)}`:'Quanto pagaste?'}</button>`:''}<span class="v">${eur(num(f.v)/(num(f.f)||1))}${num(f.f)>1?'<small>/mês</small>':''}</span></div></div>`});
   $('fixA').innerHTML=grp(C().fixA,f=>`<div class="fx"><button class="tx" data-editfix="a:${f.id}"><b>${esc(f.n)}</b><span>${num(f.v)?'Em '+MN[f.m-1].toLowerCase():'Põe o valor quando souberes'}</span></button><span class="v ${num(f.v)?'':'g'}">${num(f.v)?eur(num(f.v)):'—'}</span></div>`)+
     `<div class="tot"><span>Total por ano</span><b>${e0(fixAT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">Guarda ${e0(reserva())} por mês para estas despesas.</div>`;
 }
@@ -1034,18 +1048,19 @@ function delX(){const arr=ed.t==='e'?'e':'g';if(arr==='e'&&C().alloc){C().alloc=
 
 // editar fixos
 let edf=null;
-function openFix(kind,id){const L=kind==='m'?C().fixM:C().fixA,f=id?L.find(z=>z.id===id):null;edf={kind,id};
-  const gs=['Casa Barcelona','Casa Lisboa','Carro','Outros'];
+function openFix(kind,id){const L=kind==='m'?C().fixM:C().fixA,f=id?L.find(z=>z.id===id):null;edf={kind,id,var:f?(isVar(f)?1:0):0};
+  const gs=[...new Set([...L.map(z=>z.g).filter(Boolean),'Portugal','Barcelona','Carro','Outros'])];
   sheet(`<div class="lab">${f?'Editar':'Novo'} fixo ${kind==='m'?'mensal':'anual'}</div>
     <div class="fld"><label for="xN">Nome</label><input id="xN" value="${esc(f?f.n:'')}" placeholder="Ex.: Seguro do carro"></div>
-    <div class="fld"><label for="xV">Valor (€)</label><input id="xV" inputmode="decimal" value="${f?String(num(f.v)).replace('.',','):''}"></div>
+    <div class="fld"><label for="xV">Valor previsto (€)</label><input id="xV" inputmode="decimal" value="${f?String(num(f.v)).replace('.',','):''}"></div>
     ${kind==='m'?`<div class="fld"><label for="xF">Frequência</label><select id="xF"><option value="1"${!f||num(f.f)<2?' selected':''}>Todos os meses</option><option value="2"${f&&num(f.f)===2?' selected':''}>A cada 2 meses</option><option value="3"${f&&num(f.f)===3?' selected':''}>A cada 3 meses</option></select></div>`:''}
     ${kind==='a'?`<div class="fld"><label for="xM">Mês em que paga</label><select id="xM">${MN.map((n,i)=>`<option value="${i+1}"${f&&f.m===i+1?' selected':''}>${n}</option>`).join('')}</select></div>`:''}
+    ${kind==='m'?`<div class="fld"><label>O valor muda de mês para mês?</label><div class="chips"><button type="button" data-fxvar="1" aria-pressed="${f?isVar(f):false}">Sim, varia</button><button type="button" data-fxvar="0" aria-pressed="${f?!isVar(f):true}">Não, é sempre igual</button></div></div>`:''}
     <div class="fld"><label for="xG">Grupo</label><select id="xG">${gs.map(g=>`<option${f&&f.g===g?' selected':''}>${g}</option>`).join('')}</select></div>
     <div class="bts">${f?'<button type="button" class="del" data-delfix="1">Apagar</button>':''}<button type="button" class="or" data-savefix="1">Guardar</button></div>`)}
 function saveFix(){const L=edf.kind==='m'?C().fixM:C().fixA,n=$('xN').value.trim();if(!n){$('xN').focus();return}
   let f=edf.id&&L.find(z=>z.id===edf.id);if(!f){f={id:uid()};L.push(f)}
-  f.n=n;f.v=num($('xV').value);f.g=$('xG').value;if(edf.kind==='a')f.m=+$('xM').value;else f.f=+$('xF').value;
+  f.n=n;f.v=num($('xV').value);f.g=$('xG').value;if(edf.kind==='a')f.m=+$('xM').value;else{f.f=+$('xF').value;f.var=edf.var}
   keep();saveCfg();closeSheets();renderAll();if(edf.kind==='a'&&window._fromAnual)setTimeout(openAnual,400)}
 function delFix(){const k=edf.kind==='m'?'fixM':'fixA';C()[k]=C()[k].filter(z=>z.id!==edf.id);keep();saveCfg();closeSheets();renderAll();if(edf.kind==='a'&&window._fromAnual)setTimeout(openAnual,400)}
 
@@ -1092,6 +1107,10 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.dpcl
   if(d.closesheet){window._fromAnual=0;closeSheets();return}
   if(d.newplan){editPlan(null);return}
   if(d.anual){openAnual();return}
+  if(d.fxreal){openFxReal(d.fxreal);return}
+  if(d.fxsave){const v=num($('sV').value);if(!$('sV').value.trim()){$('sV').focus();return}const M=mo(CK());(M.fxv=M.fxv||{})[edf.id]=v;keep();saveMonth(CK());closeSheets();renderAll();toast('Valor guardado');return}
+  if(d.fxclr){const M=mo(CK());if(M.fxv)delete M.fxv[edf.id];keep();saveMonth(CK());closeSheets();renderAll();return}
+  if(d.fxvar!==undefined){edf.var=+d.fxvar;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.editplan){editPlan(edp.id);return}
   if(d.plan){openPlan(d.plan);return}
   if(d.pcat){edp.cat=d.pcat;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
