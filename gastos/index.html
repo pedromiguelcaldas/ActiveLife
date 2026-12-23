@@ -229,6 +229,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="hero" id="hero"></div>
   <div class="card" id="salCard" hidden></div>
   <div class="card" id="todayCard"></div>
+  <div class="card" id="supCard" hidden></div>
   <div class="game" id="game"></div>
   <div class="card" id="calCard"></div>
   <div id="moreBox" class="stack" hidden>
@@ -384,7 +385,7 @@ function renderMes(){
   const extra=Math.max(0,left)*(k<curK()?1:0);
   $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7">${left>=0?'Ainda podes gastar':'Passaste o limite em'}</div>
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
-    <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow?` · ${e0(orc/dim)} por dia`:''}</div>
+    <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow?` · ${e0(model(k).base)}/dia fora o supermercado`:''}</div>
     <button type="button" data-where="1" class="wherebtn">Onde gastei os ${e0(s.vt)} <span>›</span></button>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
     <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?0:s.ext)+extra)}</b></div><button type="button" data-sal="${k}" style="all:unset;cursor:pointer"><span>Salário ✎</span><b>${e0(salOf(k))}${ST.m[k]&&ST.m[k].sal!=null?'':'<small style="opacity:.6;font-size:11px"> previsto</small>'}</b></button><div><span>Fixos</span><b>${e0(s.fix)}</b></div></div>${chalHTML(k)}`;
@@ -414,15 +415,14 @@ function renderMes(){
 }
 
 // ---------- jogo: ritmo, sequência e poupança do ano ----------
-function dayPace(k,orc,dim){const M=ST.m[k]||{g:[]},per={};for(const x of M.g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);per[d]=(per[d]||0)+num(x.v)}
-  const out=[];let acc=0;for(let d=1;d<=dim;d++){acc+=per[d]||0;out.push(acc<=orc*d/dim+0.01)}return out}
+function dayPace(k,orc,dim){const M=model(k),out=[];for(let d=1;d<=M.dim;d++)out.push(M.cum[d]<=M.allow[d]+0.01);return out}
 function yearSaved(y){const nowK=curK();let t=0,n=0;for(let i=0;i<12;i++){const k=mk(y,i);if(k>nowK)break;if(!(ST.m[k]&&(ST.m[k].g.length||ST.m[k].e.length)))continue;const s=monthStats(k);t+=s.inc-s.tot-reserva();n++}return {t,n}}
 function renderGame(k,s,orc,dim,isNow){
   const today=isNow?now.getDate():dim,pace=dayPace(k,orc,dim);let st=0;for(let d=today-1;d>=0&&pace[d];d--)st++;
-  const allow=orc*today/dim,ok=s.vt<=allow+0.01;
+  const MD=model(k),allow=MD.allow[today]||0,spNS=MD.cum[today]||0,ok=spNS<=allow+0.01;
   const ys=yearSaved(cur.y),goal=num(C().meta)*12,pc=goal?Math.max(0,Math.min(1,ys.t/goal)):0;
   const ms=[.25,.5,.75,1],next=ms.find(m=>pc<m);
-  $('game').innerHTML=`<div><div class="k">Ritmo</div><div class="v"><span class="pace ${ok?'':'bad'}"><i></i>${ok?'No ritmo':'Acima'}</span></div><div class="d">${ok?`Podias ter gasto ${e0(allow)} até hoje`:`${e0(s.vt-allow)} acima do previsto`}</div></div>
+  $('game').innerHTML=`<div><div class="k">Ritmo</div><div class="v"><span class="pace ${ok?'':'bad'}"><i></i>${ok?'No ritmo':'Acima'}</span></div><div class="d">${ok?`Podias ter gasto ${e0(allow)} até hoje, fora o supermercado`:`${e0(spNS-allow)} acima do previsto`}</div></div>
     <div><div class="k">Sequência</div><div class="v">${st} ${st===1?'dia':'dias'}</div><div class="d">${st>=7?'🔥 Continua assim':'seguidos dentro do ritmo'}</div></div>
     <div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="k">Poupado em ${cur.y}</span><b style="font-size:20px;font-weight:500;letter-spacing:-.02em">${e0(ys.t)} <span class="g" style="font-size:13px;font-weight:400">de ${e0(goal)}</span></b></div>
     <div class="goalbar"><i style="width:${pc*100}%"></i>${ms.slice(0,3).map(m=>`<em style="left:${m*100}%"></em>`).join('')}</div>
@@ -476,11 +476,11 @@ function exportCSV(){const rows=[['Data','Tipo','Descrição','Categoria','Essen
 const isClosed=ds=>((ST.m[ds.slice(0,7)]||{}).z||[]).includes(ds);
 const dayG=ds=>((ST.m[ds.slice(0,7)]||{}).g||[]).filter(x=>x.d===ds);
 const yday=()=>{const d=new Date(TODAY+'T12:00');d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)};
-function dayAvail(ds){const k=ds.slice(0,7),[y,m]=k.split('-').map(Number),dim=new Date(y,m,0).getDate(),L=limitOf(monthStats(k)),pdx=perDay(k),d=+ds.slice(8,10);let b4=0;for(let i=1;i<d;i++)b4+=pdx[i]||0;return {can:L/dim*d-b4,spent:pdx[d]||0,base:L/dim}}
+function dayAvail(ds){const k=ds.slice(0,7),MD=model(k),d=+ds.slice(8,10),sp=dayG(ds).filter(x=>!x.p&&!x.w).reduce((a,x)=>a+num(x.v),0);return {can:MD.allow[d]-MD.cum[d-1],spent:MD.ns[d]||0,base:MD.base,sup:MD.sp[d]||0}}
 const DNF=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function openFecho(ds){const dt=new Date(ds+'T12:00'),gs=dayG(ds),cl=isClosed(ds),a=dayAvail(ds),rest=a.can-a.spent;
   sheet(`<div class="lab">Fecho do dia</div><div style="font-size:26px;font-weight:500;letter-spacing:-.03em;margin:2px 0 2px">${ds===TODAY?'Hoje':ds===yday()?'Ontem':DNF[dt.getDay()]}, ${dt.getDate()} de ${MN[dt.getMonth()]}</div>
-    <div class="g" style="font-size:14px">Tinhas ${e0(a.can)} para este dia · ${a.spent?`gastaste ${eur(a.spent)}`:'sem gastos'}${rest>=0?` · <b style="color:var(--ok)">sobram ${e0(rest)}</b>`:` · <b style="color:var(--or)">passaste ${e0(-rest)}</b>`}</div>
+    <div class="g" style="font-size:14px">Tinhas ${e0(a.can)} para este dia · ${a.spent?`gastaste ${eur(a.spent)}`:'sem gastos'}${a.sup?` (+ ${eur(a.sup)} de supermercado, à parte)`:''}${rest>=0?` · <b style="color:var(--ok)">sobram ${e0(rest)}</b>`:` · <b style="color:var(--or)">passaste ${e0(-rest)}</b>`}</div>
     ${gs.length?`<div class="card" style="padding:2px 16px;margin-top:14px">${gs.map(x=>`<button class="ex" data-edd="g:${x.id}:${ds}"><span class="dot">${CN[x.c][2]}</span><span class="tx"><b>${esc(x.n||CN[x.c][1])}</b><span>${esc(CN[x.c][1])} · ${xEss(x)?'essencial':'dispensável'}${x.p?' · ✉️':''}</span></span><span class="v">${eur(num(x.v))}</span></button>`).join('')}</div>`:''}
     ${cl?`<p style="text-align:center;margin:18px 0 4px;font-weight:600">${gs.length?'✓ Dia fechado':'⭐ Dia fechado sem gastos'}</p>`:''}
     <div class="stack" style="margin-top:16px;gap:10px;display:flex;flex-direction:column">
@@ -496,25 +496,41 @@ function fechoBanner(isNow){if(!isNow)return '';const y=yday(),h=now.getHours();
   if(h>=18&&!isClosed(TODAY))return `<button type="button" class="fb" data-fecho="${TODAY}">🌙 Fecha o dia de hoje <span>30 segundos →</span></button>`;return ''}
 
 // ---------- hoje e calendário ----------
-function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
+const supM=()=>num(C().sup!=null?C().sup:C().orc.super);
+const isSup=x=>supM()>0&&x.c==='super';
+function model(k){const [y,m]=k.split('-').map(Number),dim=new Date(y,m,0).getDate(),L=limitOf(monthStats(k)),sup=Math.min(supM(),L),Ld=L-sup,ns={},sp={};
+  for(const x of (ST.m[k]||{g:[]}).g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);if(sup&&x.c==='super')sp[d]=(sp[d]||0)+num(x.v);else ns[d]=(ns[d]||0)+num(x.v)}
+  const segs=[];let a=1;for(let d=1;d<=dim;d++){if(new Date(y,m-1,d).getDay()===0||d===dim){let spent=0;for(let i=a;i<=d;i++)spent+=sp[i]||0;const bud=sup*(d-a+1)/dim;segs.push({a,b:d,bud,spent,delta:bud-spent});a=d+1}}
+  const allow=[0],cum=[0];for(let d=1;d<=dim;d++){allow[d]=Ld*d/dim+segs.filter(g=>g.b<d).reduce((t,g)=>t+g.delta,0);cum[d]=cum[d-1]+(ns[d]||0)}
+  const adj=d=>segs.filter(g=>g.b<d).reduce((t,g)=>t+g.delta,0);
+  return {dim,L,Ld,sup,base:Ld/dim,allow,cum,ns,sp,segs,adj,supSpent:Object.values(sp).reduce((t,v)=>t+v,0)}}
+function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p||x.w||isSup(x))continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
 function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidden=true;return}el.hidden=false;
-  const pdx=perDay(k),d=now.getDate(),b=L/dim;let before=0;for(let i=1;i<d;i++)before+=pdx[i]||0;
-  const avail=b*d-before,acc=avail-b,hoje=pdx[d]||0,rest=avail-hoje;
+  const MD=model(k),d=now.getDate(),b=MD.base,pdx=MD.ns;
+  const avail=MD.allow[d]-MD.cum[d-1],acc=avail-b,hoje=pdx[d]||0,rest=avail-hoje,sb=MD.adj(d);
   let zs=0;for(let i=d-1;i>=1&&!(pdx[i]>0);i--)zs++;
   const wd=now.getDay(),dn=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
   const fut=[1];const toSat=(6-wd+7)%7;if(toSat>1&&d+toSat<=dim)fut.push(toSat);if(d+1>dim)fut.length=0;
-  const prev=fut.map(n=>`<div><span>${n===1?'Amanhã':dn[(wd+n)%7][0].toUpperCase()+dn[(wd+n)%7].slice(1)}</span><b style="color:${rest+b*n<0?'var(--or)':'inherit'}">${rest+b*n<0?'−':''}${e0(Math.abs(rest+b*n))}</b></div>`).join('');
-  const detail=acc>0.5?`${e0(b)} de hoje <b style="color:var(--ok)">+ ${e0(acc)}</b> que juntaste${zs>1?` em ${zs} dias sem gastos`:' nos dias anteriores'}`
-    :acc<-0.5?`${e0(b)} de hoje <b style="color:var(--or)">− ${e0(-acc)}</b> que gastaste a mais antes`:`${e0(b)} por dia · o que não gastas passa para o dia seguinte`;
+  const fv=n=>MD.allow[d+n]-MD.cum[d];
+  const prev=fut.map(n=>`<div><span>${n===1?'Amanhã':dn[(wd+n)%7][0].toUpperCase()+dn[(wd+n)%7].slice(1)}</span><b style="color:${fv(n)<0?'var(--or)':'inherit'}">${fv(n)<0?'−':''}${e0(Math.abs(fv(n)))}</b></div>`).join('');
+  const detail=acc>0.5?`${e0(b)} de hoje <b style="color:var(--ok)">+ ${e0(acc)}</b> que juntaste${zs>1?` em ${zs} dias sem gastos`:''}${sb>0.5?` · ${e0(sb)} vieram do supermercado`:''}`
+    :acc<-0.5?`${e0(b)} de hoje <b style="color:var(--or)">− ${e0(-acc)}</b> ${sb<-0.5?'(o supermercado passou do previsto)':'que gastaste a mais antes'}`:`${e0(b)} por dia · o que não gastas passa para o dia seguinte`;
   el.innerHTML=`<div class="today"><div><div class="lab">Hoje podes gastar</div><div class="v" style="margin-top:4px;color:${rest<0?'var(--or)':'inherit'}">${rest<0?'−':''}${e0(Math.abs(rest))}</div>
     <div class="g" style="font-size:13px;margin-top:6px;line-height:1.4">${detail}${hoje?`<br>Já gastaste ${eur(hoje)} hoje`:''}</div></div>
     <div style="font-size:44px;line-height:1">${rest<0?'⚠️':acc>b*2?'🐷':hoje===0?'⭐':'👍'}</div></div>
     ${prev?`<div class="kv" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div style="grid-column:1/-1;margin-bottom:-4px"><span>Se não gastares mais nada</span></div>${prev}</div>`:''}
-    ${rest<0?`<p class="note" style="margin-top:12px">Voltas ao positivo ${Math.ceil(-rest/b)<=1?'amanhã':`daqui a ${Math.ceil(-rest/b)} dias`} se não gastares nada.</p>`:''}${nudgeHTML(k,rest)}${fechoBanner(isNow)}`}
+    ${rest<0?`<p class="note" style="margin-top:12px">Voltas ao positivo ${Math.ceil(-rest/b)<=1?'amanhã':`daqui a ${Math.ceil(-rest/b)} dias`} se não gastares nada.</p>`:''}${nudgeHTML(k,rest)}${fechoBanner(isNow)}`;
+  renderSup(k,MD,d)}
+function renderSup(k,MD,d){const el=$('supCard');if(!MD.sup){el.hidden=true;return}el.hidden=false;
+  const g=MD.segs.find(x=>d>=x.a&&d<=x.b)||MD.segs[0],pw=g.bud?g.spent/g.bud:0,pm=MD.sup?MD.supSpent/MD.sup:0,left=g.bud-g.spent;
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🛒 Supermercado e casa</b><span class="g" style="font-size:12.5px">${e0(MD.supSpent)} de ${e0(MD.sup)} no mês</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span style="font-size:13.5px">Esta semana</span><b style="font-size:20px;font-weight:500;color:${left<0?'var(--or)':'inherit'}">${e0(g.spent)} <span class="g" style="font-size:13px;font-weight:400">de ${e0(g.bud)}</span></b></div>
+    <div class="bar" style="margin-top:6px"><i class="${pw>1?'over':''}" style="width:${Math.min(100,pw*100)}%"></i></div>
+    <p class="g" style="font-size:12.5px;margin:8px 0 0">${left>=0?`Se a semana acabar assim, <b style="color:var(--ok)">${e0(left)}</b> passam para o teu plafond na segunda.`:`Passaste ${e0(-left)} esta semana: saem do teu plafond na segunda.`}</p>`}
 function renderCal(k,L,dim,isNow){
-  const [y,m]=k.split('-').map(Number),pdx=perDay(k),first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
+  const [y,m]=k.split('-').map(Number),MD=model(k),pdx=MD.ns,first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
   let acc=0,stars=0,zeros=0,cells=['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(first);
-  for(let d=1;d<=dim;d++){const v=pdx[d]||0;acc+=v;const fut=d>today,ok=acc<=L*d/dim+0.01;
+  for(let d=1;d<=dim;d++){const v=pdx[d]||0;acc+=v;const fut=d>today,ok=acc<=MD.allow[d]+0.01;
     if(!fut){if(ok)stars++;if(!v)zeros++}
     const ds=k+'-'+String(d).padStart(2,'0'),cl=isClosed(ds),open=!fut&&!cl&&!v&&!(isNow&&d===today);
     const cls=fut?'fut':open?'open':ok?(v?'star':'star zero'):'miss';
@@ -599,9 +615,10 @@ function renderPlano(){
   const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contribL(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),cat=orcT(),ess=num(C().orc.super)+num(C().orc.carro);
   $('plTop').innerHTML=`<div class="lab">Poupar primeiro</div>
     <div class="pl" style="border-top:0"><span class="nm" style="font-size:17px">Pôr de lado todos os meses<small>${num(C().inc.renda)&&meta!==num(C().inc.renda)?`<button type="button" class="esst on" data-metarenda="1">🏠 Guardar a renda toda (${e0(num(C().inc.renda))})</button><br>`:''}Sai logo no dia em que recebes.</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
+    <div class="pl"><span class="nm" style="font-size:15px">🛒 Supermercado e casa por mês<small>Comida, higiene e casa. Fica fora do plafond diário; o que sobrar em cada semana passa para ele.</small></span><input class="num" inputmode="decimal" data-cfg="sup" value="${supM()}"></div>
     <div class="kv" style="margin-top:8px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>${fundX()?'Planos (pagos com o prémio)':'Para os planos'}</span><b>${e0(pc)}</b></div></div>
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${L>=ess?'var(--ink)':'var(--or)'}">${e0(L)}</b></div>
-    <div class="g" style="font-size:13.5px;margin-top:2px">≈ ${e0(L/30.4)} por dia${L<ess?` · <span style="color:var(--or)">não chega para o supermercado e o combustível (${e0(ess)})</span>`:''}</div>
+    <div class="g" style="font-size:13.5px;margin-top:2px">≈ ${e0((L-Math.min(supM(),L))/30.4)} por dia fora o supermercado${L<ess?` · <span style="color:var(--or)">não chega para o supermercado e o combustível (${e0(ess)})</span>`:''}</div>
     ${Math.abs(cat-L)>5?`<p class="note" style="margin-top:12px">Os orçamentos por categoria somam ${e0(cat)}: ${cat>L?`mais ${e0(cat-L)} do que tens. Baixa algumas categorias ou a poupança.`:`sobram ${e0(L-cat)} sem categoria.`}</p>`:''}`;
   $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário de referência (o mais baixo habitual)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
     <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${num(C().inc.renda)}"></div>

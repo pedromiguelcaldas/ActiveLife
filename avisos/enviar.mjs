@@ -35,6 +35,10 @@ if(modo==='noite'){
   if(p<META)msgs.push({title:p?`Proteína: ${p} g de ${META} g`:'Proteína de hoje',body:p?`Faltam ${META-p} g. Um batido, ou 2 ovos cozidos e uma lata de atum, ajudam.`:'Ainda não registaste refeições hoje.',url:'./#comida',tag:'proteina'});
   if(t&&t.type!=='rest'&&!feitos.has(t.id))msgs.push({title:'Marcaste o treino de hoje?',body:titulo(t),url:'./',tag:'marcar'});
 }
+const plafond=(c,M,MK,D,L,n)=>{const y=+MK.slice(0,4),m=+MK.slice(5,7),dim=new Date(y,m,0).getDate(),SUP=Math.min(L,n(c.sup!=null?c.sup:(c.orc||{}).super)),Ld=L-SUP,ns={},sp={};
+  (M.g||[]).filter(x=>!x.p&&!x.w).forEach(x=>{const d=+x.d.slice(8,10);if(SUP&&x.c==='super')sp[d]=(sp[d]||0)+n(x.v);else ns[d]=(ns[d]||0)+n(x.v)});
+  const segs=[];let a=1;for(let d=1;d<=dim;d++){if(new Date(Date.UTC(y,m-1,d)).getUTCDay()===0||d===dim){let t=0;for(let i=a;i<=d;i++)t+=sp[i]||0;segs.push({b:d,delta:SUP*(d-a+1)/dim-t});a=d+1}}
+  let cum=0;for(let i=1;i<=D;i++)cum+=ns[i]||0;return {resto:Math.round(Ld*D/dim+segs.filter(g=>g.b<D).reduce((t,g)=>t+g.delta,0)-cum),hj:ns[D]||0}};
 // Gastos: empurrão nas noites de sexta, sábado e domingo
 const wd=new Date(hoje+'T12:00').getDay();
 if(modo==='noite'&&[5,6,0].includes(wd)){try{
@@ -44,8 +48,7 @@ if(modo==='noite'&&[5,6,0].includes(wd)){try{
     const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
     const L=Math.max(0,Math.min(n(c.inc&&c.inc.sal),M.sal!=null?n(M.sal):Infinity)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k)+1),0)-n(c.meta));
     const D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
-    const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===hoje).reduce((a,x)=>a+n(x.v),0);
-    const resto=Math.round(L/dim*D-antes-hj),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
+    const {resto,hj}=plafond(c,M,MK,D,L,n),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
     msgs.push({title:`${dia} à noite 🍕`,body:resto>0?`Ainda tens ${resto} € para hoje. Um Uber Eats leva ~25 € — e se cozinhares em casa?`:`Hoje já passaste o limite. Jantar em casa e amanhã recuperas.`,url:'./gastos/',tag:'gastos'});
   }}catch(e){console.log('Gastos:',e.message)}}
 // Gastos: fecho do dia (22h) e lembrete de ontem (9h)
@@ -58,7 +61,7 @@ if(modo==='fecho'||modo==='ontem'){try{
     const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
     const L=Math.max(0,Math.min(n(c.inc&&c.inc.sal),M.sal!=null?n(M.sal):Infinity)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k||MK)+1),0)-n(c.meta));
     const D=+dia.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
-    const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===dia).reduce((a,x)=>a+n(x.v),0),resto=Math.round(L/dim*D-antes-hj);
+    const {resto,hj}=plafond(c,M,MK,D,L,n);
     msgs.push(modo==='fecho'
       ?{title:'Como correu hoje? 🌙',body:hj?`Registaste ${Math.round(hj)} € hoje. Falta alguma coisa? Fecha o dia em 30 segundos.`:`Ainda tens ${resto} € no plafond. Não gastaste nada? Um toque e fica fechado ⭐`,url:'./gastos/#fecho='+dia,tag:'fecho'}
       :{title:'Ontem ficou por fechar 📝',body:hj?`Já tens ${Math.round(hj)} € registados. Confirma e fecha o dia.`:'Gastaste alguma coisa ontem? Um toque se não gastaste nada.',url:'./gastos/#fecho='+dia,tag:'fecho'});

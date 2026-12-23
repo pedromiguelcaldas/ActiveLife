@@ -47,21 +47,21 @@ const orc = cfg ? Math.max(0,
   - (cfg.fixA || []).reduce((a, f) => a + num(f.v), 0) / 12
   - (cfg.plFund === "extra" ? [] : (cfg.planos || [])).filter(p => !p.feito).reduce((a, p) => a + num(p.v) / Math.max(1, mDiff(MK, p.k) + 1), 0)
   - num(cfg.meta)) : 0;
-// hoje: o que sobra a dividir pelos dias que faltam (dias sem gastos fazem subir)
-const before = (M.g || []).filter(x => !x.p && !x.w && +String(x.d).slice(8, 10) < DAY).reduce((a, x) => a + num(x.v), 0);
-const todaySpent = (M.g || []).filter(x => !x.p && !x.w && +String(x.d).slice(8, 10) === DAY).reduce((a, x) => a + num(x.v), 0);
-const todayCan = orc / DIM * DAY - before, todayLeft = todayCan - todaySpent;
+// supermercado à parte: orçamento próprio por semana; o que sobra (ou falta) passa para o plafond na segunda
+const SUP = cfg ? Math.min(orc, num(cfg.sup != null ? cfg.sup : (cfg.orc || {}).super)) : 0, Ld = orc - SUP;
+const ns = {}, sp = {}; (M.g || []).filter(x => !x.p && !x.w).forEach(x => { const d = +String(x.d).slice(8, 10); if (SUP && x.c === "super") sp[d] = (sp[d] || 0) + num(x.v); else ns[d] = (ns[d] || 0) + num(x.v); });
+const segs = []; { let a = 1; for (let d = 1; d <= DIM; d++) { if (new Date(now.getFullYear(), now.getMonth(), d).getDay() === 0 || d === DIM) { let s2 = 0; for (let i = a; i <= d; i++) s2 += sp[i] || 0; segs.push({ a, b: d, delta: SUP * (d - a + 1) / DIM - s2 }); a = d + 1; } } }
+const allowD = d => Ld * d / DIM + segs.filter(g => g.b < d).reduce((t, g) => t + g.delta, 0);
+const cumD = d => { let t = 0; for (let i = 1; i <= d; i++) t += ns[i] || 0; return t; };
+const todayCan = allowD(DAY) - cumD(DAY - 1), todaySpent = ns[DAY] || 0, todayLeft = todayCan - todaySpent;
 const spent = (M.g || []).filter(x => !x.p && !x.w).reduce((a, x) => a + num(x.v), 0);
-const left = orc - spent, perDay = Math.max(0, todayLeft), allow = orc * DAY / DIM, ok = spent <= allow + 0.01;
+const left = orc - spent, perDay = Math.max(0, todayLeft), ok = cumD(DAY) <= allowD(DAY) + 0.01;
 const pct = orc ? Math.min(1, spent / orc) : 0;
-// plafond diário que acumula: base por dia + o que não gastaste antes
-const base = orc / DIM, acc = todayCan - base;
-const amanha = DAY < DIM ? todayLeft + base : null;
-// semana (segunda a domingo): ★ dentro do plafond, ✕ acima
-const perD = {}; (M.g || []).filter(x => !x.p && !x.w).forEach(x => { const d = +String(x.d).slice(8, 10); perD[d] = (perD[d] || 0) + num(x.v); });
-const semana = []; { const wd = (now.getDay() + 6) % 7; let cum = 0; for (let d = 1; d < DAY - wd; d++) cum += perD[d] || 0;
+const base = Ld / DIM, acc = todayCan - base;
+const amanha = DAY < DIM ? allowD(DAY + 1) - cumD(DAY) : null;
+const semana = []; { const wd = (now.getDay() + 6) % 7;
   for (let i = 0; i < 7; i++) { const d = DAY - wd + i; if (d < 1 || d > DIM) { semana.push(["·", 0.3]); continue; } if (d > DAY) { semana.push(["○", 0.35]); continue; }
-    cum += perD[d] || 0; const okd = cum <= base * d + 0.01; semana.push([d === DAY ? (todayLeft >= 0 ? "●" : "✕") : okd ? "★" : "✕", 1, okd ? (perD[d] ? STAR : OK) : OR]); } }
+    const okd = cumD(d) <= allowD(d) + 0.01; semana.push([d === DAY ? (todayLeft >= 0 ? "●" : "✕") : okd ? "★" : "✕", 1, okd ? (ns[d] ? STAR : OK) : OR]); } }
 const e0 = v => Math.round(v).toLocaleString("pt-PT") + " €";
 
 // ---------- desenho ----------
