@@ -338,7 +338,16 @@ const reserva=()=>fixAT()/12;
 const incBase=()=>num(C().inc.sal)+num(C().inc.renda);
 const orcT=()=>Object.values(C().orc).reduce((a,v)=>a+num(v),0);
 // limite do mês para o dia a dia: primeiro a poupança, depois o resto
-const limitOf=s=>Math.max(0,incBase()-fixMT()-reserva()-contrib()-num(C().meta));
+const fundX=()=>C().plFund==='extra';
+const contribL=()=>fundX()?0:contrib();
+const limitOf=s=>Math.max(0,incBase()-fixMT()-reserva()-contribL()-num(C().meta));
+// fundo dos planos (modo prémio): entradas extra do ano − planos já feitos
+function planFund(){let e=0;for(const M of Object.values(ST.m))e+=(M.e||[]).reduce((a,x)=>a+num(x.v),0);const d=PL().filter(p=>p.feito).reduce((a,p)=>a+num(p.real??p.v),0);return {e,d,saldo:e-d}}
+// desafio da renda: mês cumprido se o dia a dia ficou dentro do limite com a renda toda poupada
+function rentChallenge(y){const r=num(C().inc.renda),nowK=curK();let ok=0,n=0,list=[];if(!r)return null;
+  for(let i=0;i<12;i++){const k=mk(y,i);if(k>nowK)break;const M=ST.m[k];if(!(M&&(M.g.length||M.e.length)))continue;const s=monthStats(k);
+    const L=Math.max(0,incBase()-fixMT()-reserva()-contribL()-r),good=s.vt<=L+0.01;n++;if(good&&k<nowK)ok++;list.push([i,good,k===nowK])}
+  return {ok,n,list}}
 function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={},wal={ref:0,tr:0},wby={};let vt=0,pt=0,es=0,ds=0;
   for(const x of M.g){if(x.p){pt+=num(x.v);continue}if(x.w){wal[x.w]=(wal[x.w]||0)+num(x.v);wby[x.c]=(wby[x.c]||0)+num(x.v);continue}
     by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v);if(isEss(x.c))es+=num(x.v);else ds+=num(x.v)}
@@ -355,7 +364,7 @@ function renderMes(){
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
     <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow&&left>0?` · ~${e0(left/dl)} por dia`:''}</div>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
-    <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+s.ext+extra)}</b></div><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Planos</span><b>${e0(contrib())}</b></div></div>`;
+    <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+(fundX()?0:s.ext)+extra)}</b></div><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Planos</span><b>${fundX()?'prémio':e0(contrib())}</b></div></div>${chalHTML(k)}`;
   renderToday(k,s,orc,dim,isNow);
   const catRow=([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0),w=s.wby[id]||0;
     return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>${o?`de ${e0(o)}`:''}${w?` · +${e0(w)} cartão`:''}</small></span></button>`};
@@ -394,6 +403,10 @@ function renderGame(k,s,orc,dim,isNow){
     <div class="d" style="margin-top:6px">${next?`Próxima meta: ${e0(goal*next)} · faltam ${e0(goal*next-ys.t)}`:'🎉 Meta do ano cumprida'}</div></div>`;
 }
 
+// ---------- desafio da renda ----------
+function chalHTML(k){const ch=rentChallenge(cur.y);if(!ch||num(C().meta)<num(C().inc.renda))return '';
+  const dots=ch.list.map(([i,g,now])=>`<span title="${MN[i]}" style="opacity:${now?.55:1}">${now?'⏳':g?'🏆':'·'}</span>`).join(' ');
+  return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;gap:10px;font-size:13px"><span>🏠 <b>Desafio da renda</b><br><span style="opacity:.7">${ch.ok?`${ch.ok} ${ch.ok===1?'mês cumprido':'meses cumpridos'} só com o salário`:'Viver só do salário'}</span></span><span style="white-space:nowrap">${dots}</span></div>`}
 // ---------- cartões ----------
 function renderWallets(s,isNow){const c=C().cart,ks=Object.keys(WAL).filter(w=>num(c[w]));const el=$('walCard');el.hidden=!ks.length;
   el.innerHTML=ks.map(w=>{const tot=num(c[w]),u=s.wal[w]||0,p=tot?u/tot:0;return `<div><div class="lab">${WAL[w][1]} ${WAL[w][0]}</div><div class="v">${e0(Math.max(0,tot-u))}</div><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div><div class="g" style="font-size:12px;margin-top:6px">${e0(u)} usados de ${e0(tot)}</div></div>`}).join('')}
@@ -432,8 +445,10 @@ const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
 function renderPlanos(){
   const L=PL().slice().sort((a,b)=>a.k.localeCompare(b.k)),tot=L.reduce((a,p)=>a+num(p.v),0),done=L.filter(p=>p.feito),gasto=done.reduce((a,p)=>a+num(p.real??p.v),0),falta=L.filter(p=>!p.feito).reduce((a,p)=>a+num(p.v),0);
   $('plSum').innerHTML=`<div class="lab">Planos de ${cur.y}</div>
-    <div class="kv" style="margin-top:10px"><div><span>Previsto</span><b>${e0(tot)}</b></div><div><span>Já feito</span><b>${e0(gasto)}</b></div><div><span>Falta</span><b>${e0(falta)}</b></div><div><span>Pôr de lado / mês</span><b style="color:var(--or)">${e0(contrib())}</b></div></div>
-    <p class="note" style="margin-top:14px">O valor "pôr de lado" sai do que sobra cada mês, antes da poupança. Quando fizeres um plano, marca-o como feito com o valor real: não conta para o orçamento do dia a dia.</p>`;
+    <div class="kv" style="margin-top:10px"><div><span>Previsto</span><b>${e0(tot)}</b></div><div><span>Já feito</span><b>${e0(gasto)}</b></div><div><span>Falta</span><b>${e0(falta)}</b></div><div><span>${fundX()?'Por pagar':'Pôr de lado / mês'}</span><b style="color:var(--or)">${e0(fundX()?falta:contrib())}</b></div></div>
+    <div class="lab" style="margin-top:16px">Os planos são pagos com</div>
+    <div class="chips" style="margin-top:6px"><button type="button" data-plfund="extra" aria-pressed="${fundX()}">🎁 Prémio e extras</button><button type="button" data-plfund="mes" aria-pressed="${!fundX()}">📅 O que sobra de cada mês</button></div>
+    ${fundX()?(()=>{const f=planFund();return `<div class="kv" style="margin-top:12px"><div><span>Extras recebidos</span><b>${e0(f.e)}</b></div><div><span>Saldo para planos</span><b style="color:${f.saldo<0?'var(--or)':'inherit'}">${e0(f.saldo)}</b></div></div><p class="note" style="margin-top:12px">O prémio e os freelances que registares como <b>entrada extra</b> pagam os planos. Assim o salário chega para o dia a dia e a renda fica toda guardada.${falta>f.saldo?` Faltam ${e0(falta-Math.max(0,f.saldo))} para cobrir todos os planos.`:''}</p>`})():`<p class="note" style="margin-top:14px">O valor "pôr de lado" sai do que sobra cada mês, antes da poupança. Quando fizeres um plano, marca-o como feito com o valor real: não conta para o orçamento do dia a dia.</p>`}`;
   if(!L.length){$('plList').innerHTML='<div class="card"><p class="empty">Ainda sem planos. Adiciona os concertos, a mobília, o terraço…</p></div>';return}
   const G={};L.forEach(p=>{(G[p.k]=G[p.k]||[]).push(p)});
   $('plList').innerHTML=Object.entries(G).map(([k,ps])=>{const [y,m]=k.split('-').map(Number);const late=k<curK()&&ps.some(p=>!p.feito);
@@ -488,10 +503,10 @@ function renderAno(){
 
 // ---------- PLANO ----------
 function renderPlano(){
-  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contrib(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),cat=orcT(),ess=num(C().orc.super)+num(C().orc.carro);
+  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contribL(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),cat=orcT(),ess=num(C().orc.super)+num(C().orc.carro);
   $('plTop').innerHTML=`<div class="lab">Poupar primeiro</div>
-    <div class="pl" style="border-top:0"><span class="nm" style="font-size:17px">Pôr de lado todos os meses<small>Sai logo no dia em que recebes.</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
-    <div class="kv" style="margin-top:8px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>Para os planos</span><b>${e0(pc)}</b></div></div>
+    <div class="pl" style="border-top:0"><span class="nm" style="font-size:17px">Pôr de lado todos os meses<small>${num(C().inc.renda)&&meta!==num(C().inc.renda)?`<button type="button" class="esst on" data-metarenda="1">🏠 Guardar a renda toda (${e0(num(C().inc.renda))})</button><br>`:''}Sai logo no dia em que recebes.</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
+    <div class="kv" style="margin-top:8px"><div><span>Entra</span><b>${e0(inc)}</b></div><div><span>Fixos</span><b>${e0(fx)}</b></div><div><span>Reserva anual</span><b>${e0(rs)}</b></div><div><span>${fundX()?'Planos (pagos com o prémio)':'Para os planos'}</span><b>${e0(pc)}</b></div></div>
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em;color:${L>=ess?'var(--ink)':'var(--or)'}">${e0(L)}</b></div>
     <div class="g" style="font-size:13.5px;margin-top:2px">≈ ${e0(L/30.4)} por dia${L<ess?` · <span style="color:var(--or)">não chega para o supermercado e o combustível (${e0(ess)})</span>`:''}</div>
     ${Math.abs(cat-L)>5?`<p class="note" style="margin-top:12px">Os orçamentos por categoria somam ${e0(cat)}: ${cat>L?`mais ${e0(cat-L)} do que tens. Baixa algumas categorias ou a poupança.`:`sobram ${e0(L-cat)} sem categoria.`}</p>`:''}`;
@@ -568,6 +583,8 @@ $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()})
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(t.id==='fab'){openGasto(null,'g');return}
   if(t.id==='addIn'){openGasto(null,'e');return}
+  if(d.metarenda){C().meta=num(C().inc.renda);keep();saveCfg();renderAll();toast('Desafio da renda ligado 🏠');return}
+  if(d.plfund){C().plFund=d.plfund;keep();saveCfg();renderAll();return}
   if(d.resist){const M=mo(CK());(M.r=M.r||[]).includes(TODAY)||M.r.push(TODAY);keep();saveMonth(CK());renderAll();toast('Boa! ~25 € que ficam contigo ⭐');return}
   if(d.ess){const a=C().ess,i=a.indexOf(d.ess);i>=0?a.splice(i,1):a.push(d.ess);keep();saveCfg();renderAll();return}
   if(d.pickw!==undefined){ed.w=d.pickw;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}

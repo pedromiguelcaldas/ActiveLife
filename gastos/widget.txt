@@ -44,7 +44,7 @@ const orc = cfg ? Math.max(0,
   num((cfg.inc || {}).sal) + num((cfg.inc || {}).renda)
   - (cfg.fixM || []).reduce((a, f) => a + num(f.v) / (num(f.f) || 1), 0)
   - (cfg.fixA || []).reduce((a, f) => a + num(f.v), 0) / 12
-  - (cfg.planos || []).filter(p => !p.feito).reduce((a, p) => a + num(p.v) / Math.max(1, mDiff(MK, p.k) + 1), 0)
+  - (cfg.plFund === "extra" ? [] : (cfg.planos || [])).filter(p => !p.feito).reduce((a, p) => a + num(p.v) / Math.max(1, mDiff(MK, p.k) + 1), 0)
   - num(cfg.meta)) : 0;
 // hoje: o que sobra a dividir pelos dias que faltam (dias sem gastos fazem subir)
 const before = (M.g || []).filter(x => !x.p && !x.w && +String(x.d).slice(8, 10) < DAY).reduce((a, x) => a + num(x.v), 0);
