@@ -48,6 +48,21 @@ if(modo==='noite'&&[5,6,0].includes(wd)){try{
     const resto=Math.round(L/dim*D-antes-hj),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
     msgs.push({title:`${dia} à noite 🍕`,body:resto>0?`Ainda tens ${resto} € para hoje. Um Uber Eats leva ~25 € — e se cozinhares em casa?`:`Hoje já passaste o limite. Jantar em casa e amanhã recuperas.`,url:'./gastos/',tag:'gastos'});
   }}catch(e){console.log('Gastos:',e.message)}}
+// Gastos: fecho do dia (22h) e lembrete de ontem (9h)
+if(modo==='fecho'||modo==='ontem'){try{
+  const ontem=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon'}).format(new Date(Date.now()-864e5));
+  const dia=modo==='fecho'?hoje:ontem,MK=dia.slice(0,7);
+  const g=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['gastos:cfg','gastos:'+MK]})).map(r=>[r.k,r.v]));
+  const c=g['gastos:cfg'],M=g['gastos:'+MK]||{g:[]},n=v=>Number(v)||0;
+  if(c&&!(M.z||[]).includes(dia)){
+    const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
+    const L=Math.max(0,n(c.inc&&c.inc.sal)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k||MK)+1),0)-n(c.meta));
+    const D=+dia.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
+    const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===dia).reduce((a,x)=>a+n(x.v),0),resto=Math.round(L/dim*D-antes-hj);
+    msgs.push(modo==='fecho'
+      ?{title:'Como correu hoje? 🌙',body:hj?`Registaste ${Math.round(hj)} € hoje. Falta alguma coisa? Fecha o dia em 30 segundos.`:`Ainda tens ${resto} € no plafond. Não gastaste nada? Um toque e fica fechado ⭐`,url:'./gastos/#fecho='+dia,tag:'fecho'}
+      :{title:'Ontem ficou por fechar 📝',body:hj?`Já tens ${Math.round(hj)} € registados. Confirma e fecha o dia.`:'Gastaste alguma coisa ontem? Um toque se não gastaste nada.',url:'./gastos/#fecho='+dia,tag:'fecho'});
+  }}catch(e){console.log('Gastos:',e.message)}}
 if(modo==='compras')msgs.push({title:'Nova semana de compras',body:'Revê o que tens em casa antes de ires às compras.',url:'./#novasemana',tag:'compras'});
 if(modo==='teste')msgs.push({title:'ActiveLife',body:'As notificações estão a funcionar ✓',url:'./',tag:'teste'});
 

@@ -93,7 +93,9 @@ function semDados(w) {
 }
 
 // ---------- widgets ----------
-const W = new ListWidget(); W.url = SITE + "#mes"; W.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+const HOJE = MK + "-" + String(DAY).padStart(2, "0"), ONTEM = DAY > 1 ? MK + "-" + String(DAY - 1).padStart(2, "0") : null;
+const fechados = M.z || [], porFechar = now.getHours() >= 18 && !fechados.includes(HOJE) ? HOJE : (ONTEM && !fechados.includes(ONTEM) ? ONTEM : null);
+const W = new ListWidget(); W.url = SITE + (porFechar ? "#fecho=" + porFechar : "#mes"); W.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 if (FAM.startsWith("accessory")) {
   W.addAccessoryWidgetBackground = true;
   if (FAM === "accessoryCircular") {
@@ -138,7 +140,7 @@ if (FAM.startsWith("accessory")) {
   W.addSpacer(7);
   const l = W.addStack(); l.centerAlignContent();
   txt(l, `${MN[now.getMonth()]}: ${left >= 0 ? e0(left) + " livres" : e0(-left) + " acima"}`, 11.5, { op: 0.85 }); l.addSpacer();
-  txt(l, `${e0(spent)} de ${e0(orc)}`, 11.5, { op: 0.6 });
+  txt(l, porFechar ? (porFechar === HOJE ? "🌙 Toca para fechar o dia" : "📝 Ontem por fechar") : `${e0(spent)} de ${e0(orc)}`, 11.5, { op: porFechar ? 0.95 : 0.6, cor: porFechar ? OR : WHITE });
 }
 
 if (config.runsInWidget) Script.setWidget(W);

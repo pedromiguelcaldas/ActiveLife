@@ -4,10 +4,12 @@ on:
     - cron: '31 7 * * *'   # 7h30 em Lisboa (8h30 no verão): treino do dia
     - cron: '31 19 * * *'  # 19h30 (20h30 no verão): proteína e treino por marcar
     - cron: '3 18 * * 0'   # domingo 18h (19h no verão): compras da semana
+    - cron: '1 21 * * *'   # 22h em Barcelona (23h no verão): fecho do dia nos Gastos
+    - cron: '1 8 * * *'    # 9h em Barcelona (10h no verão): ontem ficou por fechar
   workflow_dispatch:
     inputs:
       modo:
-        description: 'teste, manha, noite ou compras'
+        description: 'teste, manha, noite, compras, fecho ou ontem'
         default: 'teste'
 permissions:
   contents: read
@@ -29,6 +31,8 @@ jobs:
             '31 7 * * *') M=manha ;;
             '31 19 * * *') M=noite ;;
             '3 18 * * 0') M=compras ;;
+            '1 21 * * *') M=fecho ;;
+            '1 8 * * *') M=ontem ;;
             *) M="${{ github.event.inputs.modo }}" ;;
           esac
           node avisos/enviar.mjs "${M:-teste}"
