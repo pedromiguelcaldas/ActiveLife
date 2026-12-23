@@ -408,7 +408,7 @@ function weekendStreak(){const all=Object.values(ST.m).flatMap(M=>M.g||[]);if(!a
 function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].includes(wd)||h<17)return '';
   const M=mo(k),done=(M.r||[]).includes(TODAY),n=(M.r||[]).length,stk=weekendStreak(),dia={5:'sexta',6:'sábado',0:'domingo'}[wd];
   if(done)return `<div class="nudge"><p>💪 Hoje resististe ao delivery. ${n>1?`Este mês já foram <b>${n} vezes</b>, cerca de <b>${e0(n*DELIV)}</b> que ficam contigo.`:'São ~25 € que ficam contigo.'}</p></div>`;
-  return `<div class="nudge"><p>🍕 <b>Noite de ${dia}.</b> Antes de abrires o Uber Eats: um pedido custa ~${e0(DELIV)}${rest>0?`, ${Math.round(DELIV/rest*100)}% do que tens hoje`:''}. ${stk?`Levas <b>${stk} ${stk===1?'fim de semana':'fins de semana'}</b> sem delivery.`:'Faz o jantar em casa e começa uma sequência.'}</p><button type="button" data-resist="1">Hoje não peço 💪</button></div>`}
+  return `<div class="nudge"><p>🍕 <b>Noite de ${dia}.</b> Antes de abrires o Uber Eats: um pedido custa ~${e0(DELIV)}${rest<=0?', e hoje já não tens margem':DELIV>=rest?`, mais do que os ${e0(rest)} que tens hoje`:`, ${Math.round(DELIV/rest*100)}% do que tens hoje`}. ${stk?`Levas <b>${stk} ${stk===1?'fim de semana':'fins de semana'}</b> sem delivery.`:'Faz o jantar em casa e começa uma sequência.'}</p><button type="button" data-resist="1">Hoje não peço 💪</button></div>`}
 
 // ---------- hoje e calendário ----------
 function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
