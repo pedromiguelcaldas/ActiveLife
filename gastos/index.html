@@ -164,6 +164,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fxr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fx2 .v{font-weight:500;white-space:nowrap}.fx2 .v small{font-size:11px;color:var(--mute);font-weight:400}
 .fxedit{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.fxedit svg{color:var(--mute)}.fxedit.todo .v{color:var(--mute)}.fxedit.todo svg{color:var(--or)}
 .fxreal{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--bg);color:var(--or)}.fxreal.on{color:var(--ink)}
+.ytg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.yt{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}.yt span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.yt b{font-size:22px;font-weight:500;letter-spacing:-.03em;margin-top:2px}.yt small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ym{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 0;cursor:pointer}.ym+.ym{border-top:1px solid var(--line)}
+.ymn{display:flex;flex-direction:column;font-weight:500}.ymn small,.ymv small{font-size:12px;color:var(--mute);font-weight:400}.ymv{display:flex;flex-direction:column;align-items:flex-end}.ymv b{font-weight:500}
 .wbox{background:var(--card);border-radius:20px;padding:6px 16px 8px;margin-top:10px}
 .wbox .wh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 6px;font-weight:600;font-size:15px}.wbox .wh b{font-size:19px;font-weight:500;letter-spacing:-.02em}
 .wbox.wsav{padding:6px 16px 8px}.wbox.wout .wh b{color:#e5484d}
@@ -373,6 +378,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <section class="view stack" id="v-ano" hidden>
   <div class="card" id="yrTop"></div>
+  <div class="sh"><h2>Mês a mês</h2><span class="g" style="font-size:13px">gastos totais</span></div>
+  <div class="card" id="yrMonths" style="padding:2px 16px"></div>
   <div class="card" id="yrChart"></div>
   <div class="sh"><h2>Este ano vs 2026</h2><span class="g" style="font-size:13px">média por mês</span></div>
   <p class="g" style="font-size:12.5px;margin:-4px 2px 0" id="cmpNote"></p>
@@ -932,10 +939,16 @@ function renderAno(){
   const done=ks.map((k,i)=>k<=nowK&&(ST.m[k]&&(ST.m[k].g.length||ST.m[k].e.length)));
   const n=done.filter(Boolean).length;
   const inc=ss.reduce((a,s,i)=>a+(done[i]?s.inc:0),0),gas=ss.reduce((a,s,i)=>a+(done[i]?s.tot:0),0),pou=inc-gas,meta=C().meta*n;
-  $('yrTop').innerHTML=`<div class="lab">${y} até agora · ${n} ${n===1?'mês':'meses'} com registos</div>
-    <div class="kv" style="margin-top:10px"><div><span>Entrou</span><b>${e0(inc)}</b></div><div><span>Gastaste</span><b>${e0(gas)}</b></div>
-    <div><span>Poupaste</span><b class="${pou>=meta?'ok':'bad'}">${e0(pou)}</b></div><div><span>Meta até agora</span><b>${e0(meta)}</b></div></div>
-    <p class="note" style="margin-top:14px">Meta do ano: ${e0(C().meta*12)} + o prémio e os freelances. Conta com os fixos e a reserva para as despesas anuais.</p>`;
+  const dn=ss.map((s,i)=>({i,s,sav:s.inc-s.tot})).filter(o=>done[o.i]);
+  const best=dn.slice().sort((a,b)=>b.sav-a.sav)[0],worst=dn.slice().sort((a,b)=>b.s.tot-a.s.tot)[0];
+  let top=null;ks.forEach((k,i)=>{if(!done[i])return;(ST.m[k].g||[]).forEach(x=>{if(!top||num(x.v)>num(top.v))top=x})});
+  const tile=(lab,val,sub,col)=>`<div class="yt"><span>${lab}</span><b style="${col?`color:${col}`:''}">${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  $('yrTop').innerHTML=`<div class="lab">${y} até agora · ${n} ${n===1?'mês':'meses'}</div>
+    <div class="ytg">${tile('Ganhaste (líquido)',e0(inc))}${tile('Despesas',e0(gas),'',` var(--ink)`)}
+    ${tile('Juntaste',e0(pou),`meta: ${e0(meta)}`,pou>=meta?'var(--ok)':'var(--or)')}${tile('Despesa mais cara',top?eur(num(top.v)):'—',top?`${esc(top.n||CN[top.c][1])} · ${+top.d.slice(8)} ${MS[+top.d.slice(5,7)-1]}`:'')}
+    ${tile('Melhor mês',best?MN[best.i]:'—',best?`juntaste ${e0(best.sav)}`:'','var(--ok)')}${tile('Pior mês',worst?MN[worst.i]:'—',worst?`gastaste ${e0(worst.s.tot)}`:'','var(--or)')}</div>`;
+  $('yrMonths').innerHTML=dn.length?dn.map((o,j)=>{const prev=j?dn[j-1]:null,d=prev?o.s.tot-prev.s.tot:0,pc=prev&&prev.s.tot?Math.round(d/prev.s.tot*100):0;
+    return `<button class="ym" data-gomonth="${o.i}"><span class="ymn">${MN[o.i]}<small>juntaste ${e0(o.sav)}</small></span><span class="ymv"><b>${e0(o.s.tot)}</b>${prev?`<small style="color:${d>0?'#e5484d':'var(--ok)'}">${d>0?'▲':'▼'} ${e0(Math.abs(d))} (${Math.abs(pc)}%) vs ${MS[prev.i]}</small>`:'<small class="g">primeiro mês</small>'}</span></button>`}).join(''):'<p class="empty">Ainda sem meses registados.</p>';
   const mx=Math.max(...ss.map(s=>s.tot),...ss.map(s=>s.inc),1)*1.1;
   $('yrChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Gasto por mês</b><span class="g" style="font-size:12px">tracejado = entradas</span></div>
     <div class="yr">${ss.map((s,i)=>`<button data-gomonth="${i}" class="${ks[i]===nowK?'now':''}" aria-label="${MN[i]}: ${e0(s.tot)} gastos"><span class="c"><em style="bottom:${s.inc/mx*100}%"></em><i class="${!done[i]?'fut':s.tot>s.inc?'over':''}" style="height:${(done[i]?s.tot:s.fix+orcT())/mx*100}%"></i></span><span>${MS[i]}</span></button>`).join('')}</div>`;
