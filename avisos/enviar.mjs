@@ -17,10 +17,10 @@ const amanha=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon'}).format(
 const plano=JSON.parse(fs.readFileSync('plano.json','utf8')).dias;
 const dia=k=>plano.find(d=>d.date===k);
 
-const kv=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['push','dia:'+hoje]})).map(r=>[r.k,r.v]));
+const kv=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['push','push:margin','dia:'+hoje]})).map(r=>[r.k,r.v]));
 const feitos=new Set((await rpc('widget_marcas',{t:codigo})).map(r=>r.id));
-const sub=kv.push;
-if(!sub||!sub.endpoint){console.log('Ainda não ativaste as notificações na app (Conta → Ativar notificações).');process.exit(0)}
+const ok=x=>x&&x.endpoint;const sub=ok(kv.push)?kv.push:null,subM=ok(kv['push:margin'])?kv['push:margin']:null;
+if(!sub&&!subM){console.log('Ainda não ativaste as notificações em nenhuma app (Conta → Notificações).');process.exit(0)}
 
 const titulo=d=>d.type==='rest'?'Descanso':d.type==='af'?'Força · ActiveFlow':`${d.head} · ${d.kind}`;
 const detalhe=d=>d.type==='af'?'30 min de força no ActiveFlow.':d.stats.filter(s=>s[1]).slice(1).map(s=>s[1]).join(' · ');
@@ -81,8 +81,13 @@ if(modo==='compras')msgs.push({title:'Nova semana de compras',body:'Revê o que 
 if(modo==='teste')msgs.push({title:'ActiveLife',body:'As notificações estão a funcionar ✓',url:'./',tag:'teste'});
 
 webpush.setVapidDetails('https://pedromiguelcaldas.github.io/ActiveLife/',VAPID_PUBLICA,privada);
-for(const m of msgs){
-  try{await webpush.sendNotification(sub,JSON.stringify(m),{TTL:6*3600});console.log('Enviada:',m.title)}
-  catch(e){console.log('Falhou:',e.statusCode,e.body||e.message);if(e.statusCode===404||e.statusCode===410)console.log('O iPhone deixou de aceitar: volta a carregar em "Ativar notificações" na app.')}
+// As notificações dos gastos vão para a Margin (se lá estiverem ligadas); as outras para a ActiveLife.
+const GT=new Set(['gastos','fecho','anuais','fixos']);
+const destinos=m=>{const L=[];const margin=GT.has(m.tag)||m.tag==='teste';
+  if(margin&&subM)L.push([subM,{...m,url:String(m.url||'./').replace(/^\.\/gastos\//,'./'),title:m.tag==='teste'?'Margin':m.title},'Margin']);
+  if(sub&&(!GT.has(m.tag)||!subM))L.push([sub,m,'ActiveLife']);return L};
+for(const m of msgs)for(const [s0,mm,app] of destinos(m)){
+  try{await webpush.sendNotification(s0,JSON.stringify(mm),{TTL:6*3600});console.log('Enviada ('+app+'):',mm.title)}
+  catch(e){console.log('Falhou ('+app+'):',e.statusCode,e.body||e.message);if(e.statusCode===404||e.statusCode===410)console.log('O iPhone deixou de aceitar: volta a ligar as notificações na '+app+'.')}
 }
 if(!msgs.length)console.log('Nada para enviar agora ('+modo+').');

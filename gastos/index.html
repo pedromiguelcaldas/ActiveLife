@@ -339,6 +339,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #toastTx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast button{flex:none;background:var(--or);color:#111;border-radius:99px;padding:0 14px;min-height:34px;font-weight:700;font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+input.sw{appearance:none;-webkit-appearance:none;min-height:0!important;padding:0!important;box-sizing:border-box;width:51px!important;height:31px!important;border-radius:16px!important;border:0!important;background:rgba(120,120,128,.18);position:relative;flex:none;margin:0!important;cursor:pointer;outline:none;transition:background .25s ease}.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s cubic-bezier(.3,1.3,.6,1)}input.sw:checked{background:var(--ok)}.sw:checked::after{transform:translateX(20px)}.sw:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -416,6 +417,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <form id="login" hidden><input id="em" type="email" autocomplete="email" placeholder="Email" required><input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
     <div class="bts"><button type="submit">Entrar</button></div><div class="msg" id="lmsg"></div></form>
   <div id="logged" hidden><div class="msg" id="who"></div><div class="bts"><button type="button" class="o" id="out">Sair</button></div></div>
+  <div style="margin-top:18px"><label class="swr2" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px"><b>Notificações no iPhone</b><input type="checkbox" role="switch" id="pushT" class="sw"></label><p class="msg" id="pmsg" style="margin:2px 0 0;font-size:13.5px">Ao fim do dia, para fechares o dia; à sexta e ao fim de semana, o desafio; e os avisos dos fixos e dos gastos anuais.</p></div>
   <button type="button" class="pbtn o" data-news="1" style="margin-top:18px">O que há de novo</button>
   <h3 style="font-size:22px;margin:26px 0 4px">Sugestões</h3>
   <p class="g" style="margin:0 0 10px;font-size:14px">Escreve o que melhorarias ou o que não está a correr bem. Quando quiseres, copia e envia ao Claude: as mudanças chegam sozinhas à app e aos widgets, sem reinstalar nada.</p>
@@ -1214,7 +1216,7 @@ document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>
 function renderImp(){$('impCard').hidden=!!ST.imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
 function renderFb(){const el=$('fbList');if(!el||!C())return;const L=C().fb||[];el.innerHTML=L.length?`<div class="wbox" style="padding:4px 14px;margin-top:14px">${L.map((x,i)=>`<div class="mv" style="cursor:default;align-items:flex-start"><span class="mvn" style="white-space:normal">${esc(x.t)}<small style="display:block;margin:2px 0 0">${+x.d.slice(8)} ${MS[+x.d.slice(5,7)-1]}</small></span><button type="button" data-fbdel="${i}" aria-label="Apagar" style="all:unset;cursor:pointer;color:var(--mute)">${ico('close',18)}</button></div>`).join('')}</div><button type="button" class="pbtn o" data-fbcopy="1" style="margin-top:10px">Copiar ${L.length} ${L.length===1?'sugestão':'sugestões'} para o Claude</button>`:''}
 // ---------- o que há de novo ----------
-const NEWS=[{v:'2026-12-23c',d:'23 dez',t:['No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água, psicóloga, ActiveFlow): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
+const NEWS=[{v:'2026-12-23d',d:'23 dez',t:['As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
 function openNews(){const n=NEWS[0];sheet(`<div class="shead"><div><span class="lab">${n.d}</span><h3>O que há de novo</h3></div></div><div class="wbox" style="padding:6px 16px">${n.t.map(x=>`<div class="wr" style="justify-content:flex-start;gap:10px;align-items:flex-start"><span style="color:var(--or);flex:none">${ico('star',16)}</span><span>${esc(x)}</span></div>`).join('')}</div><div class="bts"><button type="button" class="or" data-closesheet="1">Entendido</button></div>`);try{localStorage.setItem('gastos-news',n.v)}catch(e){}}
 setTimeout(()=>{try{if(localStorage.getItem('gastos-news')!==NEWS[0].v&&!$('sheet').classList.contains('on')&&$('accSheet').hidden)openNews()}catch(e){}},1500);
 function renderAll(){renderFb();processSobras();renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
@@ -1227,6 +1229,23 @@ const impH=async e=>{const f=e.target.files[0];if(!f)return;const m=$('impMsg');
     m.textContent=user?'Importado ✓':'Importado neste aparelho. Entra na conta para ficar guardado em todos.';renderAll();toast('Plano importado')}
   catch(err){m.textContent='Não consegui ler o ficheiro: '+err.message;toast('Não consegui ler o ficheiro')}};
 $('impF').addEventListener('change',impH);
+
+// ---------- notificações (só da Margin) ----------
+const VAPID='BAFS676Wvh2rWUZ5tLDtizSg-sjYnmeLR_CGve0M8HHqHmz3DEOc7bogTUS6mJkM_yH6vmk558p4OQCPORvw71g';
+const b64u=x=>{const p='='.repeat((4-x.length%4)%4),r=atob((x+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;pushState()}).catch(()=>{});
+async function pushState(){const t=$('pushT'),m=$('pmsg');if(!t)return;
+  if(!('PushManager' in window)||!('Notification' in window)){t.checked=false;t.disabled=true;m.textContent='Para receberes notificações, abre a Margin pelo ícone no ecrã principal.';return}
+  const sub=swReg&&await swReg.pushManager.getSubscription();t.checked=Notification.permission==='granted'&&!!sub;t.disabled=Notification.permission==='denied';
+  if(Notification.permission==='denied')m.textContent='As notificações estão bloqueadas. Liga-as em Definições › Notificações › Margin.'}
+async function pushOn(){if(!user){pushState();toast('Entra na conta primeiro');return}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){pushState();return}
+    const reg=swReg||await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    await sb.from('kv').upsert({user_id:user.id,k:'push:margin',v:sub.toJSON(),updated_at:new Date().toISOString()});toast('Notificações ligadas')}catch(e){toast('Não consegui ligar as notificações')}pushState()}
+async function pushOff(){try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+    if(sb&&user)await sb.from('kv').delete().eq('user_id',user.id).eq('k','push:margin')}catch(e){}pushState()}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pushT')(e.target.checked?pushOn:pushOff)()});
 
 // ---------- Supabase ----------
 let sb=null,user=null;
