@@ -137,6 +137,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .wal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wal>div{background:var(--card);border-radius:22px;padding:14px 16px}
 .wal .v{font-size:22px;font-weight:500;letter-spacing:-.03em;margin:4px 0 8px}
+.wherebtn{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.12);font-size:13px;font-weight:600}
+.wherebtn span{opacity:.7}
+.split{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg);margin:10px 0 6px}
 .fb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:13px 16px;border-radius:16px;background:var(--bg);font:600 14.5px/1.2 inherit;color:var(--ink);border:0}
 .fb span{color:var(--or)}
 .cal .d{border:0;padding:0;font:inherit;font-size:11px;cursor:pointer}
@@ -228,7 +231,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="card" id="todayCard"></div>
   <div class="game" id="game"></div>
   <div class="card" id="calCard"></div>
-  <button type="button" class="pbtn o" data-more="1" style="margin-top:4px">Ver detalhes do mês</button>
   <div id="moreBox" class="stack" hidden>
   <div class="card alc" id="alCard" hidden></div>
   <div class="sh"><h2>Por categoria</h2><span class="g" style="font-size:13px" id="catSum"></span></div>
@@ -383,6 +385,7 @@ function renderMes(){
   $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7">${left>=0?'Ainda podes gastar':'Passaste o limite em'}</div>
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
     <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow?` · ${e0(orc/dim)} por dia`:''}</div>
+    <button type="button" data-where="1" class="wherebtn">Onde gastei os ${e0(s.vt)} <span>›</span></button>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
     <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?0:s.ext)+extra)}</b></div><button type="button" data-sal="${k}" style="all:unset;cursor:pointer"><span>Salário ✎</span><b>${e0(salOf(k))}${ST.m[k]&&ST.m[k].sal!=null?'':'<small style="opacity:.6;font-size:11px"> previsto</small>'}</b></button><div><span>Fixos</span><b>${e0(s.fix)}</b></div></div>${chalHTML(k)}`;
   renderToday(k,s,orc,dim,isNow);
@@ -444,6 +447,18 @@ function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].in
   if(done)return `<div class="nudge"><p>💪 Hoje resististe ao delivery. ${n>1?`Este mês já foram <b>${n} vezes</b>, cerca de <b>${e0(n*DELIV)}</b> que ficam contigo.`:'São ~25 € que ficam contigo.'}</p></div>`;
   return `<div class="nudge"><p>🍕 <b>Noite de ${dia}.</b> Antes de abrires o Uber Eats: um pedido custa ~${e0(DELIV)}${rest<=0?', e hoje já não tens margem':DELIV>=rest?`, mais do que os ${e0(rest)} que tens hoje`:`, ${Math.round(DELIV/rest*100)}% do que tens hoje`}. ${stk?`Levas <b>${stk} ${stk===1?'fim de semana':'fins de semana'}</b> sem delivery.`:'Faz o jantar em casa e começa uma sequência.'}</p><button type="button" data-resist="1">Hoje não peço 💪</button></div>`}
 
+// ---------- onde gastei ----------
+function openWhere(){const k=CK(),s=monthStats(k),M=ST.m[k]||{g:[]},tot=s.vt||0;
+  const P={};(M.g||[]).filter(x=>!x.p).forEach(x=>{const kk=nrm(x.n)||x.c;const o=P[kk]=P[kk]||{n:x.n||CN[x.c][1],ic:CN[x.c][2],v:0,c:0};o.v+=num(x.v);o.c++});
+  const top=Object.values(P).sort((a,b)=>b.v-a.v).slice(0,6),pe=tot?s.es/tot*100:0;
+  const env=PL().map(p=>[p,(M.g||[]).filter(x=>x.p===p.id).reduce((a,x)=>a+num(x.v),0)]).filter(([,v])=>v);
+  sheet(`<div class="lab">Onde gastei · ${MN[cur.m]}</div>
+    <div style="font-size:34px;font-weight:400;letter-spacing:-.04em">${e0(tot)} <span style="font-size:15px;letter-spacing:0;color:var(--mute)">do dia a dia, de ${e0(limitOf(s))}</span></div>
+    <div class="split"><i style="width:${pe}%;background:var(--ok)"></i><i style="width:${100-pe}%;background:var(--or)"></i></div>
+    <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>🟢 Essencial <b>${e0(s.es)}</b></span><span>🟠 Dispensável <b>${e0(s.ds)}</b></span></div>
+    ${top.length?`<div class="lab" style="margin-top:20px">Onde foi mais dinheiro</div><div class="card" style="padding:4px 16px;margin-top:6px">${top.map(o=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px"><span>${o.ic} ${esc(o.n)}${o.c>1?` <span class="g">· ${o.c}×</span>`:''}</span><b style="font-weight:500">${eur(o.v)}</b></div>`).join('')}</div>`:'<p class="empty">Ainda sem gastos este mês.</p>'}
+    ${env.length?`<div class="lab" style="margin-top:20px">Dos envelopes (não contam para o dia a dia)</div><div class="card" style="padding:4px 16px;margin-top:6px">${env.map(([p,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px"><span>✉️ ${esc(p.n)}</span><b style="font-weight:500">${eur(v)}</b></div>`).join('')}</div>`:''}
+    <div class="stack" style="margin-top:20px">${$('moreBox').innerHTML}</div>`)}
 // ---------- salário do mês ----------
 function openSal(k){const [y,m]=k.split('-').map(Number),M=ST.m[k];
   sheet(`<div class="lab" style="text-align:center">Salário de ${MN[m-1]}</div>
@@ -699,6 +714,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.doneplan){savePlan(true);return}
   if(d.fecho){openFecho(d.fecho);return}
   if(d.sal){openSal(d.sal);return}
+  if(d.where){openWhere();return}
   if(d.salsave){const v=num($('sV').value);if(!v){$('sV').focus();return}const k=d.salsave;mo(k).sal=v;keep();saveMonth(k);closeSheets();renderAll();const dlt=v-salRef();toast(dlt>0?`+${e0(dlt)} vão para a poupança`:dlt<0?`Plafond do mês desce ${e0(-dlt)}`:'Salário registado');return}
   if(d.salclr){const M=mo(d.salclr);delete M.sal;keep();saveMonth(d.salclr);closeSheets();renderAll();return}
   if(d.more){const el=$('moreBox');el.hidden=!el.hidden;t.textContent=el.hidden?'Ver detalhes do mês':'Esconder detalhes';return}
