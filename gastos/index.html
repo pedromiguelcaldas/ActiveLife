@@ -150,8 +150,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .mstats div{background:var(--bg);border-radius:16px;padding:12px 10px;text-align:center}.mstats b{display:block;font-size:20px;font-weight:500;letter-spacing:-.03em}.mstats span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
-.mhw{display:flex;gap:8px;align-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mhw.dragging{position:fixed;z-index:95;transform:scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.18);border-radius:22px;pointer-events:none}
+.mhw{display:flex;gap:8px;align-items:center;touch-action:pan-y;transition:transform .18s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mhw.press{transform:scale(.98)}.mhw.dragging{position:fixed;z-index:95;transform:scale(1.04);transition:none;box-shadow:0 18px 40px rgba(0,0,0,.18);border-radius:22px;pointer-events:none}
 .mhph{border-radius:22px;border:2px dashed var(--line)}.mhw .mh{flex:1}
 .mvb{display:flex;flex-direction:column;gap:6px}.mvb button{width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center}.mvb button:first-child svg{transform:rotate(-90deg)}.mvb button:last-child svg{transform:rotate(90deg)}.mvb button:disabled{opacity:.3}
 .mh{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:22px;padding:16px;cursor:pointer;box-shadow:0 1px 0 var(--line)}
@@ -834,23 +834,28 @@ function renderCal(k,L,dim,isNow){
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
 function anualBox(){const T=fixAT();if(!T)return null;const mi=cur.y<now.getFullYear()?12:cur.y>now.getFullYear()?0:now.getMonth()+1,put=reserva()*mi+funded('anual'),
   paid=C().fixA.filter(f=>f.m<=mi).reduce((a,f)=>a+num(f.v),0),nx=C().fixA.filter(f=>f.m>mi).sort((a,b)=>a.m-b.m)[0];return {T,put,paid,nx}}
-// arrastar para reordenar (premir ~0,35 s e mover)
-(function(){let it=null,timer=null,sy=0,sx=0,dragging=false,ph=null,offY=0,moved=false;
+// reordenar como nas apps nativas: manter premido ~0,4 s, o cartão levanta e depois arrasta-se.
+// Se o dedo se mexer antes disso, é scroll normal.
+(function(){let it=null,timer=null,sy=0,sx=0,cy=0,dragging=false,ph=null,offY=0,raf=0;
   const items=()=>[...document.querySelectorAll('#plList .mhw')];
-  const begin=(y)=>{dragging=true;const r=it.getBoundingClientRect();offY=y-r.top;ph=document.createElement('div');ph.className='mhph';ph.style.height=r.height+'px';it.after(ph);
-    it.classList.add('dragging');it.style.width=r.width+'px';it.style.top=r.top+'px';it.style.left=r.left+'px';navigator.vibrate&&navigator.vibrate(10)};
-  const start=(x,y,el)=>{it=el;sx=x;sy=y;moved=false};
-  const move=(x,y,e)=>{if(!it)return;if(!dragging){if(Math.abs(y-sy)>6&&Math.abs(y-sy)>Math.abs(x-sx)){begin(y)}else return}e.preventDefault();moved=true;it.style.top=(y-offY)+'px';
-    const others=items().filter(z=>z!==it);let before=null;for(const o of others){const r=o.getBoundingClientRect();if(y<r.top+r.height/2){before=o;break}}
-    if(before)before.before(ph);else others.length&&others.at(-1).after(ph)};
-  const end=()=>{clearTimeout(timer);if(dragging&&it){ph.replaceWith(it);it.classList.remove('dragging');it.style.cssText='';C().plOrder=items().map(z=>z.dataset.id);keep();saveCfg();setTimeout(renderPlanos,0);if(moved)window._noTap=Date.now()}it=null;dragging=false;ph=null};
-  document.addEventListener('touchstart',e=>{const el=e.target.closest('#plList .mhw');if(el)start(e.touches[0].clientX,e.touches[0].clientY,el)},{passive:true});
+  const cancel=()=>{clearTimeout(timer);clearTimeout(pt);timer=null;if(it&&!dragging)it.classList.remove('press');if(!dragging)it=null};
+  const begin=()=>{if(!it)return;dragging=true;it.classList.remove('press');const r=it.getBoundingClientRect();offY=cy-r.top;ph=document.createElement('div');ph.className='mhph';ph.style.height=r.height+'px';it.after(ph);
+    it.classList.add('dragging');it.style.width=r.width+'px';it.style.top=r.top+'px';it.style.left=r.left+'px';navigator.vibrate&&navigator.vibrate(12);window._noTap=Date.now();loop()};
+  const place=()=>{if(!dragging)return;it.style.top=(cy-offY)+'px';const others=items().filter(z=>z!==it);let before=null;
+    for(const o of others){const r=o.getBoundingClientRect();if(cy<r.top+r.height/2){before=o;break}}if(before)before.before(ph);else others.length&&others.at(-1).after(ph)};
+  const loop=()=>{if(!dragging)return;const H=innerHeight,ed=90;let v=0;if(cy<ed)v=-Math.ceil((ed-cy)/8);else if(cy>H-ed)v=Math.ceil((cy-(H-ed))/8);if(v){scrollBy(0,v);place()}raf=requestAnimationFrame(loop)};
+  let pt=null;const start=(x,y,el)=>{it=el;sx=x;sy=y;cy=y;pt=setTimeout(()=>{if(it===el&&!dragging)el.classList.add('press')},150);timer=setTimeout(begin,420)};
+  const move=(x,y,e)=>{if(!it)return;cy=y;if(!dragging){if(Math.hypot(x-sx,y-sy)>10)cancel();return}e.preventDefault();place()};
+  const end=()=>{clearTimeout(timer);clearTimeout(pt);timer=null;cancelAnimationFrame(raf);if(dragging&&it){ph.replaceWith(it);it.classList.remove('dragging');it.style.cssText='';C().plOrder=items().map(z=>z.dataset.id);keep();saveCfg();setTimeout(renderPlanos,0);window._noTap=Date.now()}
+    else if(it)it.classList.remove('press');it=null;dragging=false;ph=null};
+  document.addEventListener('touchstart',e=>{const el=e.target.closest('#plList .mhw');if(el&&e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,el)},{passive:true});
   document.addEventListener('touchmove',e=>{if(it)move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  addEventListener('scroll',()=>{if(it&&!dragging)cancel()},{passive:true});
   document.addEventListener('mousedown',e=>{const el=e.target.closest('#plList .mhw');if(el)start(e.clientX,e.clientY,el)});
   document.addEventListener('mousemove',e=>{if(it)move(e.clientX,e.clientY,e)});document.addEventListener('mouseup',end);
   document.addEventListener('contextmenu',e=>{if(e.target.closest('#plList .mhw'))e.preventDefault()});
-  document.addEventListener('click',e=>{if(window._noTap&&Date.now()-window._noTap<400&&e.target.closest('#plList')){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('click',e=>{if(window._noTap&&Date.now()-window._noTap<500&&e.target.closest('#plList')){e.stopPropagation();e.preventDefault()}},true);
 })();
 function renderPlanos(){const L=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0').localeCompare(b.k||'0')),A=anualBox();
   const tot=L.reduce((a,p)=>a+num(p.v),0)+(A?A.T:0),put=L.reduce((a,p)=>a+Math.min(num(p.v),funded(p.id)),0)+(A?Math.min(A.T,A.put):0),falta=Math.max(0,tot-put),pc=tot?put/tot:0,n=L.length+(A?1:0);
@@ -862,7 +867,7 @@ function renderPlanos(){const L=PL().filter(p=>!p.feito).sort((a,b)=>(a.k||'0').
   const card=(id,ic,n,sub,f,T,attr)=>{const p=T?Math.min(1,f/T):0,k=PLs.indexOf(id),full=T-f<1;return `<div class="mhw" data-id="${id}">${ro?`<div class="mvb"><button type="button" data-mv="${id}:-1" ${k===0?'disabled':''} aria-label="Subir">${ico('arrow',16)}</button><button type="button" data-mv="${id}:1" ${k===PLs.length-1?'disabled':''} aria-label="Descer">${ico('arrow',16)}</button></div>`:''}<button class="mh" ${ro?'':attr}><span class="mhic">${ic}</span><span class="mhb"><span class="mht"><b>${esc(n)}</b><span>${e0(f)} <span class="g">de ${e0(T)}</span></span></span><span class="bar" style="height:6px;margin:8px 0 6px"><i style="width:${full?100:p*100}%;background:${full?'var(--ok)':'var(--ink)'}"></i></span><span class="mhs"><span>${sub||''}</span><span style="color:${full?'var(--ok)':'var(--mute)'}">${full?'cheio':'faltam '+e0(Math.max(0,T-f))}</span></span></span></button></div>`};
   const icOf=p=>p.cat==='outros'?ico('shield',20):(CN[p.cat]||CN.outros)[2];
   let h=PLs.map(id=>{if(id==='anual')return A?card('anual',ico('bill',20),'Gastos anuais','Seguros, IMI, dentista…',Math.min(A.T,A.put),A.T,'data-anual="1"'):'';const p=L.find(z=>z.id===id);if(!p)return '';return card(p.id,icOf(p),p.n,'',Math.min(num(p.v),funded(p.id)),num(p.v),`data-plan="${p.id}"`)}).join('');
-  h=`<div class="sh" style="margin:2px 0 -2px"><h2>Prioridades</h2></div>`+h;
+  h=`<div class="sh" style="margin:2px 0 -2px"><h2>Prioridades</h2><span class="g" style="font-size:13px">mantém premido para mudar a ordem</span></div>`+h;
   const done=PL().filter(p=>p.feito);
   $('plList').innerHTML=(h||'<div class="card"><p class="empty">Ainda sem mealheiros. Cria um para a casa, uma viagem ou os imprevistos.</p></div>')+(done.length?`<div class="g" style="font-size:13px;margin:6px 4px 0">Arquivados: ${done.map(p=>`<button type="button" class="lk" data-plan="${p.id}" style="font-size:13px">${esc(p.n)}</button>`).join(', ')}</div>`:'');
   const f=freeX();
@@ -1217,7 +1222,7 @@ document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>
 function renderImp(){$('impCard').hidden=!!ST.imp&&!window._imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
 function renderFb(){const el=$('fbList');if(!el||!C())return;const L=C().fb||[];el.innerHTML=L.length?`<div class="wbox" style="padding:4px 14px;margin-top:14px">${L.map((x,i)=>`<div class="mv" style="cursor:default;align-items:flex-start"><span class="mvn" style="white-space:normal">${esc(x.t)}<small style="display:block;margin:2px 0 0">${+x.d.slice(8)} ${MS[+x.d.slice(5,7)-1]}</small></span><button type="button" data-fbdel="${i}" aria-label="Apagar" style="all:unset;cursor:pointer;color:var(--mute)">${ico('close',18)}</button></div>`).join('')}</div><button type="button" class="pbtn o" data-fbcopy="1" style="margin-top:10px">Copiar ${L.length} ${L.length===1?'sugestão':'sugestões'} para o Claude</button>`:''}
 // ---------- o que há de novo ----------
-const NEWS=[{v:'2026-12-23d',d:'23 dez',t:['As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
+const NEWS=[{v:'2026-12-23e',d:'23 dez',t:['Para mudar a ordem dos mealheiros, mantém o dedo premido num deles até levantar e depois arrasta. Assim já podes fazer scroll à vontade.','As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
 function openNews(){const n=NEWS[0];sheet(`<div class="shead"><div><span class="lab">${n.d}</span><h3>O que há de novo</h3></div></div><div class="wbox" style="padding:6px 16px">${n.t.map(x=>`<div class="wr" style="justify-content:flex-start;gap:10px;align-items:flex-start"><span style="color:var(--or);flex:none">${ico('star',16)}</span><span>${esc(x)}</span></div>`).join('')}</div><div class="bts"><button type="button" class="or" data-closesheet="1">Entendido</button></div>`);try{localStorage.setItem('gastos-news',n.v)}catch(e){}}
 setTimeout(()=>{try{if(localStorage.getItem('gastos-news')!==NEWS[0].v&&!$('sheet').classList.contains('on')&&$('accSheet').hidden)openNews()}catch(e){}},1500);
 function renderAll(){renderFb();processSobras();renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
