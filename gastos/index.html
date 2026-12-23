@@ -949,28 +949,22 @@ function renderAno(){
     ${tile('Juntaste',e0(pou),`meta: ${e0(meta)}`,pou>=meta?'var(--ok)':'var(--or)')}${tile('Despesa mais cara',top?eur(num(top.v)):'—',top?`${esc(top.n||CN[top.c][1])} · ${+top.d.slice(8)} ${MS[+top.d.slice(5,7)-1]}`:'')}
     ${tile('Melhor mês',best?MN[best.i]:'—',best?`juntaste ${e0(best.sav)}`:'','var(--ok)')}${tile('Pior mês',worst?MN[worst.i]:'—',worst?`gastaste ${e0(worst.s.tot)}`:'','var(--or)')}</div>`;
   $('yrMonths').innerHTML=dn.length?dn.map(o=>{const pv=prevTot(y,o.i),isNowM=ks[o.i]===nowK,fr=isNowM?now.getDate()/new Date(y,o.i+1,0).getDate():1,cmp=pv!=null?pv*fr:null,d=cmp!=null?o.s.tot-cmp:0,pc=cmp?Math.round(d/cmp*100):0;
-    return `<button class="ym" data-gomonth="${o.i}"><span class="ymn">${MN[o.i]}<small>juntaste ${e0(o.sav)}</small></span><span class="ymv"><b>${e0(o.s.tot)}</b>${cmp!=null?`<small style="color:${d>0?'#e5484d':'var(--ok)'}">${d>0?'▲':'▼'} ${e0(Math.abs(d))} (${Math.abs(pc)}%) vs ${MS[o.i]} ${y-1}${isNowM?' até dia '+now.getDate():''}</small>`:`<small class="g">sem ${MS[o.i]} ${y-1}</small>`}</span></button>`}).join(''):'<p class="empty">Ainda sem meses registados.</p>';
+    return `<button class="ym" data-gomonth="${o.i}"><span class="ymn">${MN[o.i]}<small>juntaste ${e0(o.sav)}</small></span><span class="ymv"><b>${e0(o.s.tot)}</b>${cmp!=null?`<small style="color:${d>0?'#e5484d':'var(--ok)'}">${d>0?'▲':'▼'} ${e0(Math.abs(d))} ${d>0?'mais':'menos'} que em ${y-1}</small>`:''}</span></button>`}).join(''):'<p class="empty">Ainda sem meses registados.</p>';
   const pvs=ks.map((k,i)=>prevTot(y,i)),dim=i=>new Date(y,i+1,0).getDate(),ci=ks.indexOf(nowK);
   const base=Math.max(...ss.map((s,i)=>done[i]?s.tot:0),...ss.map((s,i)=>done[i]?s.inc:0),1),mx=Math.max(base*1.35,...pvs.map(v=>v&&v<base*2.2?v*1.05:0));
   const W=340,H=170,bw=W/12,X=i=>i*bw+bw/2,Yv=v=>Math.max(-4,H-(v/mx)*H);
-  const pts=pvs.map((v,i)=>v==null?null:[X(i),Yv(v)]),line=pts.filter(Boolean).map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
   const incP=ss.map((s,i)=>done[i]?[X(i),Yv(s.inc)]:null).filter(Boolean),incl=incP.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
-  const prop=ci>=0&&pvs[ci]!=null?pvs[ci]*now.getDate()/dim(ci):null;
-  const bars=ss.map((s,i)=>{const v=done[i]?s.tot:0,h=(v/mx)*H;const over=pvs[i]!=null&&v>(i===ci?prop:pvs[i]);return done[i]?`<rect x="${(i*bw+bw*.22).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw*.56).toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${over?'var(--or)':'var(--ink)'}" opacity="${i===ci?.85:1}" data-yi="${i}"/>`:`<rect x="${(i*bw+bw*.22).toFixed(1)}" y="${H-4}" width="${(bw*.56).toFixed(1)}" height="4" rx="2" fill="var(--line)"/>`}).join('');
+  const prop=ci>=0&&pvs[ci]!=null?pvs[ci]*now.getDate()/dim(ci):null,bW=bw*.34;
+  const bar=(x,v,fill,lab)=>{const top=v>mx,h=Math.min(v,mx)/mx*H;return `<rect x="${x.toFixed(1)}" y="${(H-h).toFixed(1)}" width="${bW.toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" rx="3" fill="${fill}"/>${top&&lab?`<text x="${(x+bW/2).toFixed(1)}" y="-4" text-anchor="middle" font-size="8" fill="var(--mute)">${Math.round(v/1000)}k</text>`:''}`};
+  const bars=ss.map((s,i)=>{const x0=i*bw+bw*.14,v=done[i]?s.tot:0,pv=pvs[i],ref=i===ci?prop:pv,over=pv!=null&&done[i]&&v>ref;
+    return (pv!=null?bar(x0,pv,'var(--line)',1):'')+(done[i]?bar(x0+bW+1,v,over?'var(--or)':'var(--ink)',1):'')}).join('');
   $('yrChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Gastos por mês</b><span class="g" style="font-size:12px">${y} vs ${y-1}</span></div>
-    <svg viewBox="0 -22 ${W} ${H+38}" width="100%" style="display:block;margin-top:10px;overflow:visible">
-      ${incl?`<path d="${incl}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
+    <svg viewBox="0 -14 ${W} ${H+30}" width="100%" style="display:block;margin-top:10px;overflow:visible">
       ${bars}
-      ${line?`<path d="${line}" fill="none" stroke="var(--ok)" stroke-width="2"/>`+pvs.map((v,i)=>v==null?'':v>mx?`<path d="M${X(i)-4},${-1} L${X(i)},${-7} L${X(i)+4},${-1}" fill="var(--ok)"/><text x="${X(i)}" y="-10" text-anchor="middle" font-size="8.5" fill="var(--ok)">${Math.round(v/1000)}k</text>`:`<circle cx="${X(i)}" cy="${Yv(v)}" r="2.6" fill="var(--ok)"/>`).join(''):''}
-      ${prop!=null?`<line x1="${(ci*bw+bw*.1).toFixed(1)}" x2="${(ci*bw+bw*.9).toFixed(1)}" y1="${Yv(prop).toFixed(1)}" y2="${Yv(prop).toFixed(1)}" stroke="var(--ok)" stroke-width="3" stroke-linecap="round"/>`:''}
+      ${incl?`<path d="${incl}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
       ${ks.map((k,i)=>`<text x="${X(i)}" y="${H+15}" text-anchor="middle" font-size="9.5" fill="${i===ci?'var(--ink)':'var(--mute)'}" font-weight="${i===ci?700:400}">${MS[i].toUpperCase()}</text>`).join('')}
     </svg>
-    <div class="lgd"><span><i style="background:var(--ink)"></i>${y}</span><span><i style="background:var(--or)"></i>acima de ${y-1}</span><span><i class="ln"></i>${y-1}</span><span><i class="ds"></i>entradas</span></div>
-    <div id="yrDet" class="yrdet"></div>`;
-  const det=i=>{const s=ss[i],pv=pvs[i],pm=i>0&&done[i-1]?ss[i-1].tot:null,isC=i===ci;
-    $('yrDet').innerHTML=`<b>${MN[i]}</b><div class="yrrow"><span>Gastos</span><b>${done[i]?e0(s.tot):'—'}</b></div>${pm!=null?`<div class="yrrow"><span>Mês anterior (${MS[i-1]})</span><b>${e0(pm)}</b></div>`:''}${pv!=null?`<div class="yrrow"><span>${MS[i]} ${y-1}</span><b>${e0(pv)}</b></div>`:''}${isC&&prop!=null?`<div class="yrrow"><span>${MS[i]} ${y-1} até dia ${now.getDate()}</span><b>${e0(prop)}</b></div>`:''}${done[i]?`<div class="yrrow"><span>Entradas</span><b>${e0(s.inc)}</b></div>`:''}`};
-  det(ci>=0?ci:Math.max(0,dn.length?dn.at(-1).i:0));
-  $('yrChart').querySelectorAll('[data-yi]').forEach(r=>r.addEventListener('click',()=>det(+r.dataset.yi)));
+    <div class="lgd"><span><i style="background:var(--line)"></i>${y-1}</span><span><i style="background:var(--ink)"></i>${y}</span><span><i style="background:var(--or)"></i>${y} acima de ${y-1}</span><span><i class="ds"></i>entradas de ${y}</span></div>`;
   const avg=k=>{let t=0;ks.forEach((kk,i)=>{if(done[i])t+=(ss[i].by[k]||0)});return n?t/n:0};
   $('yrCmp').innerHTML=`<div class="cmp h"><span style="text-align:left">Categoria</span><span>2026</span><span>${y}</span></div>`+CATS.map(([id,nm])=>{const a=avg26(id),b=avg(id);return (a||b)?`<div class="cmp"><span style="text-align:left;color:var(--ink)">${esc(nm)}</span><span>${e0(a)}</span><b style="color:${n&&b>a?'var(--or)':'inherit'}">${n?e0(b):'—'}</b></div>`:''}).join('');
 }
