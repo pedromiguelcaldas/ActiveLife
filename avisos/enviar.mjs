@@ -68,6 +68,11 @@ if(modo==='fecho'||modo==='ontem'){try{
   }}catch(e){console.log('Gastos:',e.message)}}
 // Gastos: fixos variáveis por atualizar (7 e 2 dias antes do fim do mês)
 if(modo==='fixos'){try{const MK=hoje.slice(0,7),D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate();
+  // gastos anuais: aviso 7 dias antes do mês e no dia 1
+  if(D===1||D===dim-7){const g0=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['gastos:cfg']})).map(r=>[r.k,r.v]));const c0=g0['gastos:cfg'];
+    const mm=D===1?+MK.slice(5,7):(+MK.slice(5,7)%12)+1,its=c0?(c0.fixA||[]).filter(f=>+f.m===mm&&Number(f.v)>0):[];
+    if(its.length){const tot=its.reduce((a,f)=>a+Number(f.v),0),eu=v=>Math.round(v)+' €';
+      msgs.push({title:D===1?'Este mês tens gastos anuais':'No próximo mês tens gastos anuais',body:`${its.map(f=>`${f.n} ${eu(f.v)}`).join(', ')}${its.length>1?` · total ${eu(tot)}`:''}. Sai do mealheiro dos gastos anuais.`,url:'./gastos/#planos',tag:'anuais'})}}
   if(D===dim-7||D===dim-2){const g=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['gastos:cfg','gastos:'+MK]})).map(r=>[r.k,r.v]));const c=g['gastos:cfg'],M=g['gastos:'+MK]||{};
     const isVar=f=>f.var!=null?!!f.var:/luz|g[áa]s|[áa]gua|psic|activeflow/i.test(f.n||'');const falta=c?(c.fixM||[]).filter(f=>isVar(f)&&!(M.fxv&&M.fxv[f.id]!=null)).map(f=>f.n):[];
     if(falta.length)msgs.push({title:'Fixos por atualizar',body:`Ainda não puseste quanto pagaste de ${falta.slice(0,4).join(', ').toLowerCase()}${falta.length>4?'…':''}.`,url:'./gastos/#fixos',tag:'fixos'})}
