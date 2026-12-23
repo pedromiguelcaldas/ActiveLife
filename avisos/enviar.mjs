@@ -35,6 +35,19 @@ if(modo==='noite'){
   if(p<META)msgs.push({title:p?`Proteína: ${p} g de ${META} g`:'Proteína de hoje',body:p?`Faltam ${META-p} g. Um batido, ou 2 ovos cozidos e uma lata de atum, ajudam.`:'Ainda não registaste refeições hoje.',url:'./#comida',tag:'proteina'});
   if(t&&t.type!=='rest'&&!feitos.has(t.id))msgs.push({title:'Marcaste o treino de hoje?',body:titulo(t),url:'./',tag:'marcar'});
 }
+// Gastos: empurrão nas noites de sexta, sábado e domingo
+const wd=new Date(hoje+'T12:00').getDay();
+if(modo==='noite'&&[5,6,0].includes(wd)){try{
+  const MK=hoje.slice(0,7),g=Object.fromEntries((await rpc('widget_kv',{t:codigo,ks:['gastos:cfg','gastos:'+MK]})).map(r=>[r.k,r.v]));
+  const c=g['gastos:cfg'],M=g['gastos:'+MK]||{g:[]},n=v=>Number(v)||0;
+  if(c&&!(M.r||[]).includes(hoje)){
+    const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
+    const L=Math.max(0,n(c.inc&&c.inc.sal)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.planos||[]).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k)+1),0)-n(c.meta));
+    const D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
+    const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===hoje).reduce((a,x)=>a+n(x.v),0);
+    const resto=Math.round((L-antes)/(dim-D+1)-hj),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
+    msgs.push({title:`${dia} à noite 🍕`,body:resto>0?`Ainda tens ${resto} € para hoje. Um Uber Eats leva ~25 € — e se cozinhares em casa?`:`Hoje já passaste o limite. Jantar em casa e amanhã recuperas.`,url:'./gastos/',tag:'gastos'});
+  }}catch(e){console.log('Gastos:',e.message)}}
 if(modo==='compras')msgs.push({title:'Nova semana de compras',body:'Revê o que tens em casa antes de ires às compras.',url:'./#novasemana',tag:'compras'});
 if(modo==='teste')msgs.push({title:'ActiveLife',body:'As notificações estão a funcionar ✓',url:'./',tag:'teste'});
 

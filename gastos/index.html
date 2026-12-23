@@ -129,6 +129,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .ms b{color:var(--ink);font-weight:600}
 .alc{display:flex;align-items:center;gap:12px;font-size:14px}
 .alc .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
+/* grupos e cartões */
+.esst{border:0;background:var(--bg);color:var(--mute);border-radius:999px;padding:3px 9px;font:600 11.5px/1.2 inherit;margin-top:4px}
+.esst.on{background:color-mix(in srgb,var(--ok) 22%,var(--bg));color:var(--ink)}
+.grp{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.grp b{font-size:14px;color:var(--ink);letter-spacing:0}
+.wal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wal>div{background:var(--card);border-radius:22px;padding:14px 16px}
+.wal .v{font-size:22px;font-weight:500;letter-spacing:-.03em;margin:4px 0 8px}
+.nudge{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.nudge p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
+.nudge button{border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:10px 16px;font:600 14px/1 inherit;width:100%}
 /* calendário */
 .today{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .today .v{font-size:34px;font-weight:400;letter-spacing:-.04em;line-height:1}
@@ -206,6 +217,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section class="view stack" id="v-mes">
   <div class="hero" id="hero"></div>
   <div class="card" id="todayCard"></div>
+  <div class="wal" id="walCard" hidden></div>
   <div class="game" id="game"></div>
   <div class="card" id="calCard"></div>
   <div class="card alc" id="alCard" hidden></div>
@@ -242,6 +254,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="card" id="plTop"></div>
   <div class="sh"><h2>Rendimento por mês</h2></div>
   <div class="card" id="plInc" style="padding:4px 16px"></div>
+  <div class="sh"><h2>Cartões da empresa</h2></div>
+  <div class="card" id="plCart" style="padding:4px 16px"></div>
   <div class="sh"><h2>Orçamento por categoria</h2><span class="g" style="font-size:13px">2026 em média</span></div>
   <div class="card" id="plCat" style="padding:4px 16px"></div>
   <div class="card stack" id="pl26"></div>
@@ -290,7 +304,11 @@ const now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(
 const CATS=[
   ['super','Supermercado','🛒'],['rest','Restaurantes e cafés','☕'],['carro','Combustível e portagens','⛽'],['transp','Uber e transportes','🚕'],
   ['viagens','Viagens','✈️'],['saidas','Saídas e lazer','🎟️'],['roupa','Roupa e compras','🛍️'],['saude','Saúde e cuidados','💊'],
-  ['desporto','Desporto','🏃'],['prendas','Prendas','🎁'],['casa','Casa','🛋️'],['outros','Outros','•']];
+  ['desporto','Desporto','🏃'],['prendas','Prendas','🎁'],['casa','Casa','🛋️'],['outros','Outros','•'],
+  ['delivery','Uber Eats e delivery','🛵'],['auto','Carro (manutenção, ITV…)','🔧']];
+const ESS0=['super','saude','desporto','casa','auto'];
+const isEss=id=>(C().ess||ESS0).includes(id);
+const WAL={ref:['Cartão refeição','🍽️'],tr:['Cartão transporte','🚇']};
 const CN=Object.fromEntries(CATS.map(c=>[c[0],c]));
 const avg26=k=>{const a=(ST.h26&&ST.h26.cat[k])||[];return a.length?a.reduce((x,y)=>x+y,0)/12:0};
 const has26=()=>!!ST.h26;
@@ -301,7 +319,7 @@ const DEF={inc:{sal:0,renda:0},meta:0,orc:Object.fromEntries(CATS.map(c=>[c[0],0
 const LS='gastos-v1';
 let ST={cfg:JSON.parse(JSON.stringify(DEF)),m:{},h26:null,imp:false};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.cfg){ST=s}}catch(e){}
-const C=()=>ST.cfg;
+const C=()=>{const c=ST.cfg;if(c){if(!c.cart)c.cart={ref:0,tr:0};if(!c.ess)c.ess=ESS0.slice();if(!c.orc)c.orc={}}return c};
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}};
 const mo=k=>ST.m[k]||(ST.m[k]={g:[],e:[],fx:{}});
 let cur={y:now.getFullYear(),m:now.getMonth()};
@@ -321,11 +339,12 @@ const incBase=()=>num(C().inc.sal)+num(C().inc.renda);
 const orcT=()=>Object.values(C().orc).reduce((a,v)=>a+num(v),0);
 // limite do mês para o dia a dia: primeiro a poupança, depois o resto
 const limitOf=s=>Math.max(0,incBase()-fixMT()-reserva()-contrib()-num(C().meta));
-function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={};let vt=0,pt=0;
-  for(const x of M.g){if(x.p){pt+=num(x.v);continue}by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v)}
+function monthStats(k){const M=ST.m[k]||{g:[],e:[],fx:{}};const by={},wal={ref:0,tr:0},wby={};let vt=0,pt=0,es=0,ds=0;
+  for(const x of M.g){if(x.p){pt+=num(x.v);continue}if(x.w){wal[x.w]=(wal[x.w]||0)+num(x.v);wby[x.c]=(wby[x.c]||0)+num(x.v);continue}
+    by[x.c]=(by[x.c]||0)+num(x.v);vt+=num(x.v);if(isEss(x.c))es+=num(x.v);else ds+=num(x.v)}
   const ext=M.e.reduce((a,x)=>a+num(x.v),0);
   const [y,m]=k.split('-').map(Number),anual=C().fixA.filter(f=>f.m===m).reduce((a,f)=>a+num(f.v),0);
-  return {by,vt,pt,ext,anual,inc:incBase()+ext,fix:fixMT(),tot:vt+pt+fixMT()+anual}}
+  return {by,wal,wby,es,ds,vt,pt,ext,anual,inc:incBase()+ext,fix:fixMT(),tot:vt+pt+fixMT()+anual}}
 
 // ---------- MÊS ----------
 function renderMes(){
@@ -338,9 +357,12 @@ function renderMes(){
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
     <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+s.ext+extra)}</b></div><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Planos</span><b>${e0(contrib())}</b></div></div>`;
   renderToday(k,s,orc,dim,isNow);
-  const rows=CATS.filter(([id])=>num(C().orc[id])||s.by[id]).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0)).map(([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0);
-    return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>de ${e0(o)}</small></span></button>`});
-  $('cats').innerHTML=rows.join('')||'<p class="empty">Ainda sem orçamento.</p>';
+  const catRow=([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0),w=s.wby[id]||0;
+    return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>${o?`de ${e0(o)}`:''}${w?` · +${e0(w)} cartão`:''}</small></span></button>`};
+  const grpC=(ess)=>{const list=CATS.filter(([id])=>isEss(id)===ess&&(num(C().orc[id])||s.by[id]||s.wby[id])).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0));
+    return list.length?`<div class="grp"><span>${ess?'Essenciais':'Dispensáveis'}</span><b>${e0(ess?s.es:s.ds)}</b></div>`+list.map(catRow).join(''):''};
+  $('cats').innerHTML=(grpC(true)+grpC(false))||'<p class="empty">Ainda sem orçamento.</p>';
+  renderWallets(s,isNow);
   renderGame(k,s,orc,dim,isNow);renderCal(k,orc,dim,isNow);
   const al=ST.al&&ST.al.m===k?ST.al:null;$('alCard').hidden=!al;
   if(al)$('alCard').innerHTML=`<span class="dot">🛒</span><span style="flex:1">A ActiveLife prevê <b>${e0(al.mes)}</b> de supermercado este mês<br><span class="g" style="font-size:12.5px">Registado até agora: ${e0(s.by.super||0)} · próxima compra ~${e0(al.semana)}</span></span>`;
@@ -351,12 +373,12 @@ function renderMes(){
   for(const d of Object.keys(grp)){const dt=new Date(d+'T12:00');const tl=d===TODAY?'Hoje':`${DN[dt.getDay()]}, ${dt.getDate()} ${MS[dt.getMonth()]}`;const sum=grp[d].filter(x=>x.t==='g').reduce((a,x)=>a+num(x.v),0);
     h+=`<div class="day" style="display:flex;justify-content:space-between"><span>${tl}</span><span>${sum?e0(sum):''}</span></div><div class="card" style="padding:2px 16px">${grp[d].map(x=>{const c=CN[x.c]||CN.outros;
       return x.t==='e'?`<button class="ex" data-ed="e:${x.id}"><span class="dot">↓</span><span class="tx"><b>${esc(x.n||'Entrada')}</b><span>Entrada extra</span></span><span class="v in">+${eur(num(x.v))}</span></button>`
-        :`<button class="ex" data-ed="g:${x.id}"><span class="dot">${c[2]}</span><span class="tx"><b>${esc(x.n||c[1])}</b><span>${esc(c[1])}${x.p?' · plano':x.al?' · ActiveLife':''}</span></span><span class="v">${eur(num(x.v))}</span></button>`}).join('')}</div>`}
+        :`<button class="ex" data-ed="g:${x.id}"><span class="dot">${c[2]}</span><span class="tx"><b>${esc(x.n||c[1])}</b><span>${esc(c[1])}${x.w?' · '+WAL[x.w][0]:''}${x.p?' · plano':x.al?' · ActiveLife':''}</span></span><span class="v">${eur(num(x.v))}</span></button>`}).join('')}</div>`}
   $('list').innerHTML=h;
 }
 
 // ---------- jogo: ritmo, sequência e poupança do ano ----------
-function dayPace(k,orc,dim){const M=ST.m[k]||{g:[]},per={};for(const x of M.g){if(x.p)continue;const d=+x.d.slice(8,10);per[d]=(per[d]||0)+num(x.v)}
+function dayPace(k,orc,dim){const M=ST.m[k]||{g:[]},per={};for(const x of M.g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);per[d]=(per[d]||0)+num(x.v)}
   const out=[];let acc=0;for(let d=1;d<=dim;d++){acc+=per[d]||0;out.push(acc<=orc*d/dim+0.01)}return out}
 function yearSaved(y){const nowK=curK();let t=0,n=0;for(let i=0;i<12;i++){const k=mk(y,i);if(k>nowK)break;if(!(ST.m[k]&&(ST.m[k].g.length||ST.m[k].e.length)))continue;const s=monthStats(k);t+=s.inc-s.tot-reserva();n++}return {t,n}}
 function renderGame(k,s,orc,dim,isNow){
@@ -372,12 +394,28 @@ function renderGame(k,s,orc,dim,isNow){
     <div class="d" style="margin-top:6px">${next?`Próxima meta: ${e0(goal*next)} · faltam ${e0(goal*next-ys.t)}`:'🎉 Meta do ano cumprida'}</div></div>`;
 }
 
+// ---------- cartões ----------
+function renderWallets(s,isNow){const c=C().cart,ks=Object.keys(WAL).filter(w=>num(c[w]));const el=$('walCard');el.hidden=!ks.length;
+  el.innerHTML=ks.map(w=>{const tot=num(c[w]),u=s.wal[w]||0,p=tot?u/tot:0;return `<div><div class="lab">${WAL[w][1]} ${WAL[w][0]}</div><div class="v">${e0(Math.max(0,tot-u))}</div><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div><div class="g" style="font-size:12px;margin-top:6px">${e0(u)} usados de ${e0(tot)}</div></div>`}).join('')}
+// ---------- empurrão do fim de semana ----------
+const DELIV=25;
+const dow=ds=>new Date(ds+'T12:00').getDay();
+function wkKey(ds){const d=new Date(ds+'T12:00');d.setDate(d.getDate()-(d.getDay()+2)%7);return d.toISOString().slice(0,10)} // sexta desse fim de semana
+function weekendStreak(){const all=Object.values(ST.m).flatMap(M=>M.g||[]);if(!all.length)return 0;
+  const first=wkKey(all.map(x=>x.d).sort()[0]),bad=new Set(all.filter(x=>x.c==='delivery'&&[5,6,0].includes(dow(x.d))).map(x=>wkKey(x.d)));
+  const d=new Date(wkKey(TODAY)+'T12:00');let n=0;
+  for(let i=0;i<60;i++){d.setDate(d.getDate()-7);const k=d.toISOString().slice(0,10);if(k<first||bad.has(k))break;n++}return n}
+function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].includes(wd)||h<17)return '';
+  const M=mo(k),done=(M.r||[]).includes(TODAY),n=(M.r||[]).length,stk=weekendStreak(),dia={5:'sexta',6:'sábado',0:'domingo'}[wd];
+  if(done)return `<div class="nudge"><p>💪 Hoje resististe ao delivery. ${n>1?`Este mês já foram <b>${n} vezes</b>, cerca de <b>${e0(n*DELIV)}</b> que ficam contigo.`:'São ~25 € que ficam contigo.'}</p></div>`;
+  return `<div class="nudge"><p>🍕 <b>Noite de ${dia}.</b> Antes de abrires o Uber Eats: um pedido custa ~${e0(DELIV)}${rest>0?`, ${Math.round(DELIV/rest*100)}% do que tens hoje`:''}. ${stk?`Levas <b>${stk} ${stk===1?'fim de semana':'fins de semana'}</b> sem delivery.`:'Faz o jantar em casa e começa uma sequência.'}</p><button type="button" data-resist="1">Hoje não peço 💪</button></div>`}
+
 // ---------- hoje e calendário ----------
-function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p)continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
+function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
 function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidden=true;return}el.hidden=false;
   const pdx=perDay(k),d=now.getDate();let before=0;for(let i=1;i<d;i++)before+=pdx[i]||0;
   const can=Math.max(0,(L-before)/(dim-d+1)),hoje=pdx[d]||0,rest=can-hoje;
-  el.innerHTML=`<div class="today"><div><div class="lab">Hoje podes gastar</div><div class="v" style="margin-top:4px;color:${rest<0?'var(--or)':'inherit'}">${e0(Math.max(0,rest))}</div><div class="g" style="font-size:13px;margin-top:4px">${hoje?`Já gastaste ${eur(hoje)} hoje, de ${e0(can)}`:`De ${e0(can)} · os dias sem gastos fazem subir este valor`}</div></div><div style="font-size:44px;line-height:1">${hoje===0?'⭐':rest>=0?'👍':'⚠️'}</div></div>`}
+  el.innerHTML=`<div class="today"><div><div class="lab">Hoje podes gastar</div><div class="v" style="margin-top:4px;color:${rest<0?'var(--or)':'inherit'}">${e0(Math.max(0,rest))}</div><div class="g" style="font-size:13px;margin-top:4px">${hoje?`Já gastaste ${eur(hoje)} hoje, de ${e0(can)}`:`De ${e0(can)} · os dias sem gastos fazem subir este valor`}</div></div><div style="font-size:44px;line-height:1">${hoje===0?'⭐':rest>=0?'👍':'⚠️'}</div></div>${nudgeHTML(k,rest)}`}
 function renderCal(k,L,dim,isNow){
   const [y,m]=k.split('-').map(Number),pdx=perDay(k),first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
   let acc=0,stars=0,zeros=0,cells=['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(first);
@@ -424,7 +462,7 @@ function delPlan(){const id=edp.id;C().planos=PL().filter(z=>z.id!==id);for(cons
 function renderFixos(){
   const k=CK(),M=mo(k),grp=(arr,fn)=>{const G={};arr.forEach(f=>{(G[f.g||'Outros']=G[f.g||'Outros']||[]).push(f)});return Object.entries(G).map(([g,fs])=>`<div class="day" style="margin-top:10px">${esc(g)}</div>${fs.map(fn).join('')}`).join('')};
   const paid=C().fixM.filter(f=>M.fx[f.id]).reduce((a,f)=>a+num(f.v),0);
-  $('fixM').innerHTML=grp(C().fixM,f=>`<div class="fx"><button class="chk ${M.fx[f.id]?'on':''}" data-pay="${f.id}" aria-pressed="${!!M.fx[f.id]}" aria-label="Pago: ${esc(f.n)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${M.fx[f.id]?'Pago em '+MS[cur.m]:num(f.f)===2?'A cada 2 meses · '+eur(num(f.v)/2)+'/mês':'Por pagar'}</span></button><span class="v">${eur(num(f.v))}</span></div>`)+
+  $('fixM').innerHTML=grp(C().fixM,f=>`<div class="fx"><button class="chk ${M.fx[f.id]?'on':''}" data-pay="${f.id}" aria-pressed="${!!M.fx[f.id]}" aria-label="Pago: ${esc(f.n)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${M.fx[f.id]?'Pago em '+MS[cur.m]:num(f.f)>1?'A cada '+num(f.f)+' meses · '+eur(num(f.v)/num(f.f))+'/mês':'Por pagar'}</span></button><span class="v">${eur(num(f.v))}</span></div>`)+
     `<div class="tot"><span>Total por mês</span><b>${e0(fixMT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">${e0(paid)} já pagos em ${MN[cur.m].toLowerCase()}</div>`;
   $('fixA').innerHTML=grp(C().fixA,f=>`<div class="fx"><button class="tx" data-editfix="a:${f.id}"><b>${esc(f.n)}</b><span>${num(f.v)?'Em '+MN[f.m-1].toLowerCase():'Põe o valor quando souberes'}</span></button><span class="v ${num(f.v)?'':'g'}">${num(f.v)?eur(num(f.v)):'—'}</span></div>`)+
     `<div class="tot"><span>Total por ano</span><b>${e0(fixAT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">Guarda ${e0(reserva())} por mês para estas despesas.</div>`;
@@ -460,7 +498,8 @@ function renderPlano(){
   $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário (líquido)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
     <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${num(C().inc.renda)}"></div>
     <div class="g" style="font-size:13px;padding:4px 0 10px">O prémio e os freelances registam-se como entradas extra no mês em que chegam.</div>`;
-  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}${has26()?`<small>2026: ${e0(avg26(id))}/mês</small>`:''}</span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orcT())}</b></div><div style="height:10px"></div>`;
+  $('plCart').innerHTML=Object.entries(WAL).map(([w,[n,ic]])=>`<div class="pl"><span class="nm">${ic} ${n}<small>Por mês · não conta para o limite</small></span><input class="num" inputmode="decimal" data-cfg="cart.${w}" value="${num(C().cart[w])}"></div>`).join('');
+  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}<small><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}">${isEss(id)?'Essencial':'Dispensável'}</button>${has26()?` · 2026: ${e0(avg26(id))}/mês`:''}</small></span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orcT())}</b></div><div style="height:10px"></div>`;
   $('pl26').hidden=!(ST.notas&&ST.notas.length);$('pl26').innerHTML=ST.notas&&ST.notas.length?`<b style="font-size:15px">O que aprendi com 2026</b>${ST.notas.map(t=>`<p class="note">${esc(t)}</p>`).join('')}`:'';
 }
 
@@ -480,11 +519,13 @@ document.querySelectorAll('.sheet').forEach(el=>{let y0=null,dy=0,t0=0;
 // adicionar / editar gasto
 let ed=null;
 function openGasto(x,tipo='g'){
-  const isE=tipo==='e';ed={id:x?x.id:null,t:tipo,c:x?x.c:'super'};
+  const isE=tipo==='e';ed={id:x?x.id:null,t:tipo,c:x?x.c:'super',w:x&&x.w||''};
+  const cw=Object.keys(WAL).filter(w=>num(C().cart[w]));
   const d=x?x.d:(CK()===TODAY.slice(0,7)?TODAY:CK()+'-01');
   sheet(`<div class="lab" style="text-align:center">${x?'Editar':'Novo'} ${isE?'entrada extra':'gasto'}</div>
     <div class="amt"><input id="fV" inputmode="decimal" placeholder="0" value="${x?String(num(x.v)).replace('.',','):''}" aria-label="Valor"><span>€</span></div>
     ${isE?'':`<div class="chips" id="fC">${CATS.map(([id,n,ic])=>`<button type="button" data-pickc="${id}" aria-pressed="${id===ed.c}">${ic} ${esc(n)}</button>`).join('')}</div>`}
+    ${isE||!cw.length?'':`<div class="lab" style="margin:4px 0 -4px">Pago com</div><div class="chips"><button type="button" data-pickw="" aria-pressed="${!ed.w}">💳 Conta</button>${cw.map(w=>`<button type="button" data-pickw="${w}" aria-pressed="${ed.w===w}">${WAL[w][1]} ${WAL[w][0]}</button>`).join('')}</div>`}
     <div class="fld"><label for="fN">${isE?'De onde veio':'Onde (opcional)'}</label><input id="fN" value="${esc(x?x.n:'')}" placeholder="${isE?'Ex.: prémio, freelance':'Ex.: Mercadona, Uber, jantar'}" autocomplete="off"></div>
     <div class="fld"><label for="fD">Data</label><input id="fD" type="date" value="${d}"></div>
     <div class="bts">${x?'<button type="button" class="del" data-delx="1">Apagar</button>':''}<button type="button" class="or" data-savex="1">${x?'Guardar':'Adicionar'}</button></div>`);
@@ -494,10 +535,10 @@ function saveX(){const v=num($('fV').value);if(!v){$('fV').focus();return}
   const d=$('fD').value||TODAY,k=d.slice(0,7),n=$('fN').value.trim(),arr=ed.t==='e'?'e':'g';
   // tirar do mês antigo (se mudou de data)
   for(const kk of Object.keys(ST.m)){const M=ST.m[kk];const i=M[arr].findIndex(z=>z.id===ed.id);if(i>=0&&ed.id){M[arr].splice(i,1);if(kk!==k)saveMonth(kk)}}
-  const item={id:ed.id||uid(),v,n,d,ts:Date.now()};if(arr==='g')item.c=ed.c;
+  const item={id:ed.id||uid(),v,n,d,ts:Date.now()};if(arr==='g'){item.c=ed.c;if(ed.w)item.w=ed.w}
   mo(k)[arr].push(item);keep();saveMonth(k);closeSheets();
   if(k!==CK()){const [y,m]=k.split('-').map(Number);cur={y,m:m-1}}
-  renderAll();toast(arr==='e'?`Entrada de ${eur(v)} registada`:`${eur(v)} · ${CN[item.c][1]}`)}
+  renderAll();toast(arr==='e'?`Entrada de ${eur(v)} registada`:`${eur(v)} · ${CN[item.c][1]}${item.w?' · '+WAL[item.w][0]:''}`)}
 function delX(){const arr=ed.t==='e'?'e':'g';for(const kk of Object.keys(ST.m)){const M=ST.m[kk];const i=M[arr].findIndex(z=>z.id===ed.id);if(i>=0){const [it]=M[arr].splice(i,1);keep();saveMonth(kk);closeSheets();renderAll();toast('Apagado',()=>{M[arr].push(it);keep();saveMonth(kk);renderAll()});return}}}
 
 // editar fixos
@@ -507,7 +548,7 @@ function openFix(kind,id){const L=kind==='m'?C().fixM:C().fixA,f=id?L.find(z=>z.
   sheet(`<div class="lab">${f?'Editar':'Novo'} fixo ${kind==='m'?'mensal':'anual'}</div>
     <div class="fld"><label for="xN">Nome</label><input id="xN" value="${esc(f?f.n:'')}" placeholder="Ex.: Seguro do carro"></div>
     <div class="fld"><label for="xV">Valor (€)</label><input id="xV" inputmode="decimal" value="${f?String(num(f.v)).replace('.',','):''}"></div>
-    ${kind==='m'?`<div class="fld"><label for="xF">Frequência</label><select id="xF"><option value="1"${!f||num(f.f)!==2?' selected':''}>Todos os meses</option><option value="2"${f&&num(f.f)===2?' selected':''}>A cada 2 meses</option></select></div>`:''}
+    ${kind==='m'?`<div class="fld"><label for="xF">Frequência</label><select id="xF"><option value="1"${!f||num(f.f)<2?' selected':''}>Todos os meses</option><option value="2"${f&&num(f.f)===2?' selected':''}>A cada 2 meses</option><option value="3"${f&&num(f.f)===3?' selected':''}>A cada 3 meses</option></select></div>`:''}
     ${kind==='a'?`<div class="fld"><label for="xM">Mês em que paga</label><select id="xM">${MN.map((n,i)=>`<option value="${i+1}"${f&&f.m===i+1?' selected':''}>${n}</option>`).join('')}</select></div>`:''}
     <div class="fld"><label for="xG">Grupo</label><select id="xG">${gs.map(g=>`<option${f&&f.g===g?' selected':''}>${g}</option>`).join('')}</select></div>
     <div class="bts">${f?'<button type="button" class="del" data-delfix="1">Apagar</button>':''}<button type="button" class="or" data-savefix="1">Guardar</button></div>`)}
@@ -527,6 +568,9 @@ $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()})
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(t.id==='fab'){openGasto(null,'g');return}
   if(t.id==='addIn'){openGasto(null,'e');return}
+  if(d.resist){const M=mo(CK());(M.r=M.r||[]).includes(TODAY)||M.r.push(TODAY);keep();saveMonth(CK());renderAll();toast('Boa! ~25 € que ficam contigo ⭐');return}
+  if(d.ess){const a=C().ess,i=a.indexOf(d.ess);i>=0?a.splice(i,1):a.push(d.ess);keep();saveCfg();renderAll();return}
+  if(d.pickw!==undefined){ed.w=d.pickw;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.pickc){ed.c=d.pickc;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.savex){saveX();return}
   if(d.delx){delX();return}
