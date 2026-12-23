@@ -37,6 +37,7 @@ async function load() {
 }
 const D = CODIGO ? await load() : {};
 const cfg = D["gastos:cfg"] || null, M = D["gastos:" + MK] || { g: [] };
+const STAR = new Color("#f5a400");
 const num = v => Number(v) || 0;
 // limite do mês = entradas fixas − fixos − reserva anual − planos − poupança (poupar primeiro)
 const mDiff = (a, b) => { const [y1, m1] = a.split("-").map(Number), [y2, m2] = b.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1); };
@@ -53,6 +54,14 @@ const todayCan = orc / DIM * DAY - before, todayLeft = todayCan - todaySpent;
 const spent = (M.g || []).filter(x => !x.p && !x.w).reduce((a, x) => a + num(x.v), 0);
 const left = orc - spent, perDay = Math.max(0, todayLeft), allow = orc * DAY / DIM, ok = spent <= allow + 0.01;
 const pct = orc ? Math.min(1, spent / orc) : 0;
+// plafond diário que acumula: base por dia + o que não gastaste antes
+const base = orc / DIM, acc = todayCan - base;
+const amanha = DAY < DIM ? Math.max(0, todayLeft) + base : null;
+// semana (segunda a domingo): ★ dentro do plafond, ✕ acima
+const perD = {}; (M.g || []).filter(x => !x.p && !x.w).forEach(x => { const d = +String(x.d).slice(8, 10); perD[d] = (perD[d] || 0) + num(x.v); });
+const semana = []; { const wd = (now.getDay() + 6) % 7; let cum = 0; for (let d = 1; d < DAY - wd; d++) cum += perD[d] || 0;
+  for (let i = 0; i < 7; i++) { const d = DAY - wd + i; if (d < 1 || d > DIM) { semana.push(["·", 0.3]); continue; } if (d > DAY) { semana.push(["○", 0.35]); continue; }
+    cum += perD[d] || 0; const okd = cum <= base * d + 0.01; semana.push([d === DAY ? (todayLeft >= 0 ? "●" : "✕") : okd ? "★" : "✕", 1, okd ? (perD[d] ? STAR : OK) : OR]); } }
 const e0 = v => Math.round(v).toLocaleString("pt-PT") + " €";
 
 // ---------- desenho ----------
@@ -102,26 +111,34 @@ if (FAM.startsWith("accessory")) {
 } else if (FAM === "small") {
   const S = Device.screenSize().width >= 428 ? 170 : 158;
   W.backgroundImage = fundo(S, S); W.setPadding(14, 15, 14, 15);
-  txt(W, left >= 0 ? "Ainda podes gastar" : "Passaste em", 11, { peso: "semibold", op: 0.7 });
-  W.addSpacer(2); txt(W, e0(Math.abs(left)), 34, { peso: "light", cor: left >= 0 ? WHITE : OR });
+  txt(W, "Hoje podes gastar", 11, { peso: "semibold", op: 0.7 });
+  W.addSpacer(2); txt(W, (todayLeft < 0 ? "−" : "") + e0(Math.abs(todayLeft)), 34, { peso: "light", cor: todayLeft >= 0 ? WHITE : OR });
+  if (acc > 0.5) txt(W, `🐷 +${e0(acc)} juntados`, 11, { cor: OK });
   W.addSpacer();
   W.addImage(barra(S - 30, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(S - 30, 6);
-  W.addSpacer(7); txt(W, left > 0 ? `Hoje ${e0(perDay)} · ${LEFT_DAYS} dias` : `${MN[now.getMonth()]}`, 11.5, { op: 0.8 });
+  W.addSpacer(7); txt(W, `${MN[now.getMonth()]}: ${left >= 0 ? e0(left) + " livres" : e0(-left) + " acima"}`, 11.5, { op: 0.8 });
   W.addSpacer(3); ritmo(W);
 } else {
   const sw = Device.screenSize().width, Wd = sw >= 428 ? 364 : 338, Hd = sw >= 428 ? 170 : 158;
-  W.backgroundImage = fundo(Wd, Hd); W.setPadding(15, 16, 15, 16);
-  const row = W.addStack(); row.layoutHorizontally();
+  W.backgroundImage = fundo(Wd, Hd); W.setPadding(15, 16, 14, 16);
+  const row = W.addStack(); row.layoutHorizontally(); row.topAlignContent();
   const a = row.addStack(); a.layoutVertically();
-  txt(a, `${left >= 0 ? "Ainda podes gastar" : "Passaste o orçamento em"} · ${MN[now.getMonth()]}`, 11, { peso: "semibold", op: 0.7 });
-  a.addSpacer(2); txt(a, e0(Math.abs(left)), 40, { peso: "light", cor: left >= 0 ? WHITE : OR });
-  a.addSpacer();
-  a.addImage(barra(Wd - 32, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(Wd - 32, 6);
-  a.addSpacer(8);
-  const l = a.addStack(); l.centerAlignContent();
-  txt(l, `${e0(spent)} de ${e0(orc)}`, 12, { op: 0.85 }); l.addSpacer();
-  if (left > 0) { txt(l, `Hoje ${e0(perDay)} · ${LEFT_DAYS} dias`, 12, { op: 0.85 }); l.addSpacer(10); }
-  ritmo(l);
+  txt(a, "Hoje podes gastar", 11, { peso: "semibold", op: 0.7 });
+  a.addSpacer(1); txt(a, (todayLeft < 0 ? "−" : "") + e0(Math.abs(todayLeft)), 40, { peso: "light", cor: todayLeft >= 0 ? WHITE : OR });
+  txt(a, acc > 0.5 ? `🐷 +${e0(acc)} juntados` : acc < -0.5 ? `${e0(-acc)} gastos a mais antes` : `${e0(base)} por dia`, 11.5, { op: 0.85, cor: acc > 0.5 ? OK : acc < -0.5 ? OR : WHITE });
+  row.addSpacer();
+  const b = row.addStack(); b.layoutVertically();
+  if (amanha !== null) { const r = b.addStack(); r.addSpacer(); txt(r, "Amanhã", 11, { peso: "semibold", op: 0.7 }); const r2 = b.addStack(); r2.addSpacer(); txt(r2, e0(amanha), 20, { peso: "regular" }); const r3 = b.addStack(); r3.addSpacer(); txt(r3, "se não gastares", 10, { op: 0.6 }); }
+  b.addSpacer(8);
+  const sr = b.addStack(); sr.spacing = 5; ["S","T","Q","Q","S","S","D"].forEach((l, i) => { const c = sr.addStack(); c.layoutVertically(); c.centerAlignContent();
+    const t1 = c.addStack(); t1.addSpacer(); txt(t1, semana[i][0], 11, { cor: semana[i][2] || WHITE, op: semana[i][1], peso: "semibold" }); t1.addSpacer();
+    const t2 = c.addStack(); t2.addSpacer(); txt(t2, l, 8.5, { op: 0.55 }); t2.addSpacer(); c.size = new Size(14, 26); });
+  W.addSpacer();
+  W.addImage(barra(Wd - 32, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(Wd - 32, 6);
+  W.addSpacer(7);
+  const l = W.addStack(); l.centerAlignContent();
+  txt(l, `${MN[now.getMonth()]}: ${left >= 0 ? e0(left) + " livres" : e0(-left) + " acima"}`, 11.5, { op: 0.85 }); l.addSpacer();
+  txt(l, `${e0(spent)} de ${e0(orc)}`, 11.5, { op: 0.6 });
 }
 
 if (config.runsInWidget) Script.setWidget(W);
