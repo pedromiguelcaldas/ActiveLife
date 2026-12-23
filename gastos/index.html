@@ -957,14 +957,14 @@ function renderAno(){
   const prop=ci>=0&&pvs[ci]!=null?pvs[ci]*now.getDate()/dim(ci):null,bW=bw*.34;
   const bar=(x,v,fill,lab)=>{const top=v>mx,h=Math.min(v,mx)/mx*H;return `<rect x="${x.toFixed(1)}" y="${(H-h).toFixed(1)}" width="${bW.toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" rx="3" fill="${fill}"/>${top&&lab?`<text x="${(x+bW/2).toFixed(1)}" y="-4" text-anchor="middle" font-size="8" fill="var(--mute)">${Math.round(v/1000)}k</text>`:''}`};
   const bars=ss.map((s,i)=>{const x0=i*bw+bw*.14,v=done[i]?s.tot:0,pv=pvs[i],ref=i===ci?prop:pv,over=pv!=null&&done[i]&&v>ref;
-    return (pv!=null?bar(x0,pv,'var(--line)',1):'')+(done[i]?bar(x0+bW+1,v,over?'var(--or)':'var(--ink)',1):'')}).join('');
+    return (pv!=null?bar(x0,pv,'var(--line)',1):'')+(done[i]?bar(x0+bW+1,v,'var(--ink)',1):'')}).join('');
   $('yrChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Gastos por mês</b><span class="g" style="font-size:12px">${y} vs ${y-1}</span></div>
     <svg viewBox="0 -14 ${W} ${H+30}" width="100%" style="display:block;margin-top:10px;overflow:visible">
       ${bars}
       ${incl?`<path d="${incl}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
       ${ks.map((k,i)=>`<text x="${X(i)}" y="${H+15}" text-anchor="middle" font-size="9.5" fill="${i===ci?'var(--ink)':'var(--mute)'}" font-weight="${i===ci?700:400}">${MS[i].toUpperCase()}</text>`).join('')}
     </svg>
-    <div class="lgd"><span><i style="background:var(--line)"></i>${y-1}</span><span><i style="background:var(--ink)"></i>${y}</span><span><i style="background:var(--or)"></i>${y} acima de ${y-1}</span><span><i class="ds"></i>entradas de ${y}</span></div>`;
+    <div class="lgd"><span><i style="background:var(--line)"></i>${y-1}</span><span><i style="background:var(--ink)"></i>${y}</span><span><i class="ds"></i>entradas de ${y}</span></div>`;
   const avg=k=>{let t=0;ks.forEach((kk,i)=>{if(done[i])t+=(ss[i].by[k]||0)});return n?t/n:0};
   $('yrCmp').innerHTML=`<div class="cmp h"><span style="text-align:left">Categoria</span><span>2026</span><span>${y}</span></div>`+CATS.map(([id,nm])=>{const a=avg26(id),b=avg(id);return (a||b)?`<div class="cmp"><span style="text-align:left;color:var(--ink)">${esc(nm)}</span><span>${e0(a)}</span><b style="color:${n&&b>a?'var(--or)':'inherit'}">${n?e0(b):'—'}</b></div>`:''}).join('');
 }
