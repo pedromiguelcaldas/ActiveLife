@@ -45,7 +45,7 @@ if(modo==='noite'&&[5,6,0].includes(wd)){try{
     const L=Math.max(0,n(c.inc&&c.inc.sal)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k)+1),0)-n(c.meta));
     const D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
     const antes=gs.filter(x=>+x.d.slice(8,10)<D).reduce((a,x)=>a+n(x.v),0),hj=gs.filter(x=>x.d===hoje).reduce((a,x)=>a+n(x.v),0);
-    const resto=Math.round((L-antes)/(dim-D+1)-hj),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
+    const resto=Math.round(L/dim*D-antes-hj),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
     msgs.push({title:`${dia} à noite 🍕`,body:resto>0?`Ainda tens ${resto} € para hoje. Um Uber Eats leva ~25 € — e se cozinhares em casa?`:`Hoje já passaste o limite. Jantar em casa e amanhã recuperas.`,url:'./gastos/',tag:'gastos'});
   }}catch(e){console.log('Gastos:',e.message)}}
 if(modo==='compras')msgs.push({title:'Nova semana de compras',body:'Revê o que tens em casa antes de ires às compras.',url:'./#novasemana',tag:'compras'});

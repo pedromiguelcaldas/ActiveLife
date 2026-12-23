@@ -49,7 +49,7 @@ const orc = cfg ? Math.max(0,
 // hoje: o que sobra a dividir pelos dias que faltam (dias sem gastos fazem subir)
 const before = (M.g || []).filter(x => !x.p && !x.w && +String(x.d).slice(8, 10) < DAY).reduce((a, x) => a + num(x.v), 0);
 const todaySpent = (M.g || []).filter(x => !x.p && !x.w && +String(x.d).slice(8, 10) === DAY).reduce((a, x) => a + num(x.v), 0);
-const todayCan = Math.max(0, (orc - before) / LEFT_DAYS), todayLeft = todayCan - todaySpent;
+const todayCan = orc / DIM * DAY - before, todayLeft = todayCan - todaySpent;
 const spent = (M.g || []).filter(x => !x.p && !x.w).reduce((a, x) => a + num(x.v), 0);
 const left = orc - spent, perDay = Math.max(0, todayLeft), allow = orc * DAY / DIM, ok = spent <= allow + 0.01;
 const pct = orc ? Math.min(1, spent / orc) : 0;

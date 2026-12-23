@@ -217,7 +217,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section class="view stack" id="v-mes">
   <div class="hero" id="hero"></div>
   <div class="card" id="todayCard"></div>
-  <div class="wal" id="walCard" hidden></div>
   <div class="game" id="game"></div>
   <div class="card" id="calCard"></div>
   <div class="card alc" id="alCard" hidden></div>
@@ -254,8 +253,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="card" id="plTop"></div>
   <div class="sh"><h2>Rendimento por mês</h2></div>
   <div class="card" id="plInc" style="padding:4px 16px"></div>
-  <div class="sh"><h2>Cartões da empresa</h2></div>
-  <div class="card" id="plCart" style="padding:4px 16px"></div>
   <div class="sh"><h2>Orçamento por categoria</h2><span class="g" style="font-size:13px">2026 em média</span></div>
   <div class="card" id="plCat" style="padding:4px 16px"></div>
   <div class="card stack" id="pl26"></div>
@@ -362,16 +359,15 @@ function renderMes(){
   const extra=Math.max(0,left)*(k<curK()?1:0);
   $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7">${left>=0?'Ainda podes gastar':'Passaste o limite em'}</div>
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))}</div>
-    <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow&&left>0?` · ~${e0(left/dl)} por dia`:''}</div>
+    <div class="sub">${e0(s.vt)} gastos de ${e0(orc)} · depois de pores ${e0(num(C().meta))} de lado${isNow?` · ${e0(orc/dim)} por dia`:''}</div>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
     <div class="row3"><div><span>Poupança</span><b style="color:#7fe0a8">${e0(num(C().meta)+(fundX()?0:s.ext)+extra)}</b></div><div><span>Fixos</span><b>${e0(s.fix)}</b></div><div><span>Planos</span><b>${fundX()?'prémio':e0(contrib())}</b></div></div>${chalHTML(k)}`;
   renderToday(k,s,orc,dim,isNow);
   const catRow=([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0),w=s.wby[id]||0;
-    return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>${o?`de ${e0(o)}`:''}${w?` · +${e0(w)} cartão`:''}</small></span></button>`};
+    return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>${o?`de ${e0(o)}`:''}</small></span></button>`};
   const grpC=(ess)=>{const list=CATS.filter(([id])=>isEss(id)===ess&&(num(C().orc[id])||s.by[id]||s.wby[id])).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0));
     return list.length?`<div class="grp"><span>${ess?'Essenciais':'Dispensáveis'}</span><b>${e0(ess?s.es:s.ds)}</b></div>`+list.map(catRow).join(''):''};
   $('cats').innerHTML=(grpC(true)+grpC(false))||'<p class="empty">Ainda sem orçamento.</p>';
-  renderWallets(s,isNow);
   renderGame(k,s,orc,dim,isNow);renderCal(k,orc,dim,isNow);
   const al=ST.al&&ST.al.m===k?ST.al:null;$('alCard').hidden=!al;
   if(al)$('alCard').innerHTML=`<span class="dot">🛒</span><span style="flex:1">A ActiveLife prevê <b>${e0(al.mes)}</b> de supermercado este mês<br><span class="g" style="font-size:12.5px">Registado até agora: ${e0(s.by.super||0)} · próxima compra ~${e0(al.semana)}</span></span>`;
@@ -407,9 +403,6 @@ function renderGame(k,s,orc,dim,isNow){
 function chalHTML(k){const ch=rentChallenge(cur.y);if(!ch||num(C().meta)<num(C().inc.renda))return '';
   const dots=ch.list.map(([i,g,now])=>`<span title="${MN[i]}" style="opacity:${now?.55:1}">${now?'⏳':g?'🏆':'·'}</span>`).join(' ');
   return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;gap:10px;font-size:13px"><span>🏠 <b>Desafio da renda</b><br><span style="opacity:.7">${ch.ok?`${ch.ok} ${ch.ok===1?'mês cumprido':'meses cumpridos'} só com o salário`:'Viver só do salário'}</span></span><span style="white-space:nowrap">${dots}</span></div>`}
-// ---------- cartões ----------
-function renderWallets(s,isNow){const c=C().cart,ks=Object.keys(WAL).filter(w=>num(c[w]));const el=$('walCard');el.hidden=!ks.length;
-  el.innerHTML=ks.map(w=>{const tot=num(c[w]),u=s.wal[w]||0,p=tot?u/tot:0;return `<div><div class="lab">${WAL[w][1]} ${WAL[w][0]}</div><div class="v">${e0(Math.max(0,tot-u))}</div><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div><div class="g" style="font-size:12px;margin-top:6px">${e0(u)} usados de ${e0(tot)}</div></div>`}).join('')}
 // ---------- empurrão do fim de semana ----------
 const DELIV=25;
 const dow=ds=>new Date(ds+'T12:00').getDay();
@@ -426,9 +419,19 @@ function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].in
 // ---------- hoje e calendário ----------
 function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
 function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidden=true;return}el.hidden=false;
-  const pdx=perDay(k),d=now.getDate();let before=0;for(let i=1;i<d;i++)before+=pdx[i]||0;
-  const can=Math.max(0,(L-before)/(dim-d+1)),hoje=pdx[d]||0,rest=can-hoje;
-  el.innerHTML=`<div class="today"><div><div class="lab">Hoje podes gastar</div><div class="v" style="margin-top:4px;color:${rest<0?'var(--or)':'inherit'}">${e0(Math.max(0,rest))}</div><div class="g" style="font-size:13px;margin-top:4px">${hoje?`Já gastaste ${eur(hoje)} hoje, de ${e0(can)}`:`De ${e0(can)} · os dias sem gastos fazem subir este valor`}</div></div><div style="font-size:44px;line-height:1">${hoje===0?'⭐':rest>=0?'👍':'⚠️'}</div></div>${nudgeHTML(k,rest)}`}
+  const pdx=perDay(k),d=now.getDate(),b=L/dim;let before=0;for(let i=1;i<d;i++)before+=pdx[i]||0;
+  const avail=b*d-before,acc=avail-b,hoje=pdx[d]||0,rest=avail-hoje;
+  let zs=0;for(let i=d-1;i>=1&&!(pdx[i]>0);i--)zs++;
+  const wd=now.getDay(),dn=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  const fut=[1];const toSat=(6-wd+7)%7;if(toSat>1&&d+toSat<=dim)fut.push(toSat);if(d+1>dim)fut.length=0;
+  const prev=fut.map(n=>`<div><span>${n===1?'Amanhã':dn[(wd+n)%7][0].toUpperCase()+dn[(wd+n)%7].slice(1)}</span><b>${e0(Math.max(0,rest)+b*n)}</b></div>`).join('');
+  const detail=acc>0.5?`${e0(b)} de hoje <b style="color:var(--ok)">+ ${e0(acc)}</b> que juntaste${zs>1?` em ${zs} dias sem gastos`:' nos dias anteriores'}`
+    :acc<-0.5?`${e0(b)} de hoje <b style="color:var(--or)">− ${e0(-acc)}</b> que gastaste a mais antes`:`${e0(b)} por dia · o que não gastas passa para o dia seguinte`;
+  el.innerHTML=`<div class="today"><div><div class="lab">Hoje podes gastar</div><div class="v" style="margin-top:4px;color:${rest<0?'var(--or)':'inherit'}">${rest<0?'−':''}${e0(Math.abs(rest))}</div>
+    <div class="g" style="font-size:13px;margin-top:6px;line-height:1.4">${detail}${hoje?`<br>Já gastaste ${eur(hoje)} hoje`:''}</div></div>
+    <div style="font-size:44px;line-height:1">${rest<0?'⚠️':acc>b*2?'🐷':hoje===0?'⭐':'👍'}</div></div>
+    ${prev?`<div class="kv" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div style="grid-column:1/-1;margin-bottom:-4px"><span>Se não gastares mais nada</span></div>${prev}</div>`:''}
+    ${rest<0?`<p class="note" style="margin-top:12px">Voltas ao positivo ${Math.ceil(-rest/b)<=1?'amanhã':`daqui a ${Math.ceil(-rest/b)} dias`} se não gastares nada.</p>`:''}${nudgeHTML(k,rest)}`}
 function renderCal(k,L,dim,isNow){
   const [y,m]=k.split('-').map(Number),pdx=perDay(k),first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
   let acc=0,stars=0,zeros=0,cells=['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(first);
@@ -513,7 +516,6 @@ function renderPlano(){
   $('plInc').innerHTML=`<div class="pl"><span class="nm">Salário (líquido)</span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
     <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${num(C().inc.renda)}"></div>
     <div class="g" style="font-size:13px;padding:4px 0 10px">O prémio e os freelances registam-se como entradas extra no mês em que chegam.</div>`;
-  $('plCart').innerHTML=Object.entries(WAL).map(([w,[n,ic]])=>`<div class="pl"><span class="nm">${ic} ${n}<small>Por mês · não conta para o limite</small></span><input class="num" inputmode="decimal" data-cfg="cart.${w}" value="${num(C().cart[w])}"></div>`).join('');
   $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm">${ic} ${esc(n)}<small><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}">${isEss(id)?'Essencial':'Dispensável'}</button>${has26()?` · 2026: ${e0(avg26(id))}/mês`:''}</small></span><input class="num" inputmode="decimal" data-cfg="orc.${id}" value="${num(C().orc[id])}"></div>`).join('')+`<div class="tot"><span>Dia a dia por mês</span><b>${e0(orcT())}</b></div><div style="height:10px"></div>`;
   $('pl26').hidden=!(ST.notas&&ST.notas.length);$('pl26').innerHTML=ST.notas&&ST.notas.length?`<b style="font-size:15px">O que aprendi com 2026</b>${ST.notas.map(t=>`<p class="note">${esc(t)}</p>`).join('')}`:'';
 }
@@ -535,7 +537,7 @@ document.querySelectorAll('.sheet').forEach(el=>{let y0=null,dy=0,t0=0;
 let ed=null;
 function openGasto(x,tipo='g'){
   const isE=tipo==='e';ed={id:x?x.id:null,t:tipo,c:x?x.c:'super',w:x&&x.w||''};
-  const cw=Object.keys(WAL).filter(w=>num(C().cart[w]));
+  const cw=[];
   const d=x?x.d:(CK()===TODAY.slice(0,7)?TODAY:CK()+'-01');
   sheet(`<div class="lab" style="text-align:center">${x?'Editar':'Novo'} ${isE?'entrada extra':'gasto'}</div>
     <div class="amt"><input id="fV" inputmode="decimal" placeholder="0" value="${x?String(num(x.v)).replace('.',','):''}" aria-label="Valor"><span>€</span></div>
