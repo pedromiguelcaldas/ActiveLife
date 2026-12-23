@@ -394,7 +394,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <p class="g" style="font-size:13px;margin:-6px 2px 0">A app usa isto para sugerir quando registas um gasto. Toca para mudar.</p>
   <div class="card" id="plCat" style="padding:4px 16px"></div>
   <div id="pl26" hidden></div>
-  <label class="lk" style="text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding:8px;cursor:pointer">Importar outro ficheiro de plano<input type="file" accept=".json,application/json" id="impF2" hidden></label>
 </section>
 </main>
 
@@ -1208,7 +1207,7 @@ const impH=async e=>{const f=e.target.files[0];if(!f)return;const m=$('impMsg');
     if(user){await saveCfg();await up('gastos:h26',{h26:ST.h26,notas:ST.notas,cmpNote:ST.cmpNote})}
     m.textContent=user?'Importado ✓':'Importado neste aparelho. Entra na conta para ficar guardado em todos.';renderAll();toast('Plano importado')}
   catch(err){m.textContent='Não consegui ler o ficheiro: '+err.message;toast('Não consegui ler o ficheiro')}};
-$('impF').addEventListener('change',impH);$('impF2').addEventListener('change',impH);
+$('impF').addEventListener('change',impH);
 
 // ---------- Supabase ----------
 let sb=null,user=null;
