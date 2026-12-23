@@ -126,6 +126,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .goalbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--ok)}
 .goalbar em{position:absolute;top:-3px;width:2px;height:14px;background:var(--card);border-radius:2px}
 .ms{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.ms2{position:relative;height:14px;font-size:11px;color:var(--mute)}.ms2 span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ms2 span:first-child{transform:none}.ms2 span:last-child{transform:translateX(-100%)}.ms2 span.on{color:var(--ok);font-weight:700}
+.chal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.chal .ct{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.mrow{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}
+.mrow div{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--bg);color:var(--mute)}
+.mrow .win{background:var(--or);color:#111}.mrow .lose{background:var(--bg);color:var(--mute);text-decoration:line-through}.mrow .now{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}.mrow .fut{opacity:.4}
 .ms b{color:var(--ink);font-weight:600}
 .alc{display:flex;align-items:center;gap:12px;font-size:14px}
 .alc .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
@@ -158,13 +164,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .act{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:99px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 14px/1 inherit}
 .act.warn{border-color:var(--or);background:var(--or);color:#111}
 .act.done{border-color:var(--line);color:var(--mute)}
+.addg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.addg button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:18px 16px;text-align:left;font:inherit}
+.addg button svg{color:var(--or);margin-bottom:6px}.addg b{font-size:16px}.addg span{font-size:12.5px;color:var(--mute)}
+.stp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:center;margin-bottom:4px}
+.sumline{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:12px 16px;margin:4px 0 10px;font-size:14.5px}
+.sumline button{border:0;background:none;color:var(--or);font:600 13.5px/1 inherit}
 .fb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:13px 16px;border-radius:16px;background:var(--bg);font:600 14.5px/1.2 inherit;color:var(--ink);border:0}
 .fb span{color:var(--or)}
 .cal .d{border:0;padding:0;font:inherit;font-size:11px;cursor:pointer}
 .cal .d.open{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mute)}
 .cal .d.open b{color:var(--mute);font-size:13px}
 .cal .d.cl::after{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5;margin-top:1px}
-.nudge{text-align:center}.nudge .nic{color:var(--or);margin-bottom:6px}
+.nudge{text-align:center}
+#nudgeCard{padding:0;background:none;box-shadow:none}
+.wkn{border-radius:24px;padding:22px 20px 20px;text-align:center;color:#111;background:radial-gradient(circle at 20% 0%,#ffb27a,transparent 60%),linear-gradient(160deg,#ff7a33,#ff5b14)}
+.wkn.ok{background:radial-gradient(circle at 20% 0%,#bdf0d0,transparent 60%),linear-gradient(160deg,#5fd18f,#2fa866)}
+.wkn .wkic{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.35)}
+.wkn .wkt{font-size:26px;font-weight:600;letter-spacing:-.03em;margin-top:10px}
+.wkn .wks{font-size:14px;opacity:.75;margin-top:2px}
+.wkn button{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;background:#111;color:#fff;padding:0 22px;min-height:48px;font:600 15px/1 inherit}.nudge .nic{color:var(--or);margin-bottom:6px}
 .nudge button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .nudge p{margin:0 0 10px;font-size:14.5px;line-height:1.4}
 .nudge button{border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:10px 16px;font:600 14px/1 inherit;width:100%}
@@ -183,6 +202,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cal .d.fut{opacity:.45}
 .cal .d.now{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
 .cal .d.x{background:none}
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.cstats div{background:var(--bg);border-radius:16px;padding:12px 10px;text-align:center}
+.cstats b{display:block;font-size:22px;font-weight:500;letter-spacing:-.03em}.cstats b small{font-size:13px;color:var(--mute);font-weight:400}
+.cstats span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;line-height:1.25}
 .calsum{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
 .calsum b{color:var(--ink)}
 /* planos */
@@ -475,11 +498,12 @@ function renderGame(k,s,orc,dim,isNow){
   const ys=yearSaved(cur.y),goal=num(C().meta)*12,pc=goal?Math.max(0,Math.min(1,ys.t/goal)):0;
   const ms=[.25,.5,.75,1],next=ms.find(m=>pc<m);
   const dleft=Math.max(1,MD.dim-today),safe=Math.max(0,(MD.Ld+MD.adj(MD.dim+1)-spNS)/dleft);
-  const ch=rentChallenge(cur.y),trophy=ch&&num(C().meta)>=num(C().inc.renda)?`<div class="d" style="margin-top:10px;display:flex;justify-content:space-between"><span style="display:inline-flex;align-items:center;gap:6px">${ico('home',16)} Desafio da renda: ${ch.ok} ${ch.ok===1?'mês':'meses'} só com o salário</span><span style="display:inline-flex;gap:3px;color:var(--or)">${ch.list.map(([i,g,nw])=>nw?`<span style="color:var(--mute)">${ico('hourglass',15)}</span>`:g?ico('cup',15):'<span style="color:var(--mute)">·</span>').join('')}</span></div>`:'';
+  const ch=rentChallenge(cur.y),ML='JFMAMJJASOND';const trophy=ch&&num(C().meta)>=num(C().inc.renda)?`<div class="chal"><div class="ct"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600">${ico('home',16)} Desafio da renda</span><span><b style="font-size:16px">${ch.ok}</b> <span class="g">${ch.ok===1?'mês':'meses'} só com o salário</span></span></div>
+    <div class="mrow">${[...ML].map((l,i)=>{const r=ch.list.find(z=>z[0]===i);const cls=!r?(mk(cur.y,i)>curK()?'fut':''):r[2]?'now':r[1]?'win':'lose';return `<div class="${cls}" title="${MN[i]}">${cls==='win'?ico('cup',14):l}</div>`}).join('')}</div></div>`:'';
   $('game').innerHTML=`<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="k">Ritmo</div><div class="v"><span class="pace ${ok?'':'bad'}"><i></i>${ok?'No ritmo':'Vai com calma'}</span></div><div class="d">${ok?`Podias ter gasto ${e0(allow)} até hoje (fora o supermercado). Estás abaixo: continua assim.`:`Estás ${e0(spNS-allow)} acima. Até ao fim do mês, tenta ficar abaixo de <b>${e0(safe)}</b>/dia.`}</div></div><div style="flex:none;color:${ok?'var(--ok)':'var(--or)'}">${ico(ok?'like':'danger',30)}</div></div>
     <div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="k">Poupado em ${cur.y}</span><b style="font-size:20px;font-weight:500;letter-spacing:-.02em">${e0(ys.t)} <span class="g" style="font-size:13px;font-weight:400">de ${e0(goal)}</span></b></div>
     <div class="goalbar"><i style="width:${pc*100}%"></i>${ms.slice(0,3).map(m=>`<em style="left:${m*100}%"></em>`).join('')}</div>
-    <div class="ms">${ms.map(m=>`<span>${pc>=m?'<b>✓ ':''}${e0(goal*m)}${pc>=m?'</b>':''}</span>`).join('')}</div>
+    <div class="ms2"><span style="left:0">0 €</span>${ms.map(m=>`<span style="left:${m*100}%" class="${pc>=m?'on':''}">${e0(goal*m)}</span>`).join('')}</div>
     <div class="d" style="margin-top:6px">${next?`Próxima meta: ${e0(goal*next)} · faltam ${e0(goal*next-ys.t)}`:'🎉 Meta do ano cumprida'}</div>${trophy}
     ${pc>=.25?`<button type="button" class="pbtn o" data-wrap="1" style="margin-top:12px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('star',18)} O teu resumo</button>`:''}</div>`;
   checkWrap(pc);
@@ -498,9 +522,9 @@ function weekendStreak(){const all=Object.values(ST.m).flatMap(M=>M.g||[]);if(!a
   const d=new Date(wkKey(TODAY)+'T12:00');let n=0;
   for(let i=0;i<60;i++){d.setDate(d.getDate()-7);const k=d.toISOString().slice(0,10);if(k<first||bad.has(k))break;n++}return n}
 function nudgeHTML(k,rest){const wd=now.getDay(),h=now.getHours();if(![5,6,0].includes(wd)||h<17)return '';
-  const M=mo(k),done=(M.r||[]).includes(TODAY),n=(M.r||[]).length,stk=weekendStreak(),dia={5:'sexta',6:'sábado',0:'domingo'}[wd];
-  if(done)return `<div class="nudge"><div class="nic">${ico('chef',28)}</div><p><b>Hoje resististe ao delivery.</b><br>${n>1?`Este mês já foram ${n} vezes, cerca de ${e0(n*DELIV)} que ficam contigo.`:'São ~25 € que ficam contigo.'}</p></div>`;
-  return `<div class="nudge"><div class="nic">${ico('pizza',28)}</div><p><b>Noite de ${dia}.</b><br> Antes de abrires o Uber Eats: um pedido custa ~${e0(DELIV)}${rest<=0?', e hoje já não tens margem':DELIV>=rest?`, mais do que os ${e0(rest)} que tens hoje`:`, ${Math.round(DELIV/rest*100)}% do que tens hoje`}. ${stk?`Levas <b>${stk} ${stk===1?'fim de semana':'fins de semana'}</b> sem delivery.`:'Faz o jantar em casa e começa uma sequência.'}</p><button type="button" data-resist="1">${ico('chef',18)} Hoje cozinho em casa</button></div>`}
+  const M=mo(k),done=(M.r||[]).includes(TODAY),n=(M.r||[]).length,stk=weekendStreak(),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
+  if(done)return `<div class="wkn ok"><div class="wkic">${ico('chef',40)}</div><div class="wkt">Jantar em casa</div><div class="wks">+${e0(DELIV)} poupados${n>1?` · ${n}× este mês`:''}</div></div>`;
+  return `<div class="wkn"><div class="wkic">${ico('pizza',40)}</div><div class="wkt">${dia} à noite</div><div class="wks">Delivery ≈ ${e0(DELIV)}${stk?` · ${stk} ${stk===1?'fim de semana':'fins de semana'} sem pedir`:''}</div><button type="button" data-resist="1">${ico('chef',18)} Hoje cozinho</button></div>`}
 
 // ---------- onde gastei ----------
 function openWhere(){const k=CK(),s=monthStats(k),M=ST.m[k]||{g:[]},tot=s.vt||0,pe=tot?s.es/tot*100:0;
@@ -662,15 +686,17 @@ function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidd
     <div class="g" style="font-size:13px;margin-top:6px;line-height:1.4">${detail}${hoje?`<br>Já gastaste ${eur(hoje)} hoje`:''}</div></div>
     <div class="ic">${rest<0?'⚠️':acc>b*2?'🐷':hoje===0?'⭐':'👍'}</div></div>
     ${prev?`<div class="kv" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div style="grid-column:1/-1;margin-bottom:-4px"><span>Se não gastares mais nada</span></div>${prev}</div>`:''}
-    ${rest<0?`<p class="note" style="margin-top:12px">Voltas ao positivo ${Math.ceil(-rest/b)<=1?'amanhã':`daqui a ${Math.ceil(-rest/b)} dias`} se não gastares nada.</p>`:''}${fechoBanner(isNow)}`;
+    ${rest<0?`<p class="note" style="margin-top:12px">Voltas ao positivo ${Math.ceil(-rest/b)<=1?'amanhã':`daqui a ${Math.ceil(-rest/b)} dias`} se não gastares nada.</p>`:''}`;
   const nh=nudgeHTML(k,rest);$('nudgeCard').hidden=!nh;$('nudgeCard').innerHTML=nh;
   renderSup(k,MD,d)}
 function renderSup(k,MD,d){const el=$('supCard');if(!MD.sup){el.hidden=true;return}el.hidden=false;
   const g=MD.segs.find(x=>d>=x.a&&d<=x.b)||MD.segs[0],pw=g.bud?g.spent/g.bud:0,pm=MD.sup?MD.supSpent/MD.sup:0,left=g.bud-g.spent;
-  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px;display:inline-flex;align-items:center;gap:6px">${ico('super',18)} Supermercado e casa</b><span class="g" style="font-size:12.5px">${e0(MD.supSpent)} de ${e0(MD.sup)} no mês</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span style="font-size:13.5px">Esta semana</span><b style="font-size:20px;font-weight:500;color:${left<0?'var(--or)':'inherit'}">${e0(g.spent)} <span class="g" style="font-size:13px;font-weight:400">de ${e0(g.bud)}</span></b></div>
+  el.innerHTML=`<div class="lab">Supermercado e casa</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><b style="font-size:30px;font-weight:400;letter-spacing:-.04em">${e0(MD.supSpent)} <span class="g" style="font-size:15px;letter-spacing:0">de ${e0(MD.sup)}</span></b><span class="g" style="font-size:13px">${MD.sup-MD.supSpent>=0?`restam ${e0(MD.sup-MD.supSpent)}`:`+${e0(MD.supSpent-MD.sup)}`}</span></div>
+    <div class="bar" style="margin-top:8px"><i class="${pm>1?'over':''}" style="width:${Math.min(100,pm*100)}%"></i></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600">Esta semana</span><span style="font-size:15px;color:${left<0?'var(--or)':'inherit'}"><b style="font-weight:600">${e0(g.spent)}</b> <span class="g">de ${e0(g.bud)}</span></span></div>
     <div class="bar" style="margin-top:6px"><i class="${pw>1?'over':''}" style="width:${Math.min(100,pw*100)}%"></i></div>
-    <p class="g" style="font-size:12.5px;margin:8px 0 0">${left>=0?`Se a semana acabar assim, <b style="color:var(--ok)">${e0(left)}</b> passam para o teu plafond na segunda.`:`Passaste ${e0(-left)} esta semana: saem do teu plafond na segunda.`}</p>`}
+    <p class="g" style="font-size:12.5px;margin:8px 0 0">${left>=0?`Se acabar assim, ${e0(left)} passam para o teu dia a dia na segunda.`:`Passaste ${e0(-left)}: saem do teu dia a dia na segunda.`}</p></div>`}
 function renderCal(k,L,dim,isNow){
   const [y,m]=k.split('-').map(Number),MD=model(k),pdx=MD.ns,first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
   let acc=0,stars=0,zeros=0,cells=['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(first);
@@ -681,7 +707,7 @@ function renderCal(k,L,dim,isNow){
     cells+=`<button type="button" class="d ${cls}${cl?' cl':''}${isNow&&d===today?' now':''}" ${fut?'disabled':`data-fecho="${ds}"`} title="${d}: ${eur(v)}"><b>${fut?'':open?'?':ok?'★':'✕'}</b>${d}</button>`}
   $('calCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">As tuas estrelas</b><span class="g" style="font-size:12.5px">toca num dia para o fechar</span></div>
     <div class="cal">${cells}</div>
-    <div class="calsum"><span><b>${stars}</b> ★ em ${today} ${today===1?'dia':'dias'}</span><span><b>${zeros}</b> dias sem gastos</span>${today?`<span>Média: <b>${e0((acc&&today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b>/dia</span>`:''}</div>`}
+    <div class="cstats"><div><b>${stars}<small>/${today}</small></b><span>dias dentro do plafond</span></div><div><b>${zeros}</b><span>dias sem gastos</span></div><div><b>${e0((today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b><span>média por dia</span></div></div>`}
 
 // ---------- PLANOS ----------
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
@@ -797,20 +823,28 @@ function dayBtns(d){const y=yday(),other=d!==TODAY&&d!==y;return `<button type="
 function autoCat(){if(ed.t==='e'||ed.cTouched)return;const n=$('fN').value;if(nrm(n).length<3)return;const L=(C().learn||{})[nrm(n)],h=suggest(n)[0],kw=KW.find(([r])=>r.test(n));const g=L?{c:L.c,e:L.e}:h?{c:h.c,e:h.e}:kw?{c:kw[1],e:undefined}:null;if(!g)return;let changed=g.c!==ed.c;ed.c=g.c;if(g.e!==undefined)ed.e=g.e;
   document.querySelectorAll('#fC button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pickc===ed.c));$('fE').innerHTML=essBtns();
   if(changed||g.e!==undefined)$('fAuto').innerHTML=`${ico('check',14)} ${CN[ed.c][1]} · ${(ed.e===undefined?isEss(ed.c):!!ed.e)?'essencial':'dispensável'}${(C().learn||{})[nrm(n)]?' (como da última vez)':''}`}
+function openAdd(){sheet(`<div class="lab" style="text-align:center">Novo gasto</div><div style="font-size:24px;font-weight:500;letter-spacing:-.03em;text-align:center;margin:4px 0 16px">Como queres registar?</div>
+  <div class="addg"><button type="button" data-addw="1">${ico('pen',26)}<b>Escrever</b><span>Um gasto de cada vez</span></button><button type="button" data-voice="1">${ico('mic',26)}<b>Ditar</b><span>"23,50 Mercadona"</span></button>
+  <button type="button" data-imp="stmt">${ico('doc',26)}<b>Extrato</b><span>Ficheiro do Revolut</span></button><button type="button" data-imp="img">${ico('cam',26)}<b>Print</b><span>Captura do Revolut</span></button></div>`)}
 function openGasto(x,tipo='g',opt={}){
   const isE=tipo==='e';ed={id:x?x.id:null,t:tipo,c:x?x.c:'super',w:'',back:opt.back||null};
   ed.p=x&&x.p||'';ed.e=x&&x.e!==undefined?x.e:undefined;const ops=PL().filter(p=>!p.feito);
   const d=x?x.d:(opt.d||(CK()===TODAY.slice(0,7)?TODAY:CK()+'-01'));
-  sheet(`<div class="lab" style="text-align:center">${x?'Editar':'Novo'} ${isE?'entrada extra':'gasto'}</div>${!x&&!isE?inBar():''}
-    ${isE?'':`<div class="chips" id="fDay" style="justify-content:center;margin:4px 0 2px">${dayBtns(d)}</div><input id="fD" type="date" value="${d}" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">`}
+  const wiz=!x&&!isE;ed.wiz=wiz;
+  sheet(`<div class="lab" style="text-align:center">${x?'Editar':'Novo'} ${isE?'entrada extra':'gasto'}</div>
+    <div id="st1">${wiz?'<div class="stp">1 de 2 · quando, quanto e o quê</div>':''}
+    ${isE?'':`<div class="lab" style="margin:8px 0 2px">Quando foi?</div><div class="chips" id="fDay" style="margin:4px 0 2px">${dayBtns(d)}</div><input id="fD" type="date" value="${d}" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">`}
     <div class="amt"><input id="fV" inputmode="decimal" placeholder="0" value="${x?String(num(x.v)).replace('.',','):''}" aria-label="Valor"><span>€</span></div>
     <div class="fld" style="margin-top:0"><label for="fN">${isE?'De onde veio':'O quê / onde'}</label><input id="fN" value="${esc(x?x.n:'')}" placeholder="${isE?'Ex.: prémio, freelance':'Ex.: Mercadona, jantar, Zara'}" autocomplete="off"></div>
     ${isE?'':`<div id="fAuto" class="g" style="font-size:12.5px;margin:2px 2px 6px;display:flex;gap:5px;align-items:center;color:var(--ok)"></div><div id="fS" class="chips" style="margin-top:-4px"></div>
+    ${wiz?'<button type="button" class="pbtn" data-step2="1" style="margin-top:14px">Continuar</button>':''}</div>
+    <div id="st2"${wiz?' hidden':''}>${wiz?'<div class="stp">2 de 2 · confirma</div><div class="sumline" id="sumL"></div>':''}
     <div class="lab" style="margin:12px 0 0">Categoria</div><div class="chips" id="fC">${CATS.map(([id,n,ic])=>`<button type="button" data-pickc="${id}" aria-pressed="${id===ed.c}">${ic} ${esc(n)}</button>`).join('')}</div>
     <div class="lab" style="margin:12px 0 0">Era essencial?</div><div class="chips" id="fE">${essBtns()}</div>
-    ${ops.length?`<div class="lab" style="margin:12px 0 0">Sai de</div><div class="chips"><button type="button" data-pickp="" aria-pressed="${!ed.p}">${ico('wallet',16)} Dia a dia</button>${ops.map(p=>`<button type="button" data-pickp="${p.id}" aria-pressed="${ed.p===p.id}">${(CN[p.cat]||CN.outros)[2]} ${esc(p.n)} · ${e0(planRest(p))}</button>`).join('')}</div>`:''}`}
+    ${ops.length?`<div class="lab" style="margin:12px 0 0">Sai de</div><div class="chips"><button type="button" data-pickp="" aria-pressed="${!ed.p}">${ico('wallet',16)} Dia a dia</button>${ops.map(p=>`<button type="button" data-pickp="${p.id}" aria-pressed="${ed.p===p.id}">${(CN[p.cat]||CN.outros)[2]} ${esc(p.n)} · ${e0(planRest(p))}</button>`).join('')}</div>`:''}
+    </div>`}${isE?'</div>':''}
     ${isE?`<div class="fld"><label for="fD">Data</label><input id="fD" type="date" value="${d}"></div>`:''}
-    <div class="bts">${x?'<button type="button" class="del" data-delx="1">Apagar</button>':''}<button type="button" class="or" data-savex="1">${x?'Guardar':'Adicionar'}</button></div>`);
+    <div class="bts" id="fBts"${wiz?' hidden':''}>${x?'<button type="button" class="del" data-delx="1">Apagar</button>':''}<button type="button" class="or" data-savex="1">${x?'Guardar':'Adicionar'}</button></div>`);
   if(!isE)$('fN').addEventListener('input',()=>{autoCat();const ss=suggest($('fN').value);$('fS').innerHTML=ss.map((o,i)=>`<button type="button" data-sug="${i}">${CN[o.c][2]} ${esc(o.n)} · ${eur(o.v)}</button>`).join('');ed.sug=ss});
   if(!x)setTimeout(()=>$('fV').focus(),380);
 }
@@ -857,13 +891,18 @@ $('toastUndo').addEventListener('click',()=>{const f=undoFn;hideToast();f&&f()})
 
 // ---------- eventos ----------
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(t.id==='fab'){openGasto(null,'g');return}
+  if(t.id==='fab'){openAdd();return}
   if(t.id==='addIn'||t.id==='addIn2'){openGasto(null,'e');return}
   if(d.metarenda){C().meta=num(C().inc.renda);keep();saveCfg();renderAll();toast('Desafio da renda ligado 🏠');return}
   if(d.plfund){C().plFund=d.plfund;keep();saveCfg();renderAll();return}
   if(d.resist){const M=mo(CK());(M.r=M.r||[]).includes(TODAY)||M.r.push(TODAY);keep();saveMonth(CK());renderAll();toast('Boa! ~25 € que ficam contigo');return}
   if(d.ess){const a=C().ess,i=a.indexOf(d.ess);i>=0?a.splice(i,1):a.push(d.ess);keep();saveCfg();renderAll();return}
   if(d.pickw!==undefined){ed.w=d.pickw;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  if(d.step2){const v=num($('fV').value);if(!v){$('fV').focus();toast('Falta o valor');return}const n=$('fN').value.trim();if(!n){$('fN').focus();toast('Diz o que foi');return}autoCat();
+    const dd=$('fD').value||TODAY,dt=new Date(dd+'T12:00');$('sumL').innerHTML=`<span><b>${eur(v)}</b> · ${esc(n)}<br><span class="g" style="font-size:12.5px">${dd===TODAY?'Hoje':dd===yday()?'Ontem':DNF[dt.getDay()]+', '+dt.getDate()+' '+MS[dt.getMonth()]}</span></span><button type="button" data-step1="1">Alterar</button>`;
+    $('st1').hidden=true;$('st2').hidden=false;$('fBts').hidden=false;return}
+  if(d.step1){$('st1').hidden=false;$('st2').hidden=true;$('fBts').hidden=true;return}
+  if(d.addw){openGasto(null,'g');return}
   if(d.pickd){if(d.pickd==='x'){const i=$('fD');try{i.showPicker()}catch(e){i.style.cssText='';i.focus()}return}$('fD').value=d.pickd;$('fDay').innerHTML=dayBtns(d.pickd);return}
   if(d.pickc){ed.cTouched=1;ed.c=d.pickc;if(ed.e===undefined&&$('fE'))setTimeout(()=>$('fE').innerHTML=essBtns());t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.savex){saveX();return}
