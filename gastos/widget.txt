@@ -55,8 +55,9 @@ const allowD = d => Ld * d / DIM + segs.filter(g => g.b < d).reduce((t, g) => t 
 const cumD = d => { let t = 0; for (let i = 1; i <= d; i++) t += ns[i] || 0; return t; };
 const todayCan = allowD(DAY) - cumD(DAY - 1), todaySpent = ns[DAY] || 0, todayLeft = todayCan - todaySpent;
 const spent = (M.g || []).filter(x => !x.p && !x.w).reduce((a, x) => a + num(x.v), 0);
-const left = orc - spent, perDay = Math.max(0, todayLeft), ok = cumD(DAY) <= allowD(DAY) + 0.01;
-const pct = orc ? Math.min(1, spent / orc) : 0;
+const pot = Ld + segs.filter(g => g.b < DAY).reduce((t, g) => t + g.delta, 0), spentNS = cumD(DIM);
+const left = pot - spentNS, perDay = Math.max(0, todayLeft), ok = cumD(DAY) <= allowD(DAY) + 0.01;
+const pct = pot > 0 ? Math.min(1, spentNS / pot) : 0;
 const base = Ld / DIM, acc = todayCan - base;
 const amanha = DAY < DIM ? allowD(DAY + 1) - cumD(DAY) : null;
 const semana = []; { const wd = (now.getDay() + 6) % 7;
@@ -140,7 +141,7 @@ if (FAM.startsWith("accessory")) {
   W.addSpacer(7);
   const l = W.addStack(); l.centerAlignContent();
   txt(l, `${MN[now.getMonth()]}: ${left >= 0 ? e0(left) + " livres" : e0(-left) + " acima"}`, 11.5, { op: 0.85 }); l.addSpacer();
-  txt(l, porFechar ? (porFechar === HOJE ? "🌙 Toca para fechar o dia" : "📝 Ontem por fechar") : `${e0(spent)} de ${e0(orc)}`, 11.5, { op: porFechar ? 0.95 : 0.6, cor: porFechar ? OR : WHITE });
+  txt(l, porFechar ? (porFechar === HOJE ? "🌙 Toca para fechar o dia" : "📝 Ontem por fechar") : `${e0(spentNS)} de ${e0(pot)}`, 11.5, { op: porFechar ? 0.95 : 0.6, cor: porFechar ? OR : WHITE });
 }
 
 if (config.runsInWidget) Script.setWidget(W);
