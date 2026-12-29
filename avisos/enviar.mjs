@@ -35,8 +35,12 @@ if(modo==='noite'){
   if(p<META)msgs.push({title:p?`Proteína: ${p} g de ${META} g`:'Proteína de hoje',body:p?`Faltam ${META-p} g. Um batido, ou 2 ovos cozidos e uma lata de atum, ajudam.`:'Ainda não registaste refeições hoje.',url:'./#comida',tag:'proteina'});
   if(t&&t.type!=='rest'&&!feitos.has(t.id))msgs.push({title:'Marcaste o treino de hoje?',body:titulo(t),url:'./',tag:'marcar'});
 }
-const plafond=(c,M,MK,D,L,n)=>{const y=+MK.slice(0,4),m=+MK.slice(5,7),dim=new Date(y,m,0).getDate(),SUP=Math.min(L,n(c.sup!=null?c.sup:(c.orc||{}).super)),Ld=L-SUP,ns={},sp={};
-  (M.g||[]).filter(x=>!x.p&&!x.w).forEach(x=>{const d=+x.d.slice(8,10);if(SUP&&x.c==='super')sp[d]=(sp[d]||0)+n(x.v);else ns[d]=(ns[d]||0)+n(x.v)});
+// limite do mês para o dia a dia (as mesmas contas da app; se a app já guardou os valores do mês, usa-os)
+const limite=(c,M,MK,n)=>{const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};if(M.wv&&isFinite(M.wv.Ld))return n(M.wv.Ld)+n(M.wv.sup);const sr=n(c.inc&&c.inc.sal),sal=M.sal!=null?n(M.sal):sr;
+  return Math.max(0,sr+Math.min(0,sal-sr)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12
+    -(c.plFund==='mes'?(c.planos||[]).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,(p.k?md(MK,p.k):0)+1),0):0)-n(c.meta))};
+const plafond=(c,M,MK,D,L,n)=>{const y=+MK.slice(0,4),m=+MK.slice(5,7),dim=new Date(y,m,0).getDate(),SUP=M.wv&&isFinite(M.wv.sup)?n(M.wv.sup):Math.min(L,n(c.sup!=null?c.sup:(c.orc||{}).super)+n(c.hh)),Ld=L-SUP,ns={},sp={};
+  (M.g||[]).filter(x=>!x.p&&!x.w).forEach(x=>{const d=+x.d.slice(8,10);if(SUP&&(x.c==='super'||x.c==='lar'))sp[d]=(sp[d]||0)+n(x.v);else ns[d]=(ns[d]||0)+n(x.v)});
   const segs=[];let a=1;for(let d=1;d<=dim;d++){if(new Date(Date.UTC(y,m-1,d)).getUTCDay()===0||d===dim){let t=0;for(let i=a;i<=d;i++)t+=sp[i]||0;segs.push({b:d,delta:SUP*(d-a+1)/dim-t});a=d+1}}
   let cum=0;for(let i=1;i<=D;i++)cum+=ns[i]||0;return {resto:Math.round(Ld*D/dim+segs.filter(g=>g.b<D).reduce((t,g)=>t+g.delta,0)-cum),hj:ns[D]||0}};
 // Gastos: empurrão nas noites de sexta, sábado e domingo
@@ -46,7 +50,7 @@ if(modo==='noite'&&[5,6,0].includes(wd)){try{
   const c=g['gastos:cfg'],M=g['gastos:'+MK]||{g:[]},n=v=>Number(v)||0;
   if(c&&!(M.r||[]).includes(hoje)){
     const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
-    const L=Math.max(0,Math.min(n(c.inc&&c.inc.sal),M.sal!=null?n(M.sal):Infinity)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k)+1),0)-n(c.meta));
+    const L=limite(c,M,MK,n);
     const D=+hoje.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
     const {resto,hj}=plafond(c,M,MK,D,L,n),dia={5:'Sexta',6:'Sábado',0:'Domingo'}[wd];
     msgs.push({title:`${dia} à noite 🍕`,body:resto>0?`Ainda tens ${resto} € para hoje. Um Uber Eats leva ~25 € — e se cozinhares em casa?`:`Hoje já passaste o limite. Jantar em casa e amanhã recuperas.`,url:'./gastos/',tag:'gastos'});
@@ -59,7 +63,7 @@ if(modo==='fecho'||modo==='ontem'){try{
   const c=g['gastos:cfg'],M=g['gastos:'+MK]||{g:[]},n=v=>Number(v)||0;
   if(c&&!(M.z||[]).includes(dia)){
     const md=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
-    const L=Math.max(0,Math.min(n(c.inc&&c.inc.sal),M.sal!=null?n(M.sal):Infinity)+n(c.inc&&c.inc.renda)-(c.fixM||[]).reduce((a,f)=>a+n(f.v)/(n(f.f)||1),0)-(c.fixA||[]).reduce((a,f)=>a+n(f.v),0)/12-(c.plFund==='extra'?[]:(c.planos||[])).filter(p=>!p.feito).reduce((a,p)=>a+n(p.v)/Math.max(1,md(MK,p.k||MK)+1),0)-n(c.meta));
+    const L=limite(c,M,MK,n);
     const D=+dia.slice(8,10),dim=new Date(+MK.slice(0,4),+MK.slice(5,7),0).getDate(),gs=(M.g||[]).filter(x=>!x.p&&!x.w);
     const {resto,hj}=plafond(c,M,MK,D,L,n);
     msgs.push(modo==='fecho'

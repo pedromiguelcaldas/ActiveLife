@@ -30,7 +30,7 @@ async function load() {
   try {
     const r = new Request(`${SB}/rest/v1/rpc/widget_kv`); r.method = "POST"; r.timeoutInterval = 12;
     r.headers = { apikey: KEY, "Content-Type": "application/json" };
-    r.body = JSON.stringify({ t: CODIGO, ks: ["gastos:cfg", "gastos:" + MK] });
+    r.body = JSON.stringify({ t: CODIGO, ks: ["gastos:cfg", "gastos:" + MK, "compras:previsto"] });
     const j = await r.loadJSON(); if (!Array.isArray(j)) throw new Error(JSON.stringify(j));
     const o = Object.fromEntries(j.map(x => [x.k, x.v])); fm.writeString(CACHE, JSON.stringify(o)); return o;
   } catch (e) { return fm.fileExists(CACHE) ? JSON.parse(fm.readString(CACHE)) : {}; }
@@ -41,15 +41,22 @@ const STAR = new Color("#f5a400");
 const num = v => Number(v) || 0;
 // limite do mês = entradas fixas − fixos − reserva anual − planos − poupança (poupar primeiro)
 const mDiff = (a, b) => { const [y1, m1] = a.split("-").map(Number), [y2, m2] = b.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1); };
+const AL = D["compras:previsto"] || null, alMes = AL ? num(AL.mes) : 0;
+const fundMes = cfg && cfg.plFund === "mes";
 const orc = cfg ? Math.max(0,
-  Math.min(num((cfg.inc || {}).sal), M.sal != null ? num(M.sal) : Infinity) + num((cfg.inc || {}).renda)
+  num((cfg.inc || {}).sal) + Math.min(0, (M.sal != null ? num(M.sal) : num((cfg.inc || {}).sal)) - num((cfg.inc || {}).sal)) + num((cfg.inc || {}).renda)
   - (cfg.fixM || []).reduce((a, f) => a + num(f.v) / (num(f.f) || 1), 0)
   - (cfg.fixA || []).reduce((a, f) => a + num(f.v), 0) / 12
-  - (cfg.plFund === "extra" ? [] : (cfg.planos || [])).filter(p => !p.feito).reduce((a, p) => a + num(p.v) / Math.max(1, mDiff(MK, p.k) + 1), 0)
+  - (fundMes ? (cfg.planos || []).filter(p => !p.feito).reduce((a, p) => a + num(p.v) / Math.max(1, (p.k ? mDiff(MK, p.k) : 0) + 1), 0) : 0)
   - num(cfg.meta)) : 0;
-// supermercado à parte: orçamento próprio por semana; o que sobra (ou falta) passa para o plafond na segunda
-const SUP = cfg ? Math.min(orc, num(cfg.sup != null ? cfg.sup : (cfg.orc || {}).super)) : 0, Ld = orc - SUP;
-const ns = {}, sp = {}; (M.g || []).filter(x => !x.p && !x.w).forEach(x => { const d = +String(x.d).slice(8, 10); if (SUP && x.c === "super") sp[d] = (sp[d] || 0) + num(x.v); else ns[d] = (ns[d] || 0) + num(x.v); });
+// supermercado + casa e higiene à parte: orçamento próprio por semana; o que sobra (ou falta) passa para o plafond na segunda
+const supAuto = cfg && cfg.supAuto !== false && alMes > 0;
+const supCalc = cfg ? (supAuto ? alMes : num(cfg.sup != null ? cfg.sup : (cfg.orc || {}).super) + num(cfg.hh)) : 0;
+// se a app já fez as contas deste mês, usa as dela (são as mesmas que vês na app)
+const WV = M.wv && isFinite(M.wv.Ld) ? M.wv : null;
+const SUP = WV ? num(WV.sup) : Math.min(orc, supCalc), Ld = WV ? num(WV.Ld) : orc - SUP;
+const supC = c => c === "super" || c === "lar";
+const ns = {}, sp = {}; (M.g || []).filter(x => !x.p && !x.w).forEach(x => { const d = +String(x.d).slice(8, 10); if (SUP && supC(x.c)) sp[d] = (sp[d] || 0) + num(x.v); else ns[d] = (ns[d] || 0) + num(x.v); });
 const segs = []; { let a = 1; for (let d = 1; d <= DIM; d++) { if (new Date(now.getFullYear(), now.getMonth(), d).getDay() === 0 || d === DIM) { let s2 = 0; for (let i = a; i <= d; i++) s2 += sp[i] || 0; segs.push({ a, b: d, delta: SUP * (d - a + 1) / DIM - s2 }); a = d + 1; } } }
 const allowD = d => Ld * d / DIM + segs.filter(g => g.b < d).reduce((t, g) => t + g.delta, 0);
 const cumD = d => { let t = 0; for (let i = 1; i <= d; i++) t += ns[i] || 0; return t; };

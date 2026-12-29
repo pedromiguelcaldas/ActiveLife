@@ -1003,7 +1003,7 @@ function renderComida(){
 function renderCompras(){
   const v=shopView(),va=variation(v),ds=Math.round((v.pl.mon-new Date(new Date().setHours(12,0,0,0)))/864e5);
   // previsão do supermercado para a app Gastos
-  try{const mk=TK.slice(0,7),prev={m:mk,mes:Math.round(v.month||0),semana:Math.round(v.tot||0)},js=JSON.stringify(prev);if(localStorage.getItem('al-prev')!==js&&typeof saveKV==='function'&&typeof user!=='undefined'&&user){localStorage.setItem('al-prev',js);saveKV('compras:previsto',prev)}}catch(e){}
+  try{const mk=TK.slice(0,7),prev={m:mk,mes:Math.round(v.month||0),semana:Math.round(v.tot||0),hh:Math.round(v.hh||0)},js=JSON.stringify(prev);if(localStorage.getItem('al-prev')!==js&&typeof saveKV==='function'&&typeof user!=='undefined'&&user){localStorage.setItem('al-prev',js);saveKV('compras:previsto',prev)}}catch(e){}
   const ord=['1.ª','2.ª','3.ª','4.ª','5.ª'][v.pl.idx-1];
   $('cBanner').innerHTML=newWeekDue(v)?`<div class="banner"><span>Nova semana de compras. Revê o que tens em casa antes de ir.</span><button data-newweek="1">Rever</button></div>`:'';
   $('shSum').innerHTML=`<div class="lab">Próxima compra</div><div class="val">${eur(v.tot)}${v.miss?'<span class="g" style="font-size:13px;letter-spacing:0;margin-left:8px">+ a confirmar</span>':''}</div>

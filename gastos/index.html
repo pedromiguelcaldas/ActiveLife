@@ -420,6 +420,7 @@ input.sw{appearance:none;-webkit-appearance:none;min-height:0!important;padding:
   <div id="logged" hidden><div class="msg" id="who"></div><div class="bts"><button type="button" class="o" id="out">Sair</button></div></div>
   <div style="margin-top:18px"><label class="swr2" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px"><b>Notificações no iPhone</b><input type="checkbox" role="switch" id="pushT" class="sw"></label><p class="msg" id="pmsg" style="margin:2px 0 0;font-size:13.5px">Ao fim do dia, para fechares o dia; à sexta e ao fim de semana, o desafio; e os avisos dos fixos e dos gastos anuais.</p></div>
   <button type="button" class="pbtn o" data-news="1" style="margin-top:18px">O que há de novo</button>
+  <button type="button" class="pbtn o" data-reset="1" style="margin-top:10px">Recomeçar do zero</button>
   <h3 style="font-size:22px;margin:26px 0 4px">Sugestões</h3>
   <p class="g" style="margin:0 0 10px;font-size:14px">Escreve o que melhorarias ou o que não está a correr bem. Quando quiseres, copia e envia ao Claude: as mudanças chegam sozinhas à app e aos widgets, sem reinstalar nada.</p>
   <textarea id="fbTx" rows="3" placeholder="Ex.: o widget podia mostrar…" style="width:100%;font:inherit;font-size:16px;border:0;border-radius:14px;background:var(--card);padding:12px 14px;color:var(--ink);resize:vertical"></textarea>
@@ -449,9 +450,9 @@ const ico=(k,sz=18)=>ICO[k]?`<svg class="ico" width="${sz}" height="${sz}" viewB
 const CATS=[
   ['super','Supermercado'],['rest','Restaurantes e cafés'],['carro','Combustível e portagens'],['transp','Uber e transportes'],
   ['viagens','Viagens'],['saidas','Saídas e lazer'],['roupa','Roupa e compras'],['saude','Saúde e cuidados'],
-  ['desporto','Desporto'],['prendas','Prendas'],['casa','Casa'],['outros','Outros'],
-  ['delivery','Uber Eats e delivery'],['auto','Carro (manutenção, ITV…)']].map(([id,n])=>[id,n,ico(id)]);
-const ESS0=['super','saude','desporto','casa','auto'];
+  ['desporto','Desporto'],['prendas','Prendas'],['casa','Casa'],['lar','Casa e higiene'],['outros','Outros'],
+  ['delivery','Uber Eats e delivery'],['auto','Carro (manutenção, ITV…)']].map(([id,n])=>[id,n,ico(id==='lar'?'casa':id)]);
+const ESS0=['super','lar','saude','desporto','casa','auto'];
 const isEss=id=>(C().ess||ESS0).includes(id);
 const xEss=x=>x.e!==undefined?!!x.e:isEss(x.c);
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -561,12 +562,14 @@ function renderMes(){
     <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))} <span style="font-size:18px;font-weight:400;letter-spacing:0;opacity:.6">(de ${e0(pot)})</span></div>
     <div class="sub">${isNow&&left>0?`≈ <b>${e0(left/dl)}</b> por dia nos ${dl} ${dl===1?'dia que falta':'dias que faltam'}`:isNow?'Até ao fim do mês, cada gasto aumenta este valor':k<curK()?'Mês fechado':'Mês por começar'}</div>
     <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
-    ${MDh.sup?`<div class="suprow"><span>${ico('super',15)} Supermercado, à parte</span><span><b>${e0(Math.max(0,supLeft))}</b> de ${e0(MDh.sup)}${supLeft<0?` <em>(+${e0(-supLeft)})</em>`:''}</span></div>`:''}
+    ${MDh.sup?`<div class="suprow"><span>${ico('super',15)} Supermercado e casa, à parte</span><span><b>${e0(Math.max(0,supLeft))}</b> de ${e0(MDh.sup)}${supLeft<0?` <em>(+${e0(-supLeft)})</em>`:''}</span></div>`:''}
     <div class="row3"><div><span>Entradas</span><b>${e0(salOf(k)+num(C().inc.renda))}</b></div><div><span>Saídas fixas</span><b>${e0(s.fix)}</b></div><div><span>Vais poupar</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?savX(k):s.ext)+extra)}</b></div></div>`;
-  renderToday(k,s,orc,dim,isNow);
-  {const d0=now.getDate(),pk=(()=>{const dt=new Date(cur.y,cur.m-1,1);return mk(dt.getFullYear(),dt.getMonth())})();
-   const sk=isNow&&d0>=dim-6?k:isNow&&d0<=5?pk:null,M2=sk&&ST.m[sk],ask=sk&&!(M2&&M2.sal!=null)&&salRef();$('salCard').hidden=!ask;
-   if(ask)$('salCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:15px">Já recebeste o salário de ${MN[+sk.slice(5)-1]}?</b><div class="g" style="font-size:13px;margin-top:3px">Por agora conto com ${e0(salRef())}. Se vier mais, o resto vai para a poupança.</div></div><button type="button" class="pbtn" data-sal="${sk}" style="width:auto;flex:none;white-space:nowrap;min-height:44px;padding:0 18px">Registar</button></div>`}
+  renderToday(k,s,orc,dim,isNow);if(isNow&&ST.imp)wvSync(k);
+  {const d0=now.getDate(),nk=(()=>{const dt=new Date(cur.y,cur.m+1,1);return mk(dt.getFullYear(),dt.getMonth())})();
+   // o salário que chega no fim de um mês é o dinheiro do mês seguinte
+   const sk=isNow&&d0>=dim-6?nk:isNow&&d0<=5?k:null,M2=sk&&ST.m[sk],ask=sk&&!(M2&&M2.sal!=null)&&salRef();$('salCard').hidden=!ask;
+   if(ask)$('salCard').innerHTML=`<b style="font-size:16px">Chegou o salário?</b><div class="g" style="font-size:13.5px;margin-top:3px">É o dinheiro para gastares em ${MN[+sk.slice(5)-1].toLowerCase()}.</div>
+     <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="pbtn" data-salq="${sk}" style="flex:1;min-height:46px">Sim, ${e0(salRef())}</button><button type="button" class="pbtn o" data-sal="${sk}" style="flex:1;min-height:46px">Outro valor</button></div>`}
   const catRow=([id,n,ic])=>{const v=s.by[id]||0,o=num(C().orc[id]),p=o?v/o:(v?1.01:0),w=s.wby[id]||0;
     return `<button class="cat" data-catf="${id}"><span class="dot">${ic}</span><span><span class="nm">${esc(n)}</span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div></span><span class="vv ${p>1?'over':''}">${e0(v)}<small>${o?`de ${e0(o)}`:''}</small></span></button>`};
   const grpC=(ess)=>{const list=CATS.filter(([id])=>isEss(id)===ess&&(num(C().orc[id])||s.by[id]||s.wby[id])).sort((a,b)=>(s.by[b[0]]||0)-(s.by[a[0]]||0));
@@ -671,7 +674,7 @@ function dictate(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   $('vMic').classList.add('on');rec.start()}
 function useVoice(){const p=parseSpoken(recTxt);try{rec&&rec.stop()}catch(e){}
   openGasto(null,'g',{d:p.when});setTimeout(()=>{if(!isNaN(p.v)){$('fV').value=fmt2(p.v);fitV()}$('fN').value=p.d;$('fN').dispatchEvent(new Event('input'))},50)}
-const KW=[[/mercadona|carrefour|lidl|aldi|\bdia\b|bonpreu|condis|caprabo|consum|eroski|alcampo|supermerc/i,'super'],[/glovo|uber ?eats|just ?eat|deliveroo/i,'delivery'],[/\buber\b|cabify|bolt|\btmb\b|metro|renfe|rodalies|bicing/i,'transp'],[/repsol|cepsa|\bbp\b|galp|shell|petronor|ballenoil|plenoil|gasolin|autopista|peaje/i,'carro'],[/zara|h&m|primark|decathlon|pull|bershka|mango|uniqlo|nike|adidas/i,'roupa'],[/farmac|pharma/i,'saude'],[/ikea|leroy|sklum|kave|maison/i,'casa'],[/ryanair|vueling|iberia|tap |booking|airbnb/i,'viagens'],[/bar |cafe|caf[eé]|restaur|burger|pizza|sushi|tapas|bodega/i,'rest']];
+const KW=[[/detergente|champ[oô]|gel de banho|papel higi|lix[ií]via|amaciador|pasta de dentes|escova de dentes|desodoriz|esponja|sacos do lixo|rolo de cozinha|limpeza|higiene/i,'lar'],[/mercadona|carrefour|lidl|aldi|\bdia\b|bonpreu|condis|caprabo|consum|eroski|alcampo|supermerc/i,'super'],[/glovo|uber ?eats|just ?eat|deliveroo/i,'delivery'],[/\buber\b|cabify|bolt|\btmb\b|metro|renfe|rodalies|bicing/i,'transp'],[/repsol|cepsa|\bbp\b|galp|shell|petronor|ballenoil|plenoil|gasolin|autopista|peaje/i,'carro'],[/zara|h&m|primark|decathlon|pull|bershka|mango|uniqlo|nike|adidas/i,'roupa'],[/farmac|pharma/i,'saude'],[/ikea|leroy|sklum|kave|maison/i,'casa'],[/ryanair|vueling|iberia|tap |booking|airbnb/i,'viagens'],[/bar |cafe|caf[eé]|restaur|burger|pizza|sushi|tapas|bodega/i,'rest']];
 function guessCat(desc){const L=(C().learn||{})[nrm(desc)];if(L)return {c:L.c,e:L.e};const h=suggest(desc)[0];if(h)return {c:h.c,e:h.e};const k=KW.find(([r])=>r.test(desc));const c=k?k[1]:'outros';return {c,e:undefined}}
 function toISO(d){d=String(d||'').trim();let m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=d.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return ''}
 function csvRows(t){const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',',rows=[];let row=[],f='',q=false;
@@ -749,9 +752,9 @@ function openWrap(m){const y=cur.y,ys=yearSaved(y),goal=num(C().meta)*12,D=wrapD
 
 // ---------- salário do mês ----------
 function openSal(k){const [y,m]=k.split('-').map(Number),M=ST.m[k];
-  sheet(`<div class="lab" style="text-align:center">Salário de ${MN[m-1]}</div>
+  sheet(`<div class="lab" style="text-align:center">Salário para ${MN[m-1].toLowerCase()}</div>
     <div class="amtl"><input id="sV" inputmode="decimal" placeholder="${salRef()}" value="${M&&M.sal!=null?String(num(M.sal)).replace('.',','):''}" aria-label="Salário"><span>€</span><i class="meas" id="sM"></i></div>
-    <p class="note">O teu salário de referência é <b>${e0(salRef())}</b> (muda-o no Orçamento). Se receberes <b>mais</b>, a diferença vai direta para a poupança e o teu dia a dia não muda. Se receberes <b>menos</b>, o plafond do mês desce na mesma medida.</p>
+    <p class="note">O salário que recebes no fim de um mês é o dinheiro do mês seguinte. O teu salário de referência é <b>${e0(salRef())}</b> (muda-o no Orçamento). Se receberes <b>mais</b>, a diferença vai direta para a poupança e o teu dia a dia não muda. Se receberes <b>menos</b>, o plafond do mês desce na mesma medida.</p>
     <div class="bts">${M&&M.sal!=null?'<button type="button" class="del" data-salclr="'+k+'">Limpar</button>':''}<button type="button" class="or" data-salsave="${k}">Guardar</button></div>`);const fit=()=>{$('sM').textContent=$('sV').value||$('sV').placeholder;$('sV').style.width=($('sM').offsetWidth+4)+'px'};$('sV').addEventListener('input',fit);fit();setTimeout(()=>$('sV').focus(),380)}
 // ---------- exportar ----------
 function exportCSV(){const rows=[['Data','Tipo','Descrição','Categoria','Essencial','Sai de','Valor (€)']];
@@ -785,10 +788,14 @@ function fechoBanner(isNow){if(!isNow)return '';const y=yday(),yOpen=y.slice(0,7
 
 // ---------- hoje e calendário ----------
 const supAL=()=>(ST.al&&num(ST.al.mes))||0;
-const supM=()=>C().supAuto!==false&&supAL()?supAL():num(C().sup!=null?C().sup:C().orc.super);
-const isSup=x=>supM()>0&&x.c==='super';
+const supAuto=()=>C().supAuto!==false&&supAL()>0;
+const hhOf=()=>supAuto()?Math.min(supAL(),num(ST.al.hh)):num(C().hh);
+const foodOf=()=>supAuto()?supAL()-hhOf():num(C().sup!=null?C().sup:C().orc.super);
+const supC=c=>c==='super'||c==='lar';
+const supM=()=>foodOf()+hhOf();
+const isSup=x=>supM()>0&&supC(x.c);
 function model(k){const [y,m]=k.split('-').map(Number),dim=new Date(y,m,0).getDate(),L=limitOf(monthStats(k)),sup=Math.min(supM(),L),Ld=L-sup,ns={},sp={};
-  for(const x of (ST.m[k]||{g:[]}).g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);if(sup&&x.c==='super')sp[d]=(sp[d]||0)+num(x.v);else ns[d]=(ns[d]||0)+num(x.v)}
+  for(const x of (ST.m[k]||{g:[]}).g){if(x.p||x.w)continue;const d=+x.d.slice(8,10);if(sup&&supC(x.c))sp[d]=(sp[d]||0)+num(x.v);else ns[d]=(ns[d]||0)+num(x.v)}
   const segs=[];let a=1;for(let d=1;d<=dim;d++){if(new Date(y,m-1,d).getDay()===0||d===dim){let spent=0;for(let i=a;i<=d;i++)spent+=sp[i]||0;const bud=sup*(d-a+1)/dim;segs.push({a,b:d,bud,spent,delta:bud-spent});a=d+1}}
   const allow=[0],cum=[0];for(let d=1;d<=dim;d++){allow[d]=Ld*d/dim+segs.filter(g=>g.b<d).reduce((t,g)=>t+g.delta,0);cum[d]=cum[d-1]+(ns[d]||0)}
   const adj=d=>segs.filter(g=>g.b<d).reduce((t,g)=>t+g.delta,0);
@@ -993,11 +1000,13 @@ function renderPlano(){
   $('plTop').innerHTML=`<div class="lab">Como se divide o teu mês</div>
     <div style="margin-top:6px">${row('Entradas',e0(inc))}${row('Saídas fixas','− '+e0(fx))}${row('Gastos anuais (mealheiro)','− '+e0(rs))}${pc?row('Mealheiros','− '+e0(pc)):''}${row('Poupança','− '+e0(meta),'var(--ok)')}</div>
     <div style="margin-top:10px;padding-top:12px;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em">${e0(L)}</b></div>
-    <div class="ytg" style="margin-top:12px"><div class="yt"><span>Supermercado e casa</span><b>${e0(sup)}</b><small>por mês</small></div><div class="yt"><span>Plafond diário</span><b>${e0(day)}</b><small>≈ ${e0(day/30.4)} por dia</small></div></div>`;
+    <div class="ytg" style="margin-top:12px"><div class="yt"><span>Supermercado</span><b>${e0(foodOf())}</b><small>por mês</small></div><div class="yt"><span>Casa e higiene</span><b>${e0(hhOf())}</b><small>por mês</small></div></div><div class="yt" style="margin-top:10px"><span>Plafond diário</span><b>${e0(day)}</b><small>≈ ${e0(day/30.4)} por dia</small></div>`;
   $('plInc').innerHTML=`<div class="pl" style="border-top:0"><span class="nm">Salário de referência<small>O mais baixo que costumas receber</small></span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
     <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${ren}"></div>
     <div class="pl"><span class="nm">Poupar primeiro<small>${ren&&meta!==ren?`<button type="button" class="esst on" data-metarenda="1">Guardar a renda toda (${e0(ren)})</button>`:'Sai logo no dia em que recebes'}</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
-    <div class="pl"><span class="nm">Supermercado e casa<small>${supAL()?`<span class="chips" style="margin-top:6px;display:flex"><button type="button" data-supauto="1" aria-pressed="${C().supAuto!==false}">Da ActiveLife (${e0(supAL())})</button><button type="button" data-supauto="0" aria-pressed="${C().supAuto===false}">Valor meu</button></span>`:'Por mês. O que sobrar em cada semana passa para o plafond diário.'}</small></span>${C().supAuto!==false&&supAL()?`<b style="font-weight:500">${e0(supAL())}</b>`:`<input class="num" inputmode="decimal" data-cfg="sup" value="${num(C().sup!=null?C().sup:C().orc.super)}">`}</div>`;
+    <div class="pl"><span class="nm">Supermercado e casa<small>${supAL()?`<span class="chips" style="margin-top:6px;display:flex"><button type="button" data-supauto="1" aria-pressed="${supAuto()}">Da ActiveLife</button><button type="button" data-supauto="0" aria-pressed="${!supAuto()}">Valores meus</button></span>`:'Por mês. O que sobrar em cada semana passa para o plafond diário.'}</small></span></div>
+    <div class="pl" style="border-top:0;padding-top:0"><span class="nm" style="font-weight:400">Supermercado<small>Comida e bebida</small></span>${supAuto()?`<b style="font-weight:500">${e0(foodOf())}</b>`:`<input class="num" inputmode="decimal" data-cfg="sup" value="${num(C().sup!=null?C().sup:C().orc.super)}">`}</div>
+    <div class="pl"><span class="nm" style="font-weight:400">Casa e higiene<small>Detergentes, papel, champô…</small></span>${supAuto()?`<b style="font-weight:500">${e0(hhOf())}</b>`:`<input class="num" inputmode="decimal" data-cfg="hh" value="${num(C().hh)}">`}</div>`;
   $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm" style="display:flex;align-items:center;gap:10px"><span style="color:var(--or);display:inline-flex">${ic}</span>${esc(n)}</span><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}" style="margin:0">${isEss(id)?'Essencial':'Dispensável'}</button></div>`).join('');
 }
 
@@ -1182,6 +1191,9 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.dpcl
   if(d.distfree){const f=freeX().free;if(f>0.5)autoDist(Math.round(f),null);return}
   if(d.reord){window._reord=!window._reord;renderPlanos();return}
   if(d.mv){const L=prioList(),[id,dir]=d.mv.split(':'),i=L.indexOf(id),j=i+(+dir);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];C().plOrder=L;keep();saveCfg();renderPlanos();return}
+  if(d.reset){closeSheets();setTimeout(openReset,400);return}
+  if(d.resetok){doReset();return}
+  if(d.salq){const k=d.salq;mo(k).sal=salRef();keep();saveMonth(k);renderAll();toast(`Salário de ${MN[+k.slice(5)-1].toLowerCase()} registado`);return}
   if(d.salsave){const v=num($('sV').value);if(!v){$('sV').focus();return}const k=d.salsave;mo(k).sal=v;keep();saveMonth(k);closeSheets();renderAll();const dlt=v-salRef();if($('sheet').dataset.fromWhere){}toast(dlt>0?`+${e0(dlt)} vão para a poupança`:dlt<0?`Plafond do mês desce ${e0(-dlt)}`:'Salário registado');return}
   if(d.salclr){const M=mo(d.salclr);delete M.sal;keep();saveMonth(d.salclr);closeSheets();renderAll();return}
   if(d.more){const el=$('moreBox');el.hidden=!el.hidden;t.textContent=el.hidden?'Ver detalhes do mês':'Esconder detalhes';return}
@@ -1224,7 +1236,7 @@ document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>
 function renderImp(){$('impCard').hidden=!!ST.imp&&!window._imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
 function renderFb(){const el=$('fbList');if(!el||!C())return;const L=C().fb||[];el.innerHTML=L.length?`<div class="wbox" style="padding:4px 14px;margin-top:14px">${L.map((x,i)=>`<div class="mv" style="cursor:default;align-items:flex-start"><span class="mvn" style="white-space:normal">${esc(x.t)}<small style="display:block;margin:2px 0 0">${+x.d.slice(8)} ${MS[+x.d.slice(5,7)-1]}</small></span><button type="button" data-fbdel="${i}" aria-label="Apagar" style="all:unset;cursor:pointer;color:var(--mute)">${ico('close',18)}</button></div>`).join('')}</div><button type="button" class="pbtn o" data-fbcopy="1" style="margin-top:10px">Copiar ${L.length} ${L.length===1?'sugestão':'sugestões'} para o Claude</button>`:''}
 // ---------- o que há de novo ----------
-const NEWS=[{v:'2026-12-23e',d:'23 dez',t:['Para mudar a ordem dos mealheiros, mantém o dedo premido num deles até levantar e depois arrasta. Assim já podes fazer scroll à vontade.','As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
+const NEWS=[{v:'2026-12-29',d:'23 dez',t:['O salário que recebes no fim do mês passa a contar para o mês seguinte. Quando chegar, basta um toque em «Sim».','No Orçamento, o supermercado e a casa e higiene aparecem separados. Há também uma categoria nova, «Casa e higiene».','Em Conta há «Recomeçar do zero», para apagares os testes e começares janeiro limpo.','Para mudar a ordem dos mealheiros, mantém o dedo premido num deles até levantar e depois arrasta. Assim já podes fazer scroll à vontade.','As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
 function openNews(){const n=NEWS[0];sheet(`<div class="shead"><div><span class="lab">${n.d}</span><h3>O que há de novo</h3></div></div><div class="wbox" style="padding:6px 16px">${n.t.map(x=>`<div class="wr" style="justify-content:flex-start;gap:10px;align-items:flex-start"><span style="color:var(--or);flex:none">${ico('star',16)}</span><span>${esc(x)}</span></div>`).join('')}</div><div class="bts"><button type="button" class="or" data-closesheet="1">Entendido</button></div>`);try{localStorage.setItem('gastos-news',n.v)}catch(e){}}
 setTimeout(()=>{try{if(localStorage.getItem('gastos-news')!==NEWS[0].v&&!$('sheet').classList.contains('on')&&$('accSheet').hidden)openNews()}catch(e){}},1500);
 function renderAll(){renderFb();processSobras();renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
@@ -1237,6 +1249,19 @@ const impH=async e=>{const f=e.target.files[0];if(!f)return;const m=$('impMsg');
     m.textContent=user?'Importado ✓':'Importado neste aparelho. Entra na conta para ficar guardado em todos.';renderAll();toast('Plano importado')}
   catch(err){m.textContent='Não consegui ler o ficheiro: '+err.message;toast('Não consegui ler o ficheiro')}};
 $('impF').addEventListener('change',impH);
+
+// ---------- salário: passa a contar para o mês seguinte (migração única) ----------
+function migSal(){const c=C();if(c.salNext||!ST.imp&&!(c.inc&&c.inc.sal))return;const a=ST.m['2026-12'],b=ST.m['2027-01'];
+  if(a&&a.sal!=null&&!(b&&b.sal!=null)){mo('2027-01').sal=a.sal;delete a.sal;keep();saveMonth('2026-12');saveMonth('2027-01')}c.salNext=1;keep();saveCfg()}
+// ---------- recomeçar do zero: apaga movimentos até este mês, mantém o plano ----------
+function openReset(){sheet(`<div class="lab">Recomeçar do zero</div><p style="margin:8px 0 0;font-size:15px;line-height:1.45">Apaga os gastos, as entradas extra e os dias fechados até <b>${MN[now.getMonth()].toLowerCase()}</b>, e esvazia os mealheiros.</p><p class="g" style="font-size:14px;margin:8px 0 0">Mantém o teu plano, os fixos, os mealheiros (vazios) e o salário que já registaste para ${MN[(now.getMonth()+1)%12].toLowerCase()}.</p>
+  <div class="bts"><button type="button" class="del" data-resetok="1">Apagar e recomeçar</button></div>`)}
+async function doReset(){const lim=CK(),ks=Object.keys(ST.m).filter(k=>k<=lim);for(const k of ks)delete ST.m[k];const c=C();c.alloc=[];c.sobras={};delete c.wr;
+  const P=pend();for(const k of ks)delete P['gastos:'+k];setPend(P);keep();await saveCfg();
+  if(sb&&user)try{await sb.from('kv').delete().eq('user_id',user.id).in('k',ks.map(k=>'gastos:'+k))}catch(e){}
+  closeSheets();renderAll();toast('Pronto: começas do zero')}
+// valores do mês para o widget (o widget usa as mesmas contas da app)
+function wvSync(k){try{const MD=model(k),wv={Ld:Math.round(MD.Ld*100)/100,sup:Math.round(MD.sup*100)/100};const M=ST.m[k];if(M&&M.wv&&M.wv.Ld===wv.Ld&&M.wv.sup===wv.sup)return;mo(k).wv=wv;keep();if(user)saveMonth(k)}catch(e){}}
 
 // ---------- notificações (só da Margin) ----------
 const VAPID='BAFS676Wvh2rWUZ5tLDtizSg-sjYnmeLR_CGve0M8HHqHmz3DEOc7bogTUS6mJkM_yH6vmk558p4OQCPORvw71g';
@@ -1269,7 +1294,7 @@ const saveMonth=k=>up('gastos:'+k,ST.m[k]);
 async function pull(){if(!sb||!user)return;const {data,error}=await sb.from('kv').select('k,v').or('k.like."gastos:*",k.eq."compras:previsto"');if(error)return;
   const got=new Set(),P=pend();for(const r of data){got.add(r.k);if(P[r.k])continue;if(r.k==='compras:previsto'){ST.al=r.v;continue}if(r.k==='gastos:cfg'){ST.cfg={...DEF,...r.v};ST.imp=true}else if(r.k==='gastos:h26'){ST.h26=r.v.h26;ST.notas=r.v.notas||[];ST.cmpNote=r.v.cmpNote||''}else ST.m[r.k.slice(7)]=r.v}
   if(!got.has('gastos:cfg')&&ST.imp)saveCfg();if(!got.has('gastos:h26')&&ST.h26)up('gastos:h26',{h26:ST.h26,notas:ST.notas,cmpNote:ST.cmpNote});for(const k of Object.keys(ST.m))if(!got.has('gastos:'+k))saveMonth(k);
-  keep();renderAll();flush()}
+  keep();migSal();renderAll();flush()}
 function showAcc(){$('login').hidden=!!user;$('logged').hidden=!user;if(user){$('who').textContent='Entraste como '+user.email+'.';pull()}}
 $('accBtn').addEventListener('click',()=>show($('accSheet')));
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?.user||null;showAcc();if(!user)setTimeout(()=>show($('accSheet')),500)});
