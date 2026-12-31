@@ -633,7 +633,7 @@ function renderMes(){
      return x.t==='e'?`<button class="mv" data-ed="e:${x.id}"><span><b>${esc(x.n||'Entrada')}</b><span>${dt} · Entrada</span></span><span class="v in">+${eur(num(x.v))}</span></button>`
        :`<button class="mv" data-ed="g:${x.id}"><span><b>${esc(x.n||c[1])}</b><span>${dt} · ${esc(c[1])}</span></span><span class="v">−${eur(num(x.v))}</span></button>`}).join('')||'<p class="empty" style="padding:12px 0">Ainda sem movimentos. Toca no + para registar.</p>')
      +(fx?`<a class="mv" href="#plano" style="text-decoration:none;color:inherit"><span><b>Fixos do mês</b><span>${nPaid} saídas · entram sozinhas</span></span><span class="v">−${eur(fx)}</span></a>`:'')}
-  renderToday(k,s,orc,dim,isNow);if(isNow&&ST.imp)wvSync(k);
+  renderToday(k,s,orc,dim,isNow);renderSup(k,MDh,isNow?now.getDate():dim);if(isNow&&ST.imp)wvSync(k);
   {const d0=now.getDate(),nk=(()=>{const dt=new Date(cur.y,cur.m+1,1);return mk(dt.getFullYear(),dt.getMonth())})();
    // o salário que chega no fim de um mês é o dinheiro do mês seguinte
    const sk=isNow&&d0>=dim-6?nk:isNow&&d0<=5?k:null,M2=sk&&ST.m[sk],ask=sk&&!(M2&&M2.sal!=null)&&salRef();$('salCard').hidden=!ask;
