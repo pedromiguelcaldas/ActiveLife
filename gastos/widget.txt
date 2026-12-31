@@ -70,7 +70,13 @@ const amanha = DAY < DIM ? allowD(DAY + 1) - cumD(DAY) : null;
 const semana = []; { const wd = (now.getDay() + 6) % 7;
   for (let i = 0; i < 7; i++) { const d = DAY - wd + i; if (d < 1 || d > DIM) { semana.push(["·", 0.3]); continue; } if (d > DAY) { semana.push(["○", 0.35]); continue; }
     const okd = cumD(d) <= allowD(d) + 0.01; semana.push([d === DAY ? (todayLeft >= 0 ? "●" : "✕") : okd ? "★" : "✕", 1, okd ? (ns[d] ? STAR : OK) : OR]); } }
-const e0 = v => Math.round(v).toLocaleString("pt-PT") + " €";
+const g3 = t => t.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+const e0 = v => (v < 0 ? "−" : "") + g3(String(Math.abs(Math.round(v)))) + "\u00a0€";
+const eur = v => { const t = Math.abs(Math.round(v * 100) / 100).toFixed(2).split("."); return (v < -0.004 ? "−" : "") + g3(t[0]) + "," + t[1] + "\u00a0€"; };
+const dLeft = Math.max(1, DIM - DAY + 1);
+const fixMes = cfg ? (cfg.fixM || []).reduce((a2, f) => a2 + num(f.v) / (num(f.f) || 1), 0) : 0;
+const entrou = cfg ? (M.sal != null ? num(M.sal) : num((cfg.inc || {}).sal)) + num((cfg.inc || {}).renda) + (M.e || []).reduce((a2, x) => a2 + num(x.v), 0) : 0;
+const gastosM = spent + fixMes, poupado = cfg ? num(cfg.meta) : 0;
 
 // ---------- desenho ----------
 function fundo(w, h) {
@@ -110,45 +116,40 @@ if (FAM.startsWith("accessory")) {
     const r = W.addStack(); r.addSpacer(); txt(r, left >= 0 ? Math.round(left) : "−" + Math.round(-left), 16, { peso: "semibold" }); r.addSpacer();
     const r2 = W.addStack(); r2.addSpacer(); txt(r2, left >= 0 ? "€ restam" : "€ a mais", 8.5, { op: 0.8 }); r2.addSpacer();
   } else if (FAM === "accessoryInline") {
-    txt(W, left >= 0 ? `Restam ${e0(left)} · hoje ${e0(perDay)}` : `Gastaste ${e0(-left)} a mais`, 12);
+    txt(W, left >= 0 ? `Margin · ${eur(left)} para gastar` : `Gastaste ${eur(-left)} a mais`, 12);
   } else {
     txt(W, `Margin · ${MN[now.getMonth()]}`, 11, { peso: "semibold", op: 0.8 });
-    txt(W, left >= 0 ? `Restam ${e0(left)}` : `${e0(-left)} a mais`, 17, { peso: "semibold" });
-    txt(W, `Hoje ${e0(perDay)} · ${ok ? "no ritmo" : "acima do ritmo"}`, 11.5, { op: 0.8 });
+    txt(W, left >= 0 ? eur(left) : `${eur(-left)} a mais`, 17, { peso: "semibold" });
+    txt(W, left > 0 ? `≈ ${eur(left / dLeft)} por dia` : (ok ? "no ritmo" : "acima do ritmo"), 11.5, { op: 0.8 });
   }
 } else if (!cfg) {
   W.backgroundColor = INK; W.setPadding(14, 15, 14, 15); semDados(W);
 } else if (FAM === "small") {
   const S = Device.screenSize().width >= 428 ? 170 : 158;
   W.backgroundImage = fundo(S, S); W.setPadding(14, 15, 14, 15);
-  txt(W, "Hoje podes gastar", 11, { peso: "semibold", op: 0.7 });
-  W.addSpacer(2); txt(W, (todayLeft < 0 ? "−" : "") + e0(Math.abs(todayLeft)), 34, { peso: "light", cor: todayLeft >= 0 ? WHITE : OR });
-  if (acc > 0.5) txt(W, `🐷 +${e0(acc)} juntados`, 11, { cor: OK });
+  txt(W, left >= 0 ? "Ainda podes gastar" : "Passaste o limite em", 11, { peso: "semibold", op: 0.7 });
+  W.addSpacer(2); txt(W, eur(Math.abs(left)), 28, { peso: "semibold", cor: left >= 0 ? WHITE : OR });
+  txt(W, left > 0 ? `≈ ${eur(left / dLeft)} por dia` : "este mês", 11.5, { op: 0.8 });
   W.addSpacer();
   W.addImage(barra(S - 30, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(S - 30, 6);
-  W.addSpacer(7); txt(W, left >= 0 ? `Restam ${e0(left)} em ${MN[now.getMonth()]}` : `${e0(-left)} a mais em ${MN[now.getMonth()]}`, 11.5, { op: 0.8 });
-  W.addSpacer(3); ritmo(W);
+  W.addSpacer(7); ritmo(W);
 } else {
   const sw = Device.screenSize().width, Wd = sw >= 428 ? 364 : 338, Hd = sw >= 428 ? 170 : 158;
   W.backgroundImage = fundo(Wd, Hd); W.setPadding(15, 16, 14, 16);
   const row = W.addStack(); row.layoutHorizontally(); row.topAlignContent();
   const a = row.addStack(); a.layoutVertically();
-  txt(a, "Hoje podes gastar", 11, { peso: "semibold", op: 0.7 });
-  a.addSpacer(1); txt(a, (todayLeft < 0 ? "−" : "") + e0(Math.abs(todayLeft)), 40, { peso: "light", cor: todayLeft >= 0 ? WHITE : OR });
-  txt(a, acc > 0.5 ? `🐷 +${e0(acc)} juntados` : acc < -0.5 ? `${e0(-acc)} gastos a mais antes` : `${e0(base)} por dia`, 11.5, { op: 0.85, cor: acc > 0.5 ? OK : acc < -0.5 ? OR : WHITE });
+  txt(a, left >= 0 ? "Ainda podes gastar" : "Passaste o limite em", 11, { peso: "semibold", op: 0.7 });
+  a.addSpacer(1); txt(a, eur(Math.abs(left)), 34, { peso: "semibold", cor: left >= 0 ? WHITE : OR });
+  txt(a, left > 0 ? `≈ ${eur(left / dLeft)} por dia` : "este mês", 11.5, { op: 0.8 });
   row.addSpacer();
   const b = row.addStack(); b.layoutVertically();
-  if (amanha !== null) { const r = b.addStack(); r.addSpacer(); txt(r, "Amanhã", 11, { peso: "semibold", op: 0.7 }); const r2 = b.addStack(); r2.addSpacer(); txt(r2, (amanha < 0 ? "−" : "") + e0(Math.abs(amanha)), 20, { peso: "regular", cor: amanha < 0 ? OR : WHITE }); const r3 = b.addStack(); r3.addSpacer(); txt(r3, "se não gastares", 10, { op: 0.6 }); }
-  b.addSpacer(8);
-  const sr = b.addStack(); sr.spacing = 5; ["S","T","Q","Q","S","S","D"].forEach((l, i) => { const c = sr.addStack(); c.layoutVertically(); c.centerAlignContent();
-    const t1 = c.addStack(); t1.addSpacer(); txt(t1, semana[i][0], 11, { cor: semana[i][2] || WHITE, op: semana[i][1], peso: "semibold" }); t1.addSpacer();
-    const t2 = c.addStack(); t2.addSpacer(); txt(t2, l, 8.5, { op: 0.55 }); t2.addSpacer(); c.size = new Size(14, 26); });
+  const lin = (l, v, c) => { const r = b.addStack(); r.addSpacer(); txt(r, l + " ", 11.5, { op: 0.65 }); txt(r, v, 11.5, { peso: "semibold", cor: c || WHITE }); b.addSpacer(3); };
+  lin("Entrou", eur(entrou)); lin("Gastos", eur(gastosM)); lin("Poupado", eur(poupado), OK);
   W.addSpacer();
   W.addImage(barra(Wd - 32, pct, pct >= 1 ? OR : WHITE)).imageSize = new Size(Wd - 32, 6);
   W.addSpacer(7);
-  const l = W.addStack(); l.centerAlignContent();
-  txt(l, left >= 0 ? `Restam ${e0(left)} em ${MN[now.getMonth()]}` : `${e0(-left)} a mais em ${MN[now.getMonth()]}`, 11.5, { op: 0.85 }); l.addSpacer();
-  txt(l, porFechar ? (porFechar === HOJE ? "🌙 Toca para fechar o dia" : "📝 Ontem por fechar") : `${e0(spentNS)} de ${e0(pot)}`, 11.5, { op: porFechar ? 0.95 : 0.6, cor: porFechar ? OR : WHITE });
+  const l = W.addStack(); l.centerAlignContent(); ritmo(l); l.addSpacer();
+  if (porFechar) txt(l, porFechar === HOJE ? "Toca para fechar o dia" : "Ontem por fechar", 11.5, { op: 0.95, cor: OR });
 }
 
 if (config.runsInWidget) Script.setWidget(W);

@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Margin">
-<meta name="theme-color" content="#efefed">
+<meta name="theme-color" content="#f6f5f3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-512.png">
@@ -341,6 +341,57 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 input.sw{appearance:none;-webkit-appearance:none;min-height:0!important;padding:0!important;box-sizing:border-box;width:51px!important;height:31px!important;border-radius:16px!important;border:0!important;background:rgba(120,120,128,.18);position:relative;flex:none;margin:0!important;cursor:pointer;outline:none;transition:background .25s ease}.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s cubic-bezier(.3,1.3,.6,1)}input.sw:checked{background:var(--ok)}.sw:checked::after{transform:translateX(20px)}.sw:disabled{opacity:.5}
 #plList,#plList *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+
+.pbtn{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:15px!important}
+/* ===== visual novo (dez 2026) ===== */
+:root{color-scheme:light;--bg:#f6f5f3;--ink:#111;--mute:#6b6b66;--line:#e7e6e2;--card:#fff}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body::before{display:none}
+.card,.game>div{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04)}
+.top h1{font-weight:700}
+.mnav button{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.hero{background:none;color:var(--ink);padding:6px 2px 2px;border-radius:0;overflow:visible}
+.hero::before{display:none}
+.hero .big{font-size:58px;font-weight:700;letter-spacing:-.035em;margin:6px 0 2px}
+.hero .big.neg{color:var(--or)}
+.hero .sub{font-size:15px;opacity:1;color:#3b3b38}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.pill.ok{background:#e3f1e8;color:#1f7a45}.pill.bad{background:#fff0e6;color:#c24e06}
+.io2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.io2>div{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04)}
+.io2 .k{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}.io2 .k i{width:8px;height:8px;border-radius:50%}
+.io2 b{display:block;font-size:20px;font-weight:600;margin-top:4px;letter-spacing:-.01em}
+.io2 small{display:block;font-size:12px;font-weight:600;margin-top:2px;white-space:nowrap}
+.cardh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cardh .lab{font-size:12.5px;letter-spacing:.08em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.two span{font-size:12.5px;color:var(--mute)}.two b{display:block;font-size:22px;font-weight:500;margin-top:2px}
+.tbar{position:relative;height:7px;border-radius:4px;background:#e8e7e3;margin-top:14px}.tbar i{display:block;height:7px;border-radius:4px;background:var(--ink)}.tbar i.over{background:var(--or)}.tbar em{position:absolute;top:-4px;width:2px;height:15px;background:var(--ink)}
+.cstats{border-top:1px solid #f0efec;padding-top:14px}.cstats div{background:none;padding:0}.cstats b{font-size:22px}.cstats span{font-size:12.5px}
+.movs .mv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f0efec;width:100%}.movs .mv:last-child{border-bottom:0}
+.movs .mv b{display:block;font-weight:400;font-size:15px}.movs .mv span{font-size:13px;color:var(--mute)}.movs .mv .v{font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}.movs .mv .v.in{color:#1f7a45}
+.tabbar{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid #ecebe8}
+.tabbar a{background:none!important;font-weight:500;color:#a9a9a4}
+.tabbar a[aria-current=page]{color:var(--ink);font-weight:600}.tabbar a[aria-current=page] svg{color:var(--ink)}
+.tabbar .tplus{align-self:center;justify-self:center;width:50px;height:50px;border-radius:16px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center}
+.fab{display:none!important}
+#addMenu{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;padding:0 12px calc(var(--tab) + env(safe-area-inset-bottom) + 16px)}
+#addMenu .m{width:100%;max-width:616px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+#addMenu button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 18px;border-bottom:1px solid #f0efec;text-align:left}
+#addMenu button:last-child{border-bottom:0}#addMenu button b{display:block;font-weight:500;font-size:16px}#addMenu button span{font-size:13px;color:var(--mute)}
+.yt6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yt6>div{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04)}
+.yt6 span{font-size:12.5px;color:var(--mute)}.yt6 b{display:block;font-size:19px;font-weight:600;margin-top:4px}
+.seg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#efeeea;border-radius:12px;padding:3px;margin-top:10px}
+.seg2 button{min-height:34px;border-radius:9px;text-align:center;font-size:14px;color:var(--mute)}.seg2 button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mchips{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.mchips button{flex:none;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid #d9d8d3;font-size:14px}.mchips button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}.mchips button:disabled{opacity:.4}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0efec;width:100%;text-align:left}
+.prow:last-child{border-bottom:0}.prow .t{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.prow .v{font-size:15px;font-weight:500;white-space:nowrap}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#efeeea;color:var(--mute)}
+.psum{background:#111;color:#fff;border-radius:20px;padding:6px 16px}
+.psum .r{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12)}.psum .r:last-child{border-bottom:0}
+.psum .r b{font-size:15px}.psum .r span{display:block;font-size:12.5px;color:#a8a8a3}.psum .r strong{font-size:20px}
 </style>
 </head>
 <body>
@@ -351,12 +402,15 @@ input.sw{appearance:none;-webkit-appearance:none;min-height:0!important;padding:
 <main class="wrap">
 <section class="view stack" id="v-mes">
   <div class="hero" id="hero"></div>
+  <div class="io2" id="io2"></div>
   <div class="card" id="salCard" hidden></div>
-  <div class="card" id="todayCard"></div>
+  <div class="card" id="todayCard" hidden></div>
   <div class="card" id="nudgeCard" hidden></div>
   <div class="card" id="supCard" hidden></div>
   <div class="game" id="game"></div>
   <div class="card" id="calCard"></div>
+  <div class="sh"><h2>Movimentos</h2><button class="lk g" data-where="1" style="font-weight:400">ver todos</button></div>
+  <div class="card movs" id="movs" style="padding:2px 18px"></div>
   <div id="moreBox" class="stack" hidden>
   <div class="card alc" id="alCard" hidden></div>
   <div class="sh"><h2>Por categoria</h2><span class="g" style="font-size:13px" id="catSum"></span></div>
@@ -374,27 +428,25 @@ input.sw{appearance:none;-webkit-appearance:none;min-height:0!important;padding:
   <div class="card" id="xCard"></div>
 </section>
 
-<section class="view stack" id="v-fixos" hidden>
-  <div class="sh"><h2>Saídas fixas</h2><button class="lk" data-newfix="m">+ Adicionar</button></div>
-  <div class="card" id="fixM" style="padding:4px 16px"></div>
-  <div class="card" id="fixA" hidden></div>
-</section>
 
 <section class="view stack" id="v-ano" hidden>
-  <div class="card" id="yrTop"></div>
-  <div class="sh"><h2>Mês a mês</h2><span class="g" style="font-size:13px">vs o mesmo mês do ano anterior</span></div>
-  <div class="card" id="yrMonths" style="padding:2px 16px"></div>
+  <div class="yt6" id="yrTop"></div>
   <div class="card" id="yrChart"></div>
+  <div class="sh"><h2>Maiores gastos</h2></div>
+  <div class="card movs" id="yrMonths" style="padding:2px 18px"></div>
   <div hidden><p id="cmpNote"></p><div id="yrCmp"></div></div>
 </section>
 
 <section class="view stack" id="v-plano" hidden>
   <div class="card stack" id="impCard" hidden><b style="font-size:17px">Importar o teu plano</b><p class="g" style="margin:0;font-size:14px">Escolhe o ficheiro <b>Margin plano 2027.json</b> que o Claude te enviou. Fica guardado só na tua conta: o site público não tem nenhum dos teus números.</p><label style="display:grid;place-items:center;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;border-radius:99px;min-height:50px;background:var(--or);color:#111;cursor:pointer">Escolher ficheiro<input type="file" accept=".json,application/json" id="impF" hidden></label><div class="msg" id="impMsg"></div></div>
-  <div class="card" id="plTop"></div>
-  <div class="card" id="plInc" style="padding:4px 16px"></div>
-  <div class="sh"><h2>Essencial ou dispensável</h2></div>
-  <p class="g" style="font-size:13px;margin:-6px 2px 0">A app usa isto para sugerir quando registas um gasto. Toca para mudar.</p>
-  <div class="card" id="plCat" style="padding:4px 16px"></div>
+  <div class="sh"><h2>Entradas fixas</h2><b id="plInT" style="font-size:15px"></b></div>
+  <div class="card" id="plInc" style="padding:2px 18px"></div>
+  <div class="sh"><h2>Saídas fixas</h2><b id="plOutT" style="font-size:15px"></b></div>
+  <div class="card" id="fixM" style="padding:2px 18px"></div>
+  <div class="psum" id="plTop"></div>
+  <div class="card" id="plAdj" style="padding:4px 18px"></div>
+  <div class="card" id="fixA" hidden></div>
+  <div id="plCat" hidden></div>
   <div id="pl26" hidden></div>
 </section>
 </main>
@@ -402,12 +454,18 @@ input.sw{appearance:none;-webkit-appearance:none;min-height:0!important;padding:
 <button class="fab" id="fab" aria-label="Adicionar gasto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <div class="tabbar"><nav aria-label="Secções">
-  <a href="#mes" id="t-mes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Mês</a>
-  <a href="#planos" id="t-planos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>Mealheiros</a>
-  <a href="#fixos" id="t-fixos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 01-1 1h-15a1 1 0 01-1-1z"/><path d="M9 21v-6h6v6"/></svg>Fixos</a>
-  <a href="#ano" id="t-ano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Ano</a>
-  <a href="#plano" id="t-plano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Orçamento</a>
+  <a href="#mes" id="t-mes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Mês</a>
+  <a href="#ano" id="t-ano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Ano</a>
+  <button type="button" class="tplus" id="tplus" aria-label="Registar" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <a href="#plano" id="t-plano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Plano</a>
+  <a href="#planos" id="t-planos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5C4 7 7 5 11 5h3c3.5 0 6 2.4 6 5.5S17.5 16 14 16h-.5L11 19v-3C7 16 4 14 4 10.5z"/></svg>Mealheiros</a>
 </nav></div>
+<div id="addMenu" hidden><div class="m" role="menu" aria-label="Registar">
+  <button type="button" role="menuitem" data-addw="1"><span><b>Escrever</b><span>valor, o quê, categoria</span></span>›</button>
+  <button type="button" role="menuitem" data-voice="1"><span><b>Ditar</b><span>dizes e a app preenche</span></span>›</button>
+  <button type="button" role="menuitem" data-imp="stmt"><span><b>Extrato do Revolut</b><span>importa vários de uma vez</span></span>›</button>
+  <button type="button" role="menuitem" data-imp="img"><span><b>Print do Revolut</b><span>lê o valor da imagem</span></span>›</button>
+</div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastTx"></span><button id="toastUndo">Anular</button></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -437,8 +495,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const DN=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const eur=v=>(Math.round(v*100)/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+'\u00a0€';
-const e0=v=>Math.round(v).toLocaleString('pt-PT')+' €';
+const eur=v=>{const t=Math.abs(Math.round(v*100)/100).toFixed(2).split('.');return (v<-0.004?'−':'')+grp3(t[0])+','+t[1]+'\u00a0€'};
+const grp3=t=>t.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const e0=v=>(v<0?'−':'')+grp3(String(Math.abs(Math.round(v))))+'\u00a0€';
 const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:0};
 const pad=n=>String(n).padStart(2,'0');
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -558,12 +617,22 @@ function renderMes(){
   // o "bolo" do dia a dia, sem o supermercado (que tem orçamento próprio)
   const MDh=model(k),dd=isNow?now.getDate():(k<curK()?dim+1:1),pot=MDh.Ld+MDh.adj(dd),spNS=MDh.cum[dim],left=pot-spNS,pc=pot>0?spNS/pot:(spNS?1.01:0),supLeft=MDh.sup-MDh.supSpent;
   const extra=0;
-  $('hero').innerHTML=`<div class="lab" style="color:inherit;opacity:.7;display:flex;justify-content:space-between"><span>${left>=0?'Ainda podes gastar':'Passaste o limite em'}</span><span style="display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0">Detalhes ${ico('arrow',14)}</span></div>
-    <div class="big ${left<0?'neg':''}">${e0(Math.abs(left))} <span style="font-size:18px;font-weight:400;letter-spacing:0;opacity:.6">(de ${e0(pot)})</span></div>
-    <div class="sub">${isNow&&left>0?`≈ <b>${e0(left/dl)}</b> por dia nos ${dl} ${dl===1?'dia que falta':'dias que faltam'}`:isNow?'Até ao fim do mês, cada gasto aumenta este valor':k<curK()?'Mês fechado':'Mês por começar'}</div>
-    <div class="bar"><i class="${pc>1?'over':''}" style="width:${Math.min(100,pc*100)}%"></i></div>
-    ${MDh.sup?`<div class="suprow"><span>${ico('super',15)} Supermercado e casa, à parte</span><span><b>${e0(Math.max(0,supLeft))}</b> de ${e0(MDh.sup)}${supLeft<0?` <em>(+${e0(-supLeft)})</em>`:''}</span></div>`:''}
-    <div class="row3"><div><span>Entradas</span><b>${e0(salOf(k)+num(C().inc.renda))}</b></div><div><span>Saídas fixas</span><b>${e0(s.fix)}</b></div><div><span>Vais poupar</span><b style="color:#7fe0a8">${e0(num(C().meta)+salUp(k)+(fundX()?savX(k):s.ext)+extra)}</b></div></div>`;
+  {const td=isNow?now.getDate():dim,ok=!isNow||(MDh.cum[td]||0)<=(MDh.allow[td]||0)+0.01;
+   $('hero').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span style="font-size:15px">${left>=0?'Ainda podes gastar':'Passaste o limite em'}</span>${isNow?`<span class="pill ${ok?'ok':'bad'}">${ok?'No ritmo':'Acima do ritmo'}</span>`:''}</div>
+    <div class="big ${left<0?'neg':''}">${eur(Math.abs(left))}</div>
+    <div class="sub">${isNow&&left>0?`≈ ${eur(left/dl)} por dia`:isNow?'Até ao fim do mês, cada gasto aumenta este valor':k<curK()?'Mês fechado':'Mês por começar'}</div>`}
+  {const hab=salRef()+num(C().inc.renda),entr=salOf(k)+num(C().inc.renda)+s.ext,dI=entr-hab;
+   const pk=(()=>{const dt=new Date(cur.y,cur.m-1,1);return mk(dt.getFullYear(),dt.getMonth())})(),pM=ST.m[pk],hasP=pM&&(pM.g.length||pM.e.length);
+   let pv=hasP?monthStats(pk).tot:(typeof prevTot==='function'&&cur.y===2027?prevTot(cur.y,cur.m):null);if(isNow&&pv)pv=pv*now.getDate()/dim;
+   const dG=pv?Math.round((s.tot-pv)/pv*100):null,pmn=hasP?MN[+pk.slice(5)-1].toLowerCase():MN[cur.m].toLowerCase()+' '+(cur.y-1);
+   $('io2').innerHTML=`<div><div class="k"><i style="background:#1f9d55"></i>Entrou</div><b>${eur(entr)}</b>${Math.abs(dI)>=1?`<small style="color:${dI>0?'#1f7a45':'#c24e06'}">${dI>0?'+':'−'}${eur(Math.abs(dI))}</small>`:''}</div>
+    <div><div class="k"><i style="background:#e8600c"></i>Gastos</div><b>${eur(s.tot)}</b>${dG!=null&&isFinite(dG)?`<small style="color:${dG<=0?'#1f7a45':'#c24e06'}">${dG>0?'+':'−'}${Math.abs(dG)}% que ${pmn}</small>`:''}</div>`}
+  {const all=[...M.g.map(x=>({...x,t:'g'})),...M.e.map(x=>({...x,t:'e'}))].sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.ts||0)-(a.ts||0)).slice(0,4);
+   const fx=s.fix,nPaid=(C().fixM||[]).length;
+   $('movs').innerHTML=(all.map(x=>{const c=CN[x.c]||CN.outros,dt=x.d?`${+x.d.slice(8)} ${MS[+x.d.slice(5,7)-1]}`:'';
+     return x.t==='e'?`<button class="mv" data-ed="e:${x.id}"><span><b>${esc(x.n||'Entrada')}</b><span>${dt} · Entrada</span></span><span class="v in">+${eur(num(x.v))}</span></button>`
+       :`<button class="mv" data-ed="g:${x.id}"><span><b>${esc(x.n||c[1])}</b><span>${dt} · ${esc(c[1])}</span></span><span class="v">−${eur(num(x.v))}</span></button>`}).join('')||'<p class="empty" style="padding:12px 0">Ainda sem movimentos. Toca no + para registar.</p>')
+     +(fx?`<a class="mv" href="#plano" style="text-decoration:none;color:inherit"><span><b>Fixos do mês</b><span>${nPaid} saídas · entram sozinhas</span></span><span class="v">−${eur(fx)}</span></a>`:'')}
   renderToday(k,s,orc,dim,isNow);if(isNow&&ST.imp)wvSync(k);
   {const d0=now.getDate(),nk=(()=>{const dt=new Date(cur.y,cur.m+1,1);return mk(dt.getFullYear(),dt.getMonth())})();
    // o salário que chega no fim de um mês é o dinheiro do mês seguinte
@@ -603,12 +672,11 @@ function renderGame(k,s,orc,dim,isNow){
   const dleft=Math.max(1,MD.dim-today),safe=Math.max(0,(MD.Ld+MD.adj(MD.dim+1)-spNS)/dleft);
   const ch=rentChallenge(cur.y),ML='JFMAMJJASOND';const trophy=ch&&num(C().meta)>=num(C().inc.renda)?`<div class="chal"><div class="ct"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600">${ico('home',16)} Desafio da renda</span><span><b style="font-size:16px">${ch.ok}</b> <span class="g">${ch.ok===1?'mês':'meses'} só com o salário</span></span></div>
     <div class="mrow">${[...ML].map((l,i)=>{const r=ch.list.find(z=>z[0]===i);const cls=!r?(mk(cur.y,i)>curK()?'fut':''):r[2]?'now':r[1]?'win':'lose';return `<div class="${cls}" title="${MN[i]}">${cls==='win'?ico('cup',14):l}</div>`}).join('')}</div></div>`:'';
-  $('game').innerHTML=`<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="k">Ritmo</div><div class="v"><span class="pace ${ok?'':'bad'}"><i></i>${ok?'No ritmo':'Vai com calma'}</span></div><div class="d">${ok?`Podias ter gasto ${e0(allow)} até hoje (fora o supermercado). Estás abaixo: continua assim.`:`Estás ${e0(spNS-allow)} acima. Até ao fim do mês, tenta ficar abaixo de <b>${e0(safe)}</b>/dia.`}</div></div><div style="flex:none;color:${ok?'var(--ok)':'var(--or)'}">${ico(ok?'like':'danger',30)}</div></div>
-    <div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="k">Poupado em ${cur.y}</span><b style="font-size:20px;font-weight:500;letter-spacing:-.02em">${e0(ys.t)} <span class="g" style="font-size:13px;font-weight:400">de ${e0(goal)}</span></b></div>
+  const lvl=ms.filter(m=>pc>=m).length+1;
+  $('game').innerHTML=`<div style="grid-column:1/-1;padding:18px"><div class="cardh"><span class="lab">Poupado em ${cur.y}</span><span class="pill ok">Nível ${Math.min(4,lvl)} de 4</span></div>
+    <div style="font-size:30px;font-weight:600;letter-spacing:-.02em;color:#1f7a45;margin-top:8px">${eur(ys.t)}</div>
     <div class="goalbar"><i style="width:${pc*100}%"></i>${ms.slice(0,3).map(m=>`<em style="left:${m*100}%"></em>`).join('')}</div>
-    <div class="ms2"><span style="left:0">0 €</span>${ms.map(m=>`<span style="left:${m*100}%" class="${pc>=m?'on':''}">${e0(goal*m)}</span>`).join('')}</div>
-    <div class="d" style="margin-top:6px">${next?`Próxima meta: ${e0(goal*next)} · faltam ${e0(goal*next-ys.t)}`:'🎉 Meta do ano cumprida'}</div>${trophy}
-    ${pc>=.25?`<button type="button" class="pbtn o" data-wrap="1" style="margin-top:12px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px">${ico('star',18)} O teu resumo</button>`:''}</div>`;
+    <div class="ms2"><span style="left:0">0 €</span>${ms.map(m=>`<span style="left:${m*100}%">${e0(goal*m)}</span>`).join('')}</div></div>`;
   checkWrap(pc);
 }
 
@@ -801,7 +869,7 @@ function model(k){const [y,m]=k.split('-').map(Number),dim=new Date(y,m,0).getDa
   const adj=d=>segs.filter(g=>g.b<d).reduce((t,g)=>t+g.delta,0);
   return {dim,L,Ld,sup,base:Ld/dim,allow,cum,ns,sp,segs,adj,supSpent:Object.values(sp).reduce((t,v)=>t+v,0)}}
 function perDay(k){const M=ST.m[k]||{g:[]},o={};for(const x of M.g){if(x.p||x.w||isSup(x))continue;const d=+x.d.slice(8,10);o[d]=(o[d]||0)+num(x.v)}return o}
-function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidden=true;return}el.hidden=false;
+function renderToday(k,s,L,dim,isNow){const el=$('todayCard');el.hidden=true;$('nudgeCard').hidden=true;return;
   const MD=model(k),d=now.getDate(),b=MD.base,pdx=MD.ns;
   const avail=MD.allow[d]-MD.cum[d-1],acc=avail-b,hoje=pdx[d]||0,rest=avail-hoje,sb=MD.adj(d);
   let zs=0;for(let i=d-1;i>=1&&!(pdx[i]>0);i--)zs++;
@@ -818,14 +886,13 @@ function renderToday(k,s,L,dim,isNow){const el=$('todayCard');if(!isNow){el.hidd
     ${rest<0?`<p class="note" style="margin-top:12px">Voltas ao positivo ${Math.ceil(-rest/b)<=1?'amanhã':`daqui a ${Math.ceil(-rest/b)} dias`} se não gastares nada.</p>`:''}`;
   const nh=nudgeHTML(k,rest);$('nudgeCard').hidden=!nh;$('nudgeCard').innerHTML=nh;
   renderSup(k,MD,d)}
-function renderSup(k,MD,d){const el=$('supCard');if(!MD.sup){el.hidden=true;return}el.hidden=false;
-  const g=MD.segs.find(x=>d>=x.a&&d<=x.b)||MD.segs[0],pw=g.bud?g.spent/g.bud:0,pm=MD.sup?MD.supSpent/MD.sup:0,left=g.bud-g.spent;
-  el.innerHTML=`<div class="lab">Supermercado e casa</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><b style="font-size:30px;font-weight:400;letter-spacing:-.04em">${e0(MD.supSpent)} <span class="g" style="font-size:15px;letter-spacing:0">de ${e0(MD.sup)}</span></b><span class="g" style="font-size:13px">${MD.sup-MD.supSpent>=0?`restam ${e0(MD.sup-MD.supSpent)}`:`+${e0(MD.supSpent-MD.sup)}`}</span></div>
-    <div class="bar" style="margin-top:8px"><i class="${pm>1?'over':''}" style="width:${Math.min(100,pm*100)}%"></i></div>
-    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600">Esta semana</span><span style="font-size:15px;color:${left<0?'var(--or)':'inherit'}"><b style="font-weight:600">${e0(g.spent)}</b> <span class="g">de ${e0(g.bud)}</span></span></div>
-    <div class="bar" style="margin-top:6px"><i class="${pw>1?'over':''}" style="width:${Math.min(100,pw*100)}%"></i></div>
-    <p class="g" style="font-size:12.5px;margin:8px 0 0">${left>=0?`Se acabar assim, ${e0(left)} passam para o teu dia a dia na segunda.`:`Passaste ${e0(-left)}: saem do teu dia a dia na segunda.`}</p></div>`}
+function renderSup(k,MD,d){const el=$('supCard'),bud=foodOf();if(!bud){el.hidden=true;return}el.hidden=false;
+  const M=ST.m[k]||{g:[]},sp=(M.g||[]).filter(x=>x.c==='super'&&!x.p&&!x.w).reduce((a,x)=>a+num(x.v),0),[y,m]=k.split('-').map(Number),dim=new Date(y,m,0).getDate();
+  const isNow=k===curK(),fr=isNow?now.getDate()/dim:(k<curK()?1:0),rit=bud*fr,ok=sp<=rit+0.01,pc=Math.min(1,sp/bud);
+  el.innerHTML=`<div class="cardh"><span class="lab">Supermercado</span>${isNow?`<span class="pill ${ok?'ok':'bad'}">${ok?'No ritmo':'Acima do ritmo'}</span>`:''}</div>
+    <div class="two"><div><span>Gastaste</span><b>${eur(sp)}</b></div><div><span>${sp<=bud?'Ainda podes gastar':'Passaste'}</span><b style="${sp>bud?'color:var(--or)':''}">${eur(Math.abs(bud-sp))}</b></div></div>
+    <div class="tbar"><i class="${ok?'':'over'}" style="width:${pc*100}%"></i>${isNow?`<em style="left:${Math.min(100,fr*100)}%"></em>`:''}</div>
+    <div class="g" style="font-size:12.5px;margin-top:6px">${eur(sp)} / ${eur(bud)}</div>`}
 function renderCal(k,L,dim,isNow){
   const [y,m]=k.split('-').map(Number),MD=model(k),pdx=MD.ns,first=(new Date(y,m-1,1).getDay()+6)%7,today=isNow?now.getDate():(k<curK()?dim:0);
   let acc=0,stars=0,zeros=0,cells=['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(first);
@@ -834,9 +901,10 @@ function renderCal(k,L,dim,isNow){
     const ds=k+'-'+String(d).padStart(2,'0'),cl=isClosed(ds),open=!fut&&!cl&&!v&&!(isNow&&d===today);
     const cls=fut?'fut':open?'open':ok?(v?'star':'star zero'):'miss';
     cells+=`<button type="button" class="d ${cls}${cl?' cl':''}${isNow&&d===today?' now':''}" ${fut?'disabled':`data-fecho="${ds}"`} title="${d}: ${eur(v)}"><b>${fut?'':open?'?':ok?'★':'✕'}</b>${d}</button>`}
-  $('calCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">As tuas estrelas</b><span class="g" style="font-size:12.5px">toca num dia para o fechar</span></div>
+  let strk=0;{let a2=0;const okd=[];for(let d=1;d<=today;d++){a2+=pdx[d]||0;okd[d]=a2<=MD.allow[d]+0.01}for(let d=(isNow?today-1:today);d>=1&&okd[d];d--)strk++}
+  $('calCard').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">O teu mês, dia a dia</b>${strk>1?`<span style="font-size:13px;font-weight:600;color:#c27d00">★ ${strk} dias seguidos</span>`:''}</div>
     <div class="cal">${cells}</div>
-    <div class="cstats"><div><b>${stars}</b><span>dias a cumprir o plafond</span></div><div><b>${zeros}</b><span>dias sem gastos</span></div><div><b>${e0((today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b><span>gasto médio por dia</span></div></div>`}
+    <div class="cstats"><div><b>${stars} ${stars===1?'dia':'dias'}</b><span>no plafond</span></div><div><b>${zeros} ${zeros===1?'dia':'dias'}</b><span>sem gastos</span></div><div><b>${e0((today?Object.entries(pdx).filter(([d])=>+d<=today).reduce((a,[,v])=>a+v,0):0)/Math.max(1,today))}</b><span>por dia</span></div></div>`}
 
 // ---------- PLANOS ----------
 const PCATS=['viagens','casa','roupa','desporto','saidas','prendas','outros'];
@@ -906,7 +974,7 @@ function openPlan(id){window._fromAnual=0;if(!id)return editPlan(null);const p=P
     ${!p.feito?`<div style="display:flex;gap:8px;margin-top:8px"><input id="bN" class="inp" placeholder="O que compraste" style="flex:1;min-width:0"><input id="bV" class="inp" inputmode="decimal" placeholder="€" style="width:86px;text-align:right"></div>
       <button type="button" class="pbtn o" data-buyplan="1" style="margin-top:8px">Registar compra</button>`:''}
     ${buys.length?`<div class="wbox" style="padding:4px 14px">${buys.map(x=>`<div class="mv" style="cursor:default"><i class="bar2" style="background:var(--or)"></i><span class="mvn">${esc(x.n||'Compra')}<small>${dt(x.d)}</small></span><b>${eur(num(x.v))}</b><button type="button" data-unbuy="${x.id}" aria-label="Apagar compra" style="all:unset;cursor:pointer;color:var(--mute);margin-left:10px">${ico('close',18)}</button></div>`).join('')}</div>`:''}
-    <div class="bts"><button type="button" class="del" data-delplan="1">Apagar mealheiro</button>${p.feito?'<button type="button" class="o" data-reopen="1">Reativar</button>':'<button type="button" class="o" data-doneplan="1">Arquivar</button>'}<button type="button" class="or" data-editplan="1">Editar</button></div>`)}
+    <div class="bts"><button type="button" class="del" data-delplan="1">Apagar mealheiro</button>${p.feito?'<button type="button" class="o" data-reopen="1">Reativar</button>':'<button type="button" class="o" data-doneplan="1">Já está pago</button>'}<button type="button" class="or" data-editplan="1">Editar</button></div>`)}
 function openAnual(){const A=anualBox()||{T:0,put:0,paid:0};window._fromAnual=1;const mi=now.getMonth()+1,dt=ds=>`${+ds.slice(8)} ${MS[+ds.slice(5,7)-1]}`;
   const ins=[...[...Array(mi)].map((_,i)=>({d:mk(now.getFullYear(),i)+'-01',n:`Do salário · ${MN[i].toLowerCase()}`,v:reserva()})),...ALC().filter(a=>num((a.to||{}).anual)>0).map(a=>({d:a.d,n:srcOf(a),v:a.to.anual}))].sort((a,b)=>b.d.localeCompare(a.d));
   const items=C().fixA.slice().sort((a,b)=>a.m-b.m);
@@ -947,14 +1015,20 @@ function openFxReal(id){const f=C().fixM.find(z=>z.id===id),k=CK(),r=fxReal(k,f)
     <div class="bts">${r!=null?'<button type="button" class="del" data-fxclr="1">Limpar</button>':''}${num(f.f)>1?'<button type="button" class="o" data-fxnone="1">Este mês não houve fatura</button>':''}<button type="button" class="or" data-fxsave="1">Guardar</button></div>`);
   const fit=()=>{$('sM').textContent=$('sV').value||$('sV').placeholder;$('sV').style.width=($('sM').offsetWidth+4)+'px'};$('sV').addEventListener('input',fit);fit();setTimeout(()=>$('sV').focus(),380)}
 function renderFixos(){
-  const k=CK(),M=mo(k),grp=(arr,fn)=>{const G={};arr.forEach(f=>{(G[f.g||'Outros']=G[f.g||'Outros']||[]).push(f)});return Object.entries(G).map(([g,fs])=>`<div class="day" style="margin-top:10px">${esc(g)}</div>${fs.map(fn).join('')}`).join('')};
-  const dif=fxDiff(k),freq=f=>num(f.f)>1?`a cada ${num(f.f)} meses · ${eur(num(f.v))}`:'todos os meses';
-  $('fixM').innerHTML=`<div class="wh" style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px"><span style="font-weight:600">Total por mês</span><b style="font-size:26px;font-weight:400;letter-spacing:-.03em">${e0(fixMT())}</b></div>
-    ${dif?`<div class="g" style="font-size:13px;padding-bottom:6px;color:${dif>0?'var(--ok)':'var(--or)'}">${dif>0?`Este mês pagaste ${e0(dif)} a menos nos variáveis: vão para os mealheiros.`:`Este mês pagaste ${e0(-dif)} a mais nos variáveis.`}</div>`:''}`+
-    grp(C().fixM,f=>{const v=isVar(f),r=fxReal(k,f);return `<div class="fx2"><button class="tx" data-editfix="m:${f.id}"><b>${esc(f.n)}</b><span>${freq(f)}${v?(r==null?' · <b style="color:var(--or);font-weight:600">por atualizar</b>':r<0?' · sem fatura este mês':' · pago este mês'):''}</span></button>
-      ${v?`<button type="button" class="fxedit ${r==null?'todo':''}" data-fxreal="${f.id}"><span class="v">${r==null?eur(num(f.v)):r<0?'—':eur(r)}</span>${ico('pen',16)}</button>`:`<span class="v">${eur(num(f.v)/(num(f.f)||1))}${num(f.f)>1?'<small>/mês</small>':''}</span>`}</div>`});
-  $('fixA').innerHTML=grp(C().fixA,f=>`<div class="fx"><button class="tx" data-editfix="a:${f.id}"><b>${esc(f.n)}</b><span>${num(f.v)?'Em '+MN[f.m-1].toLowerCase():'Põe o valor quando souberes'}</span></button><span class="v ${num(f.v)?'':'g'}">${num(f.v)?eur(num(f.v)):'—'}</span></div>`)+
-    `<div class="tot"><span>Total por ano</span><b>${e0(fixAT())}</b></div><div class="g" style="font-size:13px;padding:2px 0 10px">Guarda ${e0(reserva())} por mês para estas despesas.</div>`;
+  const k=CK(),freq=f=>num(f.f)>1?`a cada ${num(f.f)} meses`:'';
+  const rows=(C().fixM||[]).map(f=>{const v=isVar(f),r=fxReal(k,f);
+    const tg=[v?(r==null?'<span class="tag" style="background:#fff0e6;color:#c24e06">por atualizar</span>':'<span class="tag">varia</span>'):'',freq(f)?`<span class="tag">${freq(f)}</span>`:''].join('');
+    return v?`<div class="prow"><button type="button" class="t" data-editfix="m:${f.id}" style="text-align:left">${esc(f.n)}${tg}</button><button type="button" class="v" data-fxreal="${f.id}" style="display:flex;align-items:center;gap:6px">${r==null?eur(num(f.v)):r<0?'—':eur(r)} ${ico('pen',14)}</button></div>`
+      :`<button type="button" class="prow" data-editfix="m:${f.id}"><span class="t">${esc(f.n)}${tg}</span><span class="v">${eur(num(f.v)/(num(f.f)||1))}</span></button>`}).join('');
+  const auto=t=>`<span class="tag">${t}</span>`;
+  const hh=hhOf(),rs=reserva(),pc=contribL();
+  $('fixM').innerHTML=rows
+    +(hh?`<a class="prow" href="#plano" data-noop="1" style="text-decoration:none;color:inherit"><span class="t">Casa e higiene${auto(supAuto()?'automático':'teu valor')}</span><span class="v">${eur(hh)}</span></a>`:'')
+    +(rs?`<button type="button" class="prow" data-anual="1"><span class="t">Gastos anuais${auto('mealheiro')}</span><span class="v">${eur(rs)}</span></button>`:'')
+    +(pc?`<a class="prow" href="#planos" style="text-decoration:none;color:inherit"><span class="t">Outros mealheiros${auto('por mês')}</span><span class="v">${eur(pc)}</span></a>`:'')
+    +`<button type="button" class="prow" data-newfix="m" style="font-weight:600">+ Adicionar saída</button>`;
+  $('plOutT').textContent=eur(fixMT()+hh+rs+pc);
+  $('fixA').innerHTML='';
 }
 
 // ---------- ANO ----------
@@ -967,47 +1041,47 @@ function renderAno(){
   const dn=ss.map((s,i)=>({i,s,sav:s.inc-s.tot})).filter(o=>done[o.i]);
   const best=dn.slice().sort((a,b)=>b.sav-a.sav)[0],worst=dn.slice().sort((a,b)=>b.s.tot-a.s.tot)[0];
   let top=null;ks.forEach((k,i)=>{if(!done[i])return;(ST.m[k].g||[]).forEach(x=>{if(!top||num(x.v)>num(top.v))top=x})});
-  const tile=(lab,val,sub,col)=>`<div class="yt"><span>${lab}</span><b style="${col?`color:${col}`:''}">${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
-  $('yrTop').innerHTML=`<div class="lab">${y} até agora · ${n} ${n===1?'mês':'meses'}</div>
-    <div class="ytg">${tile('Ganhaste (líquido)',e0(inc))}${tile('Despesas',e0(gas),'',` var(--ink)`)}
-    ${tile('Juntaste',e0(pou),`meta: ${e0(meta)}`,pou>=meta?'var(--ok)':'var(--or)')}${tile('Despesa mais cara',top?eur(num(top.v)):'—',top?`${esc(top.n||CN[top.c][1])} · ${+top.d.slice(8)} ${MS[+top.d.slice(5,7)-1]}`:'')}
-    ${tile('Melhor mês',best?MN[best.i]:'—',best?`juntaste ${e0(best.sav)}`:'','var(--ok)')}${tile('Pior mês',worst?MN[worst.i]:'—',worst?`gastaste ${e0(worst.s.tot)}`:'','var(--or)')}</div>`;
-  $('yrMonths').innerHTML=dn.length?dn.map(o=>{const pv=prevTot(y,o.i),isNowM=ks[o.i]===nowK,fr=isNowM?now.getDate()/new Date(y,o.i+1,0).getDate():1,cmp=pv!=null?pv*fr:null,d=cmp!=null?o.s.tot-cmp:0,pc=cmp?Math.round(d/cmp*100):0;
-    return `<button class="ym" data-gomonth="${o.i}"><span class="ymn">${MN[o.i]}<small>juntaste ${e0(o.sav)}</small></span><span class="ymv"><b>${e0(o.s.tot)}</b>${cmp!=null?`<small style="color:${d>0?'#e5484d':'var(--ok)'}">${d>0?'▲':'▼'} ${e0(Math.abs(d))} ${d>0?'mais':'menos'} que em ${y-1}</small>`:''}</span></button>`}).join(''):'<p class="empty">Ainda sem meses registados.</p>';
+  const avgG=n?gas/n:0;
+  const tl=(l,v,c)=>`<div><span>${l}</span><b style="${c?`color:${c}`:''}">${v}</b></div>`;
+  $('yrTop').innerHTML=tl('Entradas',eur(inc))+tl('Gastos',eur(gas),'#c62828')+tl('Poupaste',eur(pou),'#1f7a45')+tl('Média de gastos por mês',eur(avgG))+tl('Mês mais caro',worst?MN[worst.i].toLowerCase():'—')+tl('Maior despesa',top?eur(num(top.v)):'—');
+  const all=[];ks.forEach((k,i)=>{if(!done[i])return;(ST.m[k].g||[]).forEach(x=>all.push(x))});all.sort((a,b)=>num(b.v)-num(a.v));
+  $('yrMonths').innerHTML=all.slice(0,5).map(x=>{const c=CN[x.c]||CN.outros;return `<div class="mv"><span><b>${esc(x.n||c[1])}</b><span>${MN[+x.d.slice(5,7)-1].toLowerCase()} · ${esc(c[1])}</span></span><span class="v">${eur(num(x.v))}</span></div>`}).join('')||'<p class="empty" style="padding:12px 0">Ainda sem gastos este ano.</p>';
   const pvs=ks.map((k,i)=>prevTot(y,i)),dim=i=>new Date(y,i+1,0).getDate(),ci=ks.indexOf(nowK);
-  const base=Math.max(...ss.map((s,i)=>done[i]?s.tot:0),...ss.map((s,i)=>done[i]?s.inc:0),1),mx=Math.max(base*1.35,...pvs.map(v=>v&&v<base*2.2?v*1.05:0));
-  const W=340,H=170,bw=W/12,X=i=>i*bw+bw/2,Yv=v=>Math.max(-4,H-(v/mx)*H);
-  const incP=ss.map((s,i)=>done[i]?[X(i),Yv(s.inc)]:null).filter(Boolean),incl=incP.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
-  const prop=ci>=0&&pvs[ci]!=null?pvs[ci]*now.getDate()/dim(ci):null,bW=bw*.34;
-  const bar=(x,v,fill,lab)=>{const top=v>mx,h=Math.min(v,mx)/mx*H;return `<rect x="${x.toFixed(1)}" y="${(H-h).toFixed(1)}" width="${bW.toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" rx="3" fill="${fill}"/>${top&&lab?`<text x="${(x+bW/2).toFixed(1)}" y="-4" text-anchor="middle" font-size="8" fill="var(--mute)">${Math.round(v/1000)}k</text>`:''}`};
-  const bars=ss.map((s,i)=>{const x0=i*bw+bw*.14,v=done[i]?s.tot:0,pv=pvs[i],ref=i===ci?prop:pv,over=pv!=null&&done[i]&&v>ref;
-    return (pv!=null?bar(x0,pv,'var(--line)',1):'')+(done[i]?bar(x0+bW+1,v,'var(--ink)',1):'')}).join('');
-  $('yrChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Gastos por mês</b><span class="g" style="font-size:12px">${y} vs ${y-1}</span></div>
-    <svg viewBox="0 -14 ${W} ${H+30}" width="100%" style="display:block;margin-top:10px;overflow:visible">
-      ${bars}
-      ${incl?`<path d="${incl}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
-      ${ks.map((k,i)=>`<text x="${X(i)}" y="${H+15}" text-anchor="middle" font-size="9.5" fill="${i===ci?'var(--ink)':'var(--mute)'}" font-weight="${i===ci?700:400}">${MS[i].toUpperCase()}</text>`).join('')}
-    </svg>
-    <div class="lgd"><span><i style="background:var(--line)"></i>${y-1}</span><span><i style="background:var(--ink)"></i>${y}</span><span><i class="ds"></i>entradas de ${y}</span></div>`;
+  const yv=window._yv||'m',sel=window._ym!=null?window._ym:(ci>=0?ci:0);
+  const seg=`<div class="seg2"><button type="button" data-yv="m" aria-pressed="${yv==='m'}">Um mês</button><button type="button" data-yv="y" aria-pressed="${yv==='y'}">12 meses</button></div>`;
+  if(yv==='m'){const a=pvs[sel],bb=done[sel]?ss[sel].tot:null,mx=Math.max(a||0,bb||0,1),d=a!=null&&bb!=null?bb-a:null,pcc=a?Math.round(d/a*100):0;
+    $('yrChart').innerHTML=`<b style="font-size:15px">Gastos por mês</b>${seg}
+      <div class="mchips">${MS.map((m,i)=>`<button type="button" data-ym="${i}" aria-pressed="${i===sel}">${m}</button>`).join('')}</div>
+      <div class="two" style="margin-top:14px;align-items:end"><div><span>${MN[sel].toLowerCase()} ${y-1}</span><b>${a!=null?eur(a):'—'}</b><div style="height:10px;border-radius:5px;background:#d6d5d0;margin-top:8px;width:${a!=null?a/mx*100:0}%"></div></div>
+      <div><span>${MN[sel].toLowerCase()} ${y}</span><b>${bb!=null?eur(bb):'—'}</b><div style="height:10px;border-radius:5px;background:#111;margin-top:8px;width:${bb!=null?bb/mx*100:0}%"></div></div></div>
+      ${d!=null?`<div style="font-size:14px;font-weight:600;margin-top:12px;color:${d<=0?'#1f7a45':'#c24e06'}">${d<=0?'▼ Gastaste menos':'▲ Gastaste mais'} ${eur(Math.abs(d))} (${d>0?'+':'−'}${Math.abs(pcc)}%)</div>`:''}`}
+  else{const base=Math.max(...ss.map((s,i)=>done[i]?s.tot:0),...pvs.map(v=>v||0),1),mx=base*1.1;
+    const W=340,H=150,bw=W/12,bW=bw*.32,bar=(x,v,fill)=>{const h=Math.min(v,mx)/mx*H;return `<rect x="${x.toFixed(1)}" y="${(H-h).toFixed(1)}" width="${bW.toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" rx="3" fill="${fill}"/>`};
+    const bars=ss.map((s,i)=>{const x0=i*bw+bw*.16;return (pvs[i]!=null?bar(x0,pvs[i],'#d6d5d0'):'')+(done[i]?bar(x0+bW+2,s.tot,'#111'):'')}).join('');
+    let dd=0;ss.forEach((s,i)=>{if(done[i]&&pvs[i]!=null)dd+=s.tot-pvs[i]});
+    $('yrChart').innerHTML=`<b style="font-size:15px">Gastos por mês</b>${seg}
+      <div class="lgd" style="margin-top:12px"><span><i style="background:#d6d5d0"></i>${y-1}</span><span><i style="background:#111"></i>${y}</span></div>
+      <svg viewBox="0 0 ${W} ${H+18}" width="100%" style="display:block;margin-top:8px">${bars}${ks.map((k,i)=>`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H+14}" text-anchor="middle" font-size="9.5" fill="#6b6b66">${MS[i][0].toUpperCase()}</text>`).join('')}</svg>
+      ${n?`<div style="font-size:14px;font-weight:600;margin-top:8px;color:${dd<=0?'#1f7a45':'#c24e06'}">${dd<=0?'▼ Até agora, menos':'▲ Até agora, mais'} ${eur(Math.abs(dd))} que em ${y-1}</div>`:''}`}
   const avg=k=>{let t=0;ks.forEach((kk,i)=>{if(done[i])t+=(ss[i].by[k]||0)});return n?t/n:0};
   $('yrCmp').innerHTML=`<div class="cmp h"><span style="text-align:left">Categoria</span><span>2026</span><span>${y}</span></div>`+CATS.map(([id,nm])=>{const a=avg26(id),b=avg(id);return (a||b)?`<div class="cmp"><span style="text-align:left;color:var(--ink)">${esc(nm)}</span><span>${e0(a)}</span><b style="color:${n&&b>a?'var(--or)':'inherit'}">${n?e0(b):'—'}</b></div>`:''}).join('');
 }
 
 // ---------- PLANO ----------
 function renderPlano(){
-  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contribL(),meta=num(C().meta),L=Math.max(0,inc-fx-rs-pc-meta),sup=Math.min(supM(),L),day=L-sup,ren=num(C().inc.renda);
-  const row=(a,b,c)=>`<div class="wr"><span>${a}</span><b style="font-weight:500;${c?`color:${c}`:''}">${b}</b></div>`;
-  $('plTop').innerHTML=`<div class="lab">Como se divide o teu mês</div>
-    <div style="margin-top:6px">${row('Entradas',e0(inc))}${row('Saídas fixas','− '+e0(fx))}${row('Gastos anuais (mealheiro)','− '+e0(rs))}${pc?row('Mealheiros','− '+e0(pc)):''}${row('Poupança','− '+e0(meta),'var(--ok)')}</div>
-    <div style="margin-top:10px;padding-top:12px;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Fica para o dia a dia</span><b style="font-size:30px;font-weight:500;letter-spacing:-.03em">${e0(L)}</b></div>
-    <div class="ytg" style="margin-top:12px"><div class="yt"><span>Supermercado</span><b>${e0(foodOf())}</b><small>por mês</small></div><div class="yt"><span>Casa e higiene</span><b>${e0(hhOf())}</b><small>por mês</small></div></div><div class="yt" style="margin-top:10px"><span>Plafond diário</span><b>${e0(day)}</b><small>≈ ${e0(day/30.4)} por dia</small></div>`;
-  $('plInc').innerHTML=`<div class="pl" style="border-top:0"><span class="nm">Salário de referência<small>O mais baixo que costumas receber</small></span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}"></div>
-    <div class="pl"><span class="nm">Renda da casa de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${ren}"></div>
-    <div class="pl"><span class="nm">Poupar primeiro<small>${ren&&meta!==ren?`<button type="button" class="esst on" data-metarenda="1">Guardar a renda toda (${e0(ren)})</button>`:'Sai logo no dia em que recebes'}</small></span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}"></div>
-    <div class="pl"><span class="nm">Supermercado e casa<small>${supAL()?`<span class="chips" style="margin-top:6px;display:flex"><button type="button" data-supauto="1" aria-pressed="${supAuto()}">Da ActiveLife</button><button type="button" data-supauto="0" aria-pressed="${!supAuto()}">Valores meus</button></span>`:'Por mês. O que sobrar em cada semana passa para o plafond diário.'}</small></span></div>
-    <div class="pl" style="border-top:0;padding-top:0"><span class="nm" style="font-weight:400">Supermercado<small>Comida e bebida</small></span>${supAuto()?`<b style="font-weight:500">${e0(foodOf())}</b>`:`<input class="num" inputmode="decimal" data-cfg="sup" value="${num(C().sup!=null?C().sup:C().orc.super)}">`}</div>
-    <div class="pl"><span class="nm" style="font-weight:400">Casa e higiene<small>Detergentes, papel, champô…</small></span>${supAuto()?`<b style="font-weight:500">${e0(hhOf())}</b>`:`<input class="num" inputmode="decimal" data-cfg="hh" value="${num(C().hh)}">`}</div>`;
-  $('plCat').innerHTML=CATS.map(([id,n,ic])=>`<div class="pl"><span class="nm" style="display:flex;align-items:center;gap:10px"><span style="color:var(--or);display:inline-flex">${ic}</span>${esc(n)}</span><button type="button" class="esst${isEss(id)?' on':''}" data-ess="${id}" style="margin:0">${isEss(id)?'Essencial':'Dispensável'}</button></div>`).join('');
+  const inc=incBase(),fx=fixMT(),rs=reserva(),pc=contribL(),meta=num(C().meta),hh=hhOf(),food=foodOf(),ren=num(C().inc.renda);
+  const day=Math.max(0,inc-fx-rs-pc-meta-hh-food);
+  $('plInT').textContent=eur(inc);
+  $('plInc').innerHTML=`<div class="prow"><span class="t">Salário<span class="tag">o mais baixo que costumas receber</span></span><input class="num" inputmode="decimal" data-cfg="inc.sal" value="${num(C().inc.sal)}" aria-label="Salário" style="width:120px;text-align:right"></div>
+    <div class="prow"><span class="t">Renda de Lisboa</span><input class="num" inputmode="decimal" data-cfg="inc.renda" value="${ren}" aria-label="Renda de Lisboa" style="width:120px;text-align:right"></div>`;
+  $('plTop').innerHTML=`<div style="font-size:12.5px;color:#a8a8a3;padding-top:8px">O que fica todos os meses</div>
+    <div class="r"><div><b>Supermercado</b><span>${supAuto()?'automático, da ActiveLife':'o teu valor'}</span></div><strong>${eur(food)}</strong></div>
+    <div class="r"><div><b>Dia a dia</b><span>≈ ${eur(day/30.4)} por dia</span></div><strong>${eur(day)}</strong></div>
+    <div class="r"><div><b>Poupança</b><span>${eur(meta*12)} no ano</span></div><strong style="color:#7fd6a3">${eur(meta)}</strong></div>`;
+  $('plAdj').innerHTML=`<div class="prow"><span class="t">Poupar todos os meses${ren&&meta!==ren?`<button type="button" class="tag" data-metarenda="1" style="background:#e3f1e8;color:#1f7a45">usar a renda toda</button>`:''}</span><input class="num" inputmode="decimal" data-cfg="meta" value="${meta}" aria-label="Poupar todos os meses" style="width:120px;text-align:right"></div>
+    ${supAL()?`<div class="prow"><span class="t">Supermercado e casa</span><span class="chips" style="display:flex"><button type="button" data-supauto="1" aria-pressed="${supAuto()}">ActiveLife</button><button type="button" data-supauto="0" aria-pressed="${!supAuto()}">Meus</button></span></div>`:''}
+    ${supAuto()?'':`<div class="prow"><span class="t">Supermercado</span><input class="num" inputmode="decimal" data-cfg="sup" value="${num(C().sup!=null?C().sup:C().orc.super)}" style="width:120px;text-align:right"></div><div class="prow"><span class="t">Casa e higiene</span><input class="num" inputmode="decimal" data-cfg="hh" value="${num(C().hh)}" style="width:120px;text-align:right"></div>`}`;
+  $('plCat').innerHTML='';
 }
 
 // ---------- gavetas ----------
@@ -1037,7 +1111,7 @@ const fmt2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
 function cashIn(el){const dg=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,7);el.value=dg?fmt2(+dg/100):'';fitV()}
 function fitV(){const i=$('fV'),m=$('fM');if(!i||!m)return;m.textContent=i.value||i.placeholder;i.style.width=(m.offsetWidth+3)+'px'}
 document.addEventListener('input',e=>{if(e.target.id==='fV')cashIn(e.target);else if(e.target.inputMode==='decimal'&&e.target.tagName==='INPUT')cashAny(e.target)});
-// todos os valores em euros com cêntimos: escreve-se como numa caixa registadora (2760 → 27,60; 276000 → 2760,00)
+// todos os valores em euros com cêntimos: escreve-se como numa caixa registadora (1234 → 12,34)
 function cashAny(el){const dg=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,8);el.value=dg?fmt2(+dg/100):''}
 function moneyFmt(root){(root||document).querySelectorAll('input[inputmode="decimal"]').forEach(el=>{if(el.dataset.mf||el.id==='fV')return;el.dataset.mf=1;
   if(el.value!==''&&isFinite(num(el.value)))el.value=fmt2(num(el.value));if(el.placeholder&&/^[\d.,]+$/.test(el.placeholder))el.placeholder=fmt2(num(el.placeholder));el.dispatchEvent(new Event('input',{bubbles:true}))})}
@@ -1182,6 +1256,8 @@ document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.dpcl
   if(d.fecho){openFecho(d.fecho);return}
   if(d.sal){openSal(d.sal);return}
   if(d.where){openWhere();return}
+  if(d.yv){window._yv=d.yv;renderAno();return}
+  if(d.ym!=null&&d.ym!==''){window._ym=+d.ym;renderAno();return}
   if(d.voice){dictate();return}
   if(d.vstop){try{rec&&rec.abort()}catch(e){}closeSheets();return}
   if(d.vuse){if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){openGasto(null,'g');return}useVoice();return}
@@ -1227,21 +1303,25 @@ $('prevM').addEventListener('click',()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}re
 $('nextM').addEventListener('click',()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}renderAll()});
 
 // ---------- navegação ----------
-const VIEWS=['mes','planos','fixos','ano','plano'];
-function title(v){$('pageTitle').textContent=v==='ano'?String(cur.y):v==='plano'?'Orçamento':v==='planos'?'Mealheiros':MN[cur.m];$('yrLab').textContent=v==='ano'?'O teu ano':v==='plano'?'Por mês':v==='planos'?'O que vem aí':String(cur.y);
-  $('prevM').hidden=$('nextM').hidden=v==='plano'||v==='planos';$('fab').hidden=v!=='mes';document.body.classList.toggle('fabon',v==='mes')}
+const VIEWS=['mes','planos','ano','plano'];
+function title(v){$('pageTitle').textContent=v==='ano'?String(cur.y):v==='plano'?'Plano':v==='planos'?'Mealheiros':MN[cur.m].toLowerCase();$('yrLab').textContent=v==='ano'?'O teu ano':v==='plano'?'O que se repete todos os meses':v==='planos'?'Para o que vem aí':String(cur.y);
+  $('prevM').hidden=$('nextM').hidden=v!=='mes';document.body.classList.toggle('fabon',false);hideAdd()}
 function route(){let h=location.hash.slice(1);
   if(h.startsWith('fecho')){const ds=h.split('=')[1]||TODAY;history.replaceState(null,'','#mes');h='mes';setTimeout(()=>openFecho(ds),450)}
   if(h==='importar'){window._imp=1;history.replaceState(null,'','#plano');h='plano'}
+  if(h==='fixos'){history.replaceState(null,'','#plano');h='plano'}
   const v=VIEWS.includes(h)?h:'mes';
   VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   title(v);renderAll();scrollTo({top:0})}
 addEventListener('hashchange',route);
+function hideAdd(){const m=$('addMenu');if(!m||m.hidden)return;m.hidden=true;const t=$('tplus');t.setAttribute('aria-expanded','false');t.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}
+$('tplus').addEventListener('click',e=>{e.stopPropagation();const m=$('addMenu');if(!m.hidden){hideAdd();return}m.hidden=false;const t=$('tplus');t.setAttribute('aria-expanded','true');t.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'});
+$('addMenu').addEventListener('click',e=>{if(e.target===$('addMenu'))hideAdd();else if(e.target.closest('button'))setTimeout(hideAdd,0)});
 document.querySelectorAll('.tabbar a').forEach(a=>a.addEventListener('click',e=>{if(a.getAttribute('aria-current')==='page'){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}}));
 function renderImp(){$('impCard').hidden=!!ST.imp&&!window._imp;$('cmpNote').textContent=ST.cmpNote||'';if(!ST.imp&&location.hash.slice(1)!=='plano'&&!window._impNag){window._impNag=1;setTimeout(()=>toast('Importa o teu plano no separador Plano'),900)}}
 function renderFb(){const el=$('fbList');if(!el||!C())return;const L=C().fb||[];el.innerHTML=L.length?`<div class="wbox" style="padding:4px 14px;margin-top:14px">${L.map((x,i)=>`<div class="mv" style="cursor:default;align-items:flex-start"><span class="mvn" style="white-space:normal">${esc(x.t)}<small style="display:block;margin:2px 0 0">${+x.d.slice(8)} ${MS[+x.d.slice(5,7)-1]}</small></span><button type="button" data-fbdel="${i}" aria-label="Apagar" style="all:unset;cursor:pointer;color:var(--mute)">${ico('close',18)}</button></div>`).join('')}</div><button type="button" class="pbtn o" data-fbcopy="1" style="margin-top:10px">Copiar ${L.length} ${L.length===1?'sugestão':'sugestões'} para o Claude</button>`:''}
 // ---------- o que há de novo ----------
-const NEWS=[{v:'2026-12-29b',d:'23 dez',t:['Todos os valores em euros passam a ter cêntimos, também quando escreves (como numa caixa registadora: 278543 fica 2785,43).','O salário que recebes no fim do mês passa a contar para o mês seguinte. Quando chegar, basta um toque em «Sim».','No Orçamento, o supermercado e a casa e higiene aparecem separados. Há também uma categoria nova, «Casa e higiene».','Em Conta há «Recomeçar do zero», para apagares os testes e começares janeiro limpo.','Para mudar a ordem dos mealheiros, mantém o dedo premido num deles até levantar e depois arrasta. Assim já podes fazer scroll à vontade.','As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
+const NEWS=[{v:'2026-12-31',d:'31 dez',t:['A Margin tem um visual novo, mais simples: um número grande com o que ainda podes gastar, Entrou e Gastos, supermercado, poupança, o teu mês dia a dia e os movimentos.','O + está no centro da barra de baixo e abre logo as opções: escrever, ditar, extrato ou print do Revolut.','O Plano junta as entradas e as saídas fixas, como no teu Excel, e mostra o que fica para o supermercado, o dia a dia e a poupança.','No Ano escolhes um mês para comparar com 2026, ou vês os 12 meses.','Nos mealheiros, «Já está pago» para quando já compraste.']},{v:'2026-12-29b',d:'23 dez',t:['Todos os valores em euros passam a ter cêntimos, também quando escreves (como numa caixa registadora: 278543 fica 2785,43).','O salário que recebes no fim do mês passa a contar para o mês seguinte. Quando chegar, basta um toque em «Sim».','No Orçamento, o supermercado e a casa e higiene aparecem separados. Há também uma categoria nova, «Casa e higiene».','Em Conta há «Recomeçar do zero», para apagares os testes e começares janeiro limpo.','Para mudar a ordem dos mealheiros, mantém o dedo premido num deles até levantar e depois arrasta. Assim já podes fazer scroll à vontade.','As notificações dos gastos passam a vir da própria Margin. Liga-as em Conta › Notificações no iPhone.','No detalhe do mês (toca no cartão principal) vês agora quanto gastaste por categoria.','Se registares um gasto sem rede, fica guardado no telemóvel e é enviado sozinho quando voltar a ligação.','A app passa a chamar-se Margin, com um ícone novo. Para veres o ícone novo no ecrã principal, apaga o atalho e volta a adicioná-lo pelo Safari.','O supermercado passa a seguir a tua lista de compras da ActiveLife, já com casa e higiene.','Fixos que variam (luz, gás, água…): escreves quanto pagaste e o que poupares vai para os mealheiros.','Mealheiros por prioridade: o dinheiro extra e o que sobra no fim do mês enchem-nos sozinhos.','No perfil podes deixar sugestões para melhorar a app.','Os widgets passam a atualizar-se sozinhos.']}];
 function openNews(){const n=NEWS[0];sheet(`<div class="shead"><div><span class="lab">${n.d}</span><h3>O que há de novo</h3></div></div><div class="wbox" style="padding:6px 16px">${n.t.map(x=>`<div class="wr" style="justify-content:flex-start;gap:10px;align-items:flex-start"><span style="color:var(--or);flex:none">${ico('star',16)}</span><span>${esc(x)}</span></div>`).join('')}</div><div class="bts"><button type="button" class="or" data-closesheet="1">Entendido</button></div>`);try{localStorage.setItem('gastos-news',n.v)}catch(e){}}
 setTimeout(()=>{try{if(localStorage.getItem('gastos-news')!==NEWS[0].v&&!$('sheet').classList.contains('on')&&$('accSheet').hidden)openNews()}catch(e){}},1500);
 function renderAll(){renderFb();processSobras();renderImp();renderPlanos();const v=(location.hash.slice(1)||'mes');title(VIEWS.includes(v)?v:'mes');renderMes();renderFixos();renderAno();renderPlano()}
