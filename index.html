@@ -1090,7 +1090,7 @@ function pickHTML(){const {s,k,q,cat,prot}=pickCtx,cur=slotOf(k,s),qq=q.trim().t
   return list.map(r=>`<div class="prow${cur&&cur.r===r.id?' cur':''}"><button class="pc" data-choose="${r.id}"><b>${esc(r.name)}</b><span>${esc(meta(r))}</span></button><button class="pv2" data-recipe="${r.id}" data-inpick="1">Receita</button></div>`).join('')||'<p class="g">Nada encontrado.</p>'}
 function openPick(k,s,keep){if(!keep)pickCtx={k,s,q:'',cat:s==='B'?'peq':s==='S'||s==='X'?'lanche':'todas',prot:'todas'};
   sheet(`<div class="shh"><span class="lab">${esc(SLN[pickCtx.s])} · ${pickCtx.k===TK?'hoje':esc(dLong(pd(pickCtx.k)))}</span><h3>O que comeste?</h3></div>
-    <button class="aiopt" data-txmeal="${pickCtx.s}" data-k="${pickCtx.k}" style="margin-top:0"><i>🎙️</i><span><b>Dizer ou escrever o que comeste</b><span>Ex.: «pão com 3 ovos e hummus de piquillo»</span></span></button>
+    <button class="aiopt" data-txmeal="${pickCtx.s}" data-k="${pickCtx.k}" style="margin-top:0"><i>🎙️</i><span><b>Dizer ou escrever o que comeste</b><span>Ex.: «pão com 3 ovos e hummus»</span></span></button>
     <input class="srch" id="pq" type="search" placeholder="Procurar (ex.: frango, salmão, sopa)" value="${esc(pickCtx.q)}" autocomplete="off" style="background:var(--card)">
     <div class="dds" style="margin:8px 0"><select class="dd" id="pcat" aria-label="Tipo">${[['todas','Todos os tipos'],['prato','Pratos'],['sopa','Sopas'],['peq','Pequeno-almoço'],['lanche','Lanches e extras']].map(([v,l])=>`<option value="${v}"${v===pickCtx.cat?' selected':''}>${l}</option>`).join('')}</select><select class="dd" id="pprot" aria-label="Proteína">${[['todas','Toda a proteína'],['carne','Carne'],['peixe','Peixe e marisco'],['outros','Outros']].map(([v,l])=>`<option value="${v}"${v===pickCtx.prot?' selected':''}>${l}</option>`).join('')}</select></div>
     <div class="card" style="padding:2px 16px" id="plist">${pickHTML()}</div>`)}
@@ -1247,7 +1247,10 @@ const NOISE=/\b(do|da|de|no|na|hoje|comi|bebi|também|tambem|mercadona|carrefour
 const kcalNone=0;
 let txItems=[],txCtx=null,rec=null;
 const normT=t=>t.toLowerCase().normalize('NFC');
-const inShop=k=>{try{return FOOD.nextShop(new Date()).items.some(r=>r.p===k)}catch(e){return true}};
+const inShop=k=>{if((F.extra||{})[k])return true;try{return FOOD.nextShop(new Date()).items.some(r=>r.p===k)}catch(e){return true}};
+const STOPW=new Set(['de','do','da','com','sem','em','para','tamanho','lata','latas','pacote','unidade','cozido','cozidos','fresco','frescos','lavada','filetes','fatias','sem lactose','líquido','proteico','proteica']);
+let CIDX=null;const cIdx=()=>CIDX||(CIDX=Object.entries(FOOD.C).filter(([k,c])=>!FOOD.C[k].pantry||['mant'].includes(k)).map(([k,c])=>{const ws=normT(c.n.split(' (')[0]).replace(/-/g,' ').split(/[\s/,]+/).filter(w=>w.length>3&&!STOPW.has(w)).slice(0,2);const t=ws.length>1?[ws.join(' '),ws[0]]:ws.slice();if(c.k&&!t.includes(normT(c.k)))t.push(normT(c.k));return [k,t,ws.length]}).filter(x=>x[1].length));
+const shortN=c=>c.n.split(' (')[0].replace(/ sem lactose$/,'');
 function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
   const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+/).map(x=>x.trim()).filter(Boolean);const out=[];
   for(const ch of chunks){const w=TXW.find(([re])=>re.test(ch));
@@ -1255,8 +1258,11 @@ function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
       let q=w[2];if(m){q=num(m[1]);if(w[3]==='g'&&!m[2]&&q<20)q=q*w[2]}else if(wn)q=w[3]==='g'?NUMW[wn]*w[2]:NUMW[wn];
       const p=c&&c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0;
       const prev=out.find(o=>o.k===w[1]);if(prev){continue}
-      out.push({k:w[1],n:c?c.n:ch,q:w[3]==='g'?q+' g':String(q),qn:q,u:w[3],p:Math.round(p*10)/10,nw:c&&!inShop(w[1])?1:0})}
-    else{const clean=ch.replace(NOISE,' ').replace(/\s+/g,' ').trim();if(clean.length<3)continue;
+      out.push({k:w[1],n:c?shortN(c):ch,q:w[3]==='g'?q+' g':String(q),qn:q,u:w[3],p:Math.round(p*10)/10,nw:c&&!inShop(w[1])?1:0})}
+    else{const hit=(w)=>new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b').test(ch.replace(/-/g,' '));let cm=null,best=0;for(const [k,ws,nw] of cIdx())for(const w of ws){const sc=w.length+(nw===1?.5:0);if(sc>best&&hit(w)){best=sc;cm=[k]}}
+      if(cm&&!out.some(o=>o.k===cm[0])){const c=FOOD.C[cm[0]],mm=ch.match(/(\d+(?:[.,]\d+)?)/),wn=Object.keys(NUMW).find(n=>new RegExp('\\b'+n+'\\b').test(ch));let q=c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(cm[0])?.5:1;if(mm)q=num(mm[1]);else if(wn&&c.u!=='g')q=NUMW[wn];
+        out.push({k:cm[0],n:shortN(c),q:c.u==='g'?q+' g':String(q).replace('.',','),p:Math.round((c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0)*10)/10,nw:inShop(cm[0])?0:1});continue}
+      const clean=ch.replace(NOISE,' ').replace(/\s+/g,' ').trim();if(clean.length<3)continue;
       const last=out[out.length-1],lc=last&&FOOD.C[last.k];
       const words=clean.split(' ').filter(x=>x.length>3);
       if(lc&&words.length&&words.every(x=>normT(lc.n+' '+(lc.es||'')).includes(x.replace(/del$/,''))||/^(del|de)$/.test(x)))continue;
@@ -1265,18 +1271,18 @@ function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
   return out}
 function openTxMeal(k,s){txCtx={k,s};txItems=[];lastFocus=lastFocus||document.activeElement;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   sheet(`<div class="shh"><span class="lab">${esc(SLN[s])} · ${k===TK?'hoje':esc(dLong(pd(k)))}</span><h3>O que comeste?</h3></div>
-    <div style="display:flex;gap:12px;align-items:flex-start">${SR?'<button class="mic" data-mic="1" aria-label="Ditar">🎙️</button>':''}<textarea class="ta" id="txT" placeholder="Ex.: pão com 3 ovos e hummus de piquillo do Mercadona" style="flex:1"></textarea></div>
-    <p class="g" style="font-size:13px;margin:8px 0 0" id="txM">${SR?'Toca no microfone e diz o que comeste, ou escreve.':'Escreve, ou usa o microfone do teclado para ditar.'}</p>
-    <div class="bts"><button class="or" data-txparse="1">Continuar</button></div><div id="txL"></div>`)}
-function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR)return;
+    <div style="display:flex;gap:12px;align-items:flex-start"><button class="mic" data-mic="1" aria-label="Ditar">🎙️</button><textarea class="ta" id="txT" placeholder="Ex.: pão com 3 ovos e hummus" style="flex:1"></textarea></div>
+    <p class="g" style="font-size:13px;margin:8px 0 0" id="txM">Toca no microfone e diz o que comeste, de forma simples: «pão com 3 ovos e hummus». A app sabe quais são os produtos da tua lista.</p><div id="txL"></div>`);
+  let tmo=null;$('txT').addEventListener('input',()=>{clearTimeout(tmo);tmo=setTimeout(()=>{if($('txT').value.trim())txParse(1)},700)})}
+function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR){const t=$('txT');t.focus();$('txM').innerHTML='Neste modo o iPhone não deixa a app usar o microfone. Toca no <b>🎤 do teclado</b> (em baixo, à direita) e fala.';return}
   if(rec){rec.stop();return}
   rec=new SR();rec.lang='pt-PT';rec.interimResults=true;rec.continuous=false;const base=$('txT').value.trim();
   rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('txT').value=(base?base+', ':'')+t};
-  rec.onerror=e=>{$('txM').textContent=e.error==='not-allowed'?'Não tenho acesso ao microfone. Escreve ou usa o microfone do teclado.':'Não percebi. Tenta outra vez.'};
+  rec.onerror=e=>{const t=$('txT');if(e.error==='not-allowed'||e.error==='service-not-allowed'){t.focus();$('txM').innerHTML='Não tenho acesso ao microfone. Toca no <b>🎤 do teclado</b> e fala.'}else $('txM').textContent='Não percebi. Tenta outra vez.'};
   rec.onend=()=>{rec=null;b&&b.classList.remove('on');if($('txT').value.trim())txParse()};
   b.classList.add('on');$('txM').textContent='A ouvir…';try{rec.start()}catch(e){rec=null;b.classList.remove('on')}}
-function txParse(){const t=$('txT').value.trim();if(!t){$('txM').textContent='Diz ou escreve o que comeste.';return}txItems=parseMeal(t);txCtx.txt=t;drawTx()}
-function drawTx(){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)=>a+(+x.p||0),0);
+function txParse(live){const t=$('txT').value.trim();if(!t){$('txM').textContent='Diz ou escreve o que comeste.';return}txItems=parseMeal(t);txCtx.txt=t;drawTx(live)}
+function drawTx(live){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)=>a+(+x.p||0),0);
   el.innerHTML=`<div class="bh">O que percebi · confirma</div><div class="card tl" style="padding:10px 14px"><div class="tlh"><span>Alimento</span><span style="text-align:center">Qtd.</span><span style="text-align:center">Prot. g</span><span></span></div>
     ${txItems.map((x,i)=>`<div class="row"><div><input data-txn="${i}" value="${esc(x.n)}" aria-label="Alimento">${x.nw?`<div class="nw">${x.k?'Não está na lista de compras':'Produto novo'}</div>`:''}</div><input class="q" data-txq="${i}" value="${esc(x.q)}" aria-label="Quantidade"><input class="p" data-txp="${i}" inputmode="decimal" value="${String(x.p).replace('.',',')}" aria-label="Proteína"><button class="x" data-txrm="${i}" aria-label="Tirar">×</button></div>`).join('')||'<p class="g" style="font-size:14px">Não reconheci nada. Junta à mão.</p>'}
     <button class="xrm" data-txadd="1" style="text-decoration:none;color:var(--or);font-weight:600;margin:8px 0 4px">+ Juntar alimento</button></div>
@@ -1284,7 +1290,7 @@ function drawTx(){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)
     <p class="g" style="font-size:13px;margin:4px 0 0">Nos produtos novos, põe a proteína se souberes (vem no rótulo).</p>
     <div class="bts"><button class="or" data-txsave="1">Guardar</button></div>`;
   el.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const n=+(i.dataset.txn??i.dataset.txq??i.dataset.txp);if(i.dataset.txn!=null)txItems[n].n=i.value;else if(i.dataset.txq!=null){const x=txItems[n],c=x.k&&FOOD.C[x.k];x.q=i.value;const v=num(i.value);if(c&&v!=null&&c.pr!=null){x.p=Math.round((c.u==='g'?v*c.pr/100:v*c.pr)*10)/10;const pi=el.querySelector(`[data-txp="${n}"]`);if(pi)pi.value=String(x.p).replace('.',',')}}else txItems[n].p=num(i.value)||0;$('txTot').textContent=Math.round(txItems.reduce((a,x)=>a+(+x.p||0),0))+' g'}));
-  el.scrollIntoView({block:'start',behavior:'smooth'})}
+  if(!live)el.scrollIntoView({block:'start',behavior:'smooth'})}
 function mealName(t){let s=t.trim().replace(/\s+/g,' ');s=s.replace(/^(hoje\s+)?(comi|bebi)\s+/i,'').replace(/\b(também|tambem)\s+/gi,'').replace(/\s+d[oa]\s+(mercadona|carrefour|lidl|bonpreu)\b/gi,'').replace(/\s+/g,' ').trim();if(s.length>52)s=s.slice(0,s.lastIndexOf(' ',50))+'…';return s.charAt(0).toUpperCase()+s.slice(1)}
 function txSave(){const its=txItems.filter(x=>x.n.trim());if(!its.length)return;const k=txCtx.k,p=Math.round(its.reduce((a,x)=>a+(+x.p||0),0));
   F.days[k]={...(F.days[k]||{})};F.days[k][txCtx.s]={n:mealName(txCtx.txt||its.map(x=>x.n).join(', ')),p,tx:1,it:its.map(x=>({n:x.n,q:x.q}))};
