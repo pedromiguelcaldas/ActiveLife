@@ -1105,7 +1105,7 @@ function unlockScroll(){if(lockY==null)return;const b=document.body.style;b.posi
 function fitSheets(){const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.querySelectorAll('.sheet').forEach(el=>{el.style.bottom=kb?kb+'px':'';el.style.maxHeight=kb?Math.round(vv.height*.94)+'px':''})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitSheets);visualViewport.addEventListener('scroll',fitSheets)}
 function show(el){lockScroll();$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
-function closeSheets(){setTimeout(()=>{if(!document.querySelector('.sheet.on'))unlockScroll()},360);document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('drag');el.style.transform='';el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);pickCtx=null;dayCtx=null;lastFocus?.focus?.({preventScroll:true})}
+function closeSheets(){if(typeof rec!=='undefined'&&rec){recUser='cancel';try{rec.abort?rec.abort():rec.stop()}catch(e){}}setTimeout(()=>{if(!document.querySelector('.sheet.on'))unlockScroll()},360);document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('drag');el.style.transform='';el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);pickCtx=null;dayCtx=null;lastFocus?.focus?.({preventScroll:true})}
 function sheet(html){lastFocus=lastFocus||document.activeElement;$('sheetBody').innerHTML=html;$('sheet').scrollTop=0;if($('sheet').hidden)show($('sheet'))}
 function recipeHTML(r){return `<div class="bh">Ingredientes${r.cat==='sopa'?' · 4 tigelas':''}</div><ul class="ing">${Object.entries(r.ing).filter(([x,q])=>FOOD.C[x]&&q).map(([x,q])=>`<li><span>${esc(FOOD.C[x].n)}</span><b>${esc(FOOD.hq(x,q))}</b></li>`).join('')}</ul><div class="bh">Como fazer</div><ol class="how">${r.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${r.note?`<p class="note">${esc(r.note)}</p>`:''}`}
 function openRecipe(id,ctx){const r=FOOD.byId(id);if(!r)return;
@@ -1291,23 +1291,29 @@ const GEN=[
  [/tofu/,'Tofu',12,125,'g',0],[/lentilhas?/,'Lentilhas cozidas',9,150,'g',0],[/feij[aã]o/,'Feijão cozido',7,150,'g',0],[/edamame/,'Edamame',11,100,'g',0],
  [/pizza/,'Pizza',11,300,'g',1],[/lasanha/,'Lasanha',8,300,'g',1],[/tortilha|tortilla/,'Tortilha de batata',7,150,'g',0],[/francesinha/,'Francesinha',12,500,'g',1],[/kebab|d[oö]ner/,'Kebab',12,300,'g',0],[/burrito/,'Burrito',8,300,'g',1],
  [/batatas fritas|patatas fritas/,'Batatas fritas',3,150,'g',0],[/p[aã]o\b|baguete|pan\b/,'Pão',9,60,'g',0],[/whey|prote[ií]na em p[oó]/,'Proteína em pó',75,30,'g',0],[/barr(a|ita) (de )?prote/,'Barra proteica',20,1,'un',0],[/cerveja/,'Cerveja',.5,330,'ml',0],[/vinho/,'Vinho',0,150,'ml',0]];
-const genOf=ch=>{const g=GEN.find(x=>x[0].test(ch));if(!g)return null;const [,n,pr,dose,u,lac]=g,m=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas|ml)?\b/),wn=Object.keys(NUMW).find(w=>new RegExp('\\b'+w+'\\b').test(ch));
-  let q=dose;if(m){const v=num(m[1]);q=u==='un'?v:(m[2]?v:v<=10?v*dose:v)}else if(wn)q=u==='un'?NUMW[wn]:NUMW[wn]*dose;
+const genOf=ch=>{const g=GEN.find(x=>x[0].test(ch));if(!g)return null;const [,n,pr,dose,u,lac]=g,qq=qtyOf(ch,g[0]);
+  let q=dose;if(qq){const v=qq.v;q=u==='un'?v:(qq.g?v:v<=10?v*dose:v)}
   const p=u==='un'?q*pr:q*pr/100;return {k:null,n,q:u==='un'?String(q).replace('.',','):Math.round(q)+' '+u,p:Math.round(p*10)/10,nw:1,lac,est:1}};
 const STOPW=new Set(['de','do','da','com','sem','em','para','tamanho','lata','latas','pacote','unidade','cozido','cozidos','fresco','frescos','lavada','filetes','fatias','sem lactose','líquido','proteico','proteica']);
 let CIDX=null;const cIdx=()=>CIDX||(CIDX=Object.entries(FOOD.C).filter(([k,c])=>!FOOD.C[k].pantry||['mant'].includes(k)).map(([k,c])=>{const ws=normT(c.n.split(' (')[0]).replace(/-/g,' ').split(/[\s/,]+/).filter(w=>w.length>3&&!STOPW.has(w)).slice(0,2);const t=ws.length>1?[ws.join(' '),ws[0]]:ws.slice();if(c.k&&!t.includes(normT(c.k)))t.push(normT(c.k));return [k,t,ws.length]}).filter(x=>x[1].length));
 const shortN=c=>c.n.split(' (')[0].replace(/ sem lactose$/,'');
-function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
+function qtyOf(ch,re){const m=ch.match(re),idx=m?m.index:ch.length,pre=ch.slice(0,idx);
+  const r=pre.match(/(\d+(?:[.,]\d+)?|[a-zà-ú]+)\s*(?:(g|gr|gramas|ml)|fatias?|latas?|unidades?|colheres?|bolas?|tigelas?|pacotes?|copos?|pe[çc]as?)?\s*(?:de\s+)?$/);
+  if(r){const v=/\d/.test(r[1])?num(r[1]):NUMW[r[1]];if(v!=null)return {v,g:!!r[2]}}
+  const g=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas|ml)\b/);if(g)return {v:num(g[1]),g:true};
+  const a=ch.slice(idx).match(/^\S+\s+(\d+(?:[.,]\d+)?)\b/);if(a)return {v:num(a[1]),g:false};
+  return null}
+function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',').replace(/\btamanho\s+\S+/g,' ').replace(/\b(ovos?)\s+(xl|l|m|s|50|grandes?|m[eé]dios?)\b/g,'$1');
   const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+/).map(x=>x.trim()).filter(Boolean);const out=[];
   for(const ch of chunks){if(GEN.some(g=>/ /.test(g[0].source)&&g[0].test(ch))){const gn=genOf(ch);if(gn&&!out.some(o=>o.n===gn.n))out.push(gn);continue}
     const w=TXW.find(([re])=>re.test(ch));
-    if(w){const c=FOOD.C[w[1]],m=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas)?/)||null,wn=Object.keys(NUMW).find(n=>new RegExp('\\b'+n+'\\b').test(ch));
-      let q=w[2];if(m){q=num(m[1]);if(w[3]==='g'&&!m[2]&&q<20)q=q*w[2]}else if(wn)q=w[3]==='g'?NUMW[wn]*w[2]:NUMW[wn];
+    if(w){const c=FOOD.C[w[1]],qq=qtyOf(ch,w[0]);
+      let q=w[2];if(qq){q=qq.v;if(w[3]==='g'&&!qq.g&&q<20)q=q*w[2]}
       const p=c&&c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0;
       const prev=out.find(o=>o.k===w[1]);if(prev){continue}
-      out.push({k:w[1],n:c?shortN(c):ch,q:w[3]==='g'?q+' g':String(q),qn:q,u:w[3],p:Math.round(p*10)/10,nw:c&&!inShop(w[1])?1:0})}
-    else{const hit=(w)=>new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b').test(ch.replace(/-/g,' '));let cm=null,best=0;for(const [k,ws,nw] of cIdx())for(const w of ws){const sc=w.length+(nw===1?.5:0);if(sc>best&&hit(w)){best=sc;cm=[k]}}
-      if(cm&&!out.some(o=>o.k===cm[0])){const c=FOOD.C[cm[0]],mm=ch.match(/(\d+(?:[.,]\d+)?)/),wn=Object.keys(NUMW).find(n=>new RegExp('\\b'+n+'\\b').test(ch));let q=c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(cm[0])?.5:1;if(mm)q=num(mm[1]);else if(wn&&c.u!=='g')q=NUMW[wn];
+      out.push({k:w[1],n:c?shortN(c):ch,q:w[3]==='g'?Math.round(q)+' g':String(q).replace('.',','),qn:q,u:w[3],p:Math.round(p*10)/10,nw:c&&!inShop(w[1])?1:0})}
+    else{const hit=(w)=>new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b').test(ch.replace(/-/g,' '));let cm=null,best=0;for(const [k,ws,nw] of cIdx())for(const w of ws){const sc=w.length+(nw===1?.5:0);if(sc>best&&hit(w)){best=sc;cm=[k,w]}}
+      if(cm&&!out.some(o=>o.k===cm[0])){const c=FOOD.C[cm[0]],qq=qtyOf(ch,new RegExp(cm[1].replace(/s$/,'')));let q=c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(cm[0])?.5:1;if(qq)q=c.u==='g'&&!qq.g&&qq.v<20?qq.v*q:qq.v;
         out.push({k:cm[0],n:shortN(c),q:c.u==='g'?q+' g':String(q).replace('.',','),p:Math.round((c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0)*10)/10,nw:inShop(cm[0])?0:1});continue}
       const gn=genOf(ch);if(gn){if(!out.some(o=>o.n===gn.n))out.push(gn);continue}
       const clean=ch.replace(NOISE,' ').replace(/\s+/g,' ').trim();if(clean.length<3)continue;
@@ -1337,21 +1343,32 @@ function openTxMeal(k,s){txCtx={k,s};txItems=[];txOpen=-1;lastFocus=lastFocus||d
 function typeMode(msg){const d=$('dic');if(!d)return;d.classList.add('typing');const t=$('txT');t.hidden=false;if(!t.value&&txCtx&&txCtx.txt)t.value=txCtx.txt;
   d.querySelector('.micb')?.remove();$('txM')?.remove();const q=$('txQ');if(q)q.textContent='';const l=d.querySelector('[data-txtype]');
   if(l)l.outerHTML=`<p class="kbh">${msg||`Para ditar, toca no ${MICS} do teclado e fala.`}</p>`;t.focus()}
-function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR){typeMode();return}
-  if(rec){try{rec.stop()}catch(e){}return}
-  const before=(txCtx.txt||'').trim();let acc='';
+const DONEI='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+let recAcc='',recBefore='',recUser=null;
+function recText(){return ((recBefore?recBefore+', ':'')+recAcc).trim()}
+function recStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const base=recAcc;
   rec=new SR();rec.lang='pt-PT';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
-  const setQ=()=>{const t=(before?before+', ':'')+acc;$('txQ').textContent=t||'A ouvir…';$('txQ').classList.toggle('live',!!t)};
-  rec.onresult=e=>{let a='';for(const r of e.results){const t=r[0].transcript.trim();if(!t)continue;if(a&&t.toLowerCase().startsWith(a.toLowerCase()))a=t;else if(!a.toLowerCase().endsWith(t.toLowerCase()))a=a?a+' '+t:t}acc=a;setQ();
-    clearTimeout(silT);silT=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},2200)};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){try{localStorage.setItem('al-nosr','1')}catch(x){}rec=null;typeMode('A app não tem acesso ao microfone aqui. Toca no '+MICS+' do teclado e fala.')}else if(e.error==='no-speech'){$('txM')&&($('txM').textContent='Não ouvi nada. Toca para tentar outra vez.')}};
-  rec.onend=()=>{clearTimeout(silT);rec=null;const d=$('dic');if(!d)return;d.classList.remove('on');const bb=d.querySelector('.micb');if(bb)bb.innerHTML=MIC;
-    const t=((before?before+', ':'')+acc).trim();if(t){txCtx.txt=t;$('txT').value=t;$('txM').textContent='Toca para juntar mais';const l=d.querySelector('[data-txtype]');if(l)l.textContent='Corrigir o texto';txItems=parseMeal(t);drawTx()}else if($('txM')&&!/Não ouvi/.test($('txM').textContent))$('txM').textContent='Toca para falar'};
-  $('dic').classList.add('on');b.innerHTML=STOPI;$('txM').textContent='A ouvir… toca para parar';setQ();
-  try{rec.start()}catch(e){rec=null;$('dic').classList.remove('on');b.innerHTML=MIC}}
+  rec.onresult=e=>{let a='';for(const r of e.results){const t=r[0].transcript.trim();if(!t)continue;if(a&&t.toLowerCase().startsWith(a.toLowerCase()))a=t;else if(!a.toLowerCase().endsWith(t.toLowerCase()))a=a?a+' '+t:t}
+    recAcc=(base?base+' ':'')+a;const q=$('txQ');if(q){q.textContent=recText()||'A ouvir…';q.classList.toggle('live',!!recText())}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){recUser='err';try{localStorage.setItem('al-nosr','1')}catch(x){}typeMode('A app não tem acesso ao microfone aqui. Toca no '+MICS+' do teclado e fala.')}};
+  // o iPhone desliga o microfone sozinho nas pausas: volta a ligar até tocares em ✓
+  rec.onend=()=>{rec=null;if(!recUser){try{recStart()}catch(x){recFinish()}return}recFinish()};
+  rec.start()}
+function recFinish(){const d=$('dic');if(!d)return;d.classList.remove('on');const bb=d.querySelector('.micb');if(bb){bb.innerHTML=MIC;bb.setAttribute('aria-label','Falar')}
+  const cancel=recUser==='cancel';recUser=null;const l=d.querySelector('[data-txcancel]');
+  if(cancel){$('txQ').textContent=recBefore||'Diz o que comeste, como dirias a um amigo.';$('txQ').classList.toggle('live',!!recBefore);$('txM').textContent=recBefore?'Toca para juntar mais':'Toca para falar';if(l)l.outerHTML=`<button class="lnk" data-txtype="1">${recBefore?'Corrigir o texto':'Prefiro escrever'}</button>`;return}
+  const t=recText();if(l)l.outerHTML=`<button class="lnk" data-txtype="1">${t?'Corrigir o texto':'Prefiro escrever'}</button>`;
+  if(t){txCtx.txt=t;$('txT').value=t;$('txM').textContent='Toca para juntar mais';txItems=parseMeal(t);drawTx()}else{$('txQ').textContent='Não ouvi nada. Tenta outra vez.';$('txM').textContent='Toca para falar'}}
+function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR){typeMode();return}
+  if(b.dataset.rec==='1'){b.dataset.rec='';recUser='done';if(rec){try{rec.stop()}catch(e){recFinish()}}else recFinish();return}
+  recBefore=(txCtx.txt||'').trim();recAcc='';recUser=null;b.dataset.rec='1';
+  const d=$('dic');d.classList.add('on');b.innerHTML=DONEI;b.setAttribute('aria-label','Acabei');$('txM').textContent='A ouvir… toca em ✓ quando acabares';
+  const l=d.querySelector('[data-txtype]');if(l)l.outerHTML='<button class="lnk" data-txcancel="1">Cancelar</button>';
+  $('txQ').textContent=recBefore||'A ouvir…';$('txQ').classList.toggle('live',!!recBefore);$('txL').innerHTML='';
+  try{recStart()}catch(e){recUser='cancel';b.dataset.rec='';recFinish()}}
 function txParse(live){const t=$('txT').value.trim();if(!t)return;txItems=parseMeal(t);txCtx.txt=t;drawTx(live)}
 const QU={pan:['fatia','fatias'],fiambre:['fatia','fatias'],queijo:['fatia','fatias'],atunlata:['lata','latas'],ovos:['ovo','ovos'],batido:['batido','batidos'],iog:['iogurte','iogurtes'],maca:['maçã','maçãs'],kiwi:['kiwi','kiwis'],gelprot:['gelatina','gelatinas']};
-const qLab=x=>{const u=QU[x.k];if(u&&/^\d+([.,]\d+)?$/.test(String(x.q).trim())){const n=num(x.q);return x.q+' '+(n===1?u[0]:u[1])}return x.q};
+const qLab=x=>{const u=QU[x.k];if(u&&/^\d+([.,]\d+)?$/.test(String(x.q).trim())){const n=num(x.q);return (n===.5?'meia':x.q)+' '+(n<=1?u[0]:u[1])}return x.q};
 const fmtP=v=>String(Math.round(v*10)/10).replace('.',',');
 function drawTx(live){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)=>a+(+x.p||0),0),day=dayP(txCtx.k)-((slotOf(txCtx.k,txCtx.s)||{}).p||0);
   el.innerHTML=`<div class="txt"><div><b id="txTot">${Math.round(tot)} g</b><span>de proteína</span></div><small id="txDay">Hoje ficas com ${Math.round(day+tot)} de ${GOALP} g</small></div>
@@ -1415,6 +1432,7 @@ document.addEventListener('click',e=>{
   if(d.txrm){txItems.splice(+d.txrm,1);txOpen=-1;drawTx(1);return}
   if(d.txe!=null&&d.txe!==''){const n=+d.txe;txOpen=txOpen===n?-1:n;drawTx(1);if(txOpen>=0)setTimeout(()=>document.querySelector(`[data-txq="${n}"]`)?.focus(),50);return}
   if(d.txtype){typeMode();return}
+  if(d.txcancel){const b=document.querySelector('[data-mic]');if(b)b.dataset.rec='';recUser='cancel';if(rec){try{rec.abort?rec.abort():rec.stop()}catch(e){recFinish()}}else recFinish();return}
   if(d.txadd){txItems.push({n:'',q:'1',p:0,k:null,nw:1});txOpen=txItems.length-1;drawTx(1);setTimeout(()=>document.querySelector(`[data-txn="${txOpen}"]`)?.focus(),50);return}
   if(d.txsave){txSave();return}
   if(d.nwq){window._nwq[d.nwq]=d.v;document.querySelectorAll(`[data-nwq="${d.nwq}"]`).forEach(b=>b.setAttribute('aria-pressed',b===t));return}
