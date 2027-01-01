@@ -256,6 +256,7 @@ main{padding-top:6px}
 
 <!-- ========== HOME ========== -->
 <section class="view stack" id="v-home">
+  <div id="hRun"></div>
   <div class="card act tcard" id="hAct"></div>
   <div class="card pro" id="hPro"></div>
   <div>
@@ -465,6 +466,26 @@ main{padding-top:6px}
 .how{margin:0;padding-left:20px;font-size:15px}
 .how li{padding:6px 0}
 .note{font-size:14px;color:var(--mute);border-left:3px solid var(--or);padding:2px 0 2px 12px;margin:12px 0 0}
+.rbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:44px;border-radius:99px;border:1.5px solid var(--line);font-weight:600;font-size:14px;color:var(--ink);background:transparent}
+.rbtn.p{border-color:var(--or);color:var(--or)}
+.ta{width:100%;font:inherit;font-size:16px;border-radius:16px;border:0;background:var(--card);padding:12px 16px;min-height:70px;color:var(--ink);resize:vertical}
+.rf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rf label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.rf input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;font-weight:600;border:0;border-radius:14px;background:var(--card);padding:0 14px;min-height:48px;color:var(--ink)}
+.rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
+.rpe button{min-height:44px;padding:0;text-align:center;border-radius:12px;background:var(--card);font-weight:700;font-size:15px;color:var(--ink)}
+.rpe button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rpel{font-size:13.5px;color:var(--mute);margin-top:8px;min-height:19px}
+.ra p{margin:8px 0;font-size:15px;line-height:1.45}
+.ra ul{margin:4px 0 0;padding-left:18px}.ra li{margin:5px 0;font-size:15px;line-height:1.4}
+.adj{border-top:1px solid var(--line);padding:12px 0}.adj:first-child{border-top:0}
+.adj .dl{font-size:12px;color:var(--mute)}.adj .ch{font-size:16px;font-weight:600;margin:2px 0}.adj .ch s{color:var(--mute);font-weight:400}
+.adj .why{font-size:14px;color:var(--mute)}.adj .bb{display:flex;gap:8px;margin-top:10px}
+.adj .bb button{flex:1;min-height:40px;border-radius:99px;border:1.5px solid var(--ink);font-weight:700;font-size:13px}
+.adj .bb .y{background:var(--ink);color:var(--bg)}.adj .st{font-size:13px;font-weight:600;margin-top:6px}.adj .st.ok{color:var(--or)}
+.aiopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:var(--card);margin:12px 0}
+.aiopt b{display:block;font-size:15px}.aiopt span{font-size:13px;color:var(--mute)}.aiopt i{font-style:normal;font-size:22px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
 .bh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
 .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .bts button{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;border-radius:99px;padding:0 20px;min-height:48px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg)}
@@ -821,6 +842,11 @@ const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setIt
 const DAYS=[];
 P.weeks.forEach((w,i)=>{let r=0;w.d.forEach((x,j)=>{if(!x)return;const d=add(pd(w.s),j);const run=['run','long','race'].includes(x[0]);
   DAYS.push({id:`a${i}d${j}`,i,j,date:d,key:dkey(d),type:x[0],title:x[1],desc:x[2]||'',pace:x[3]||'',time:x[4]||'',km:run?P.km[i][r++]:0})})});
+DAYS.forEach(d=>d._o={title:d.title,desc:d.desc,pace:d.pace,time:d.time,km:d.km});
+// ajustes aprovados pelo Pedro (vindos da análise das corridas)
+const ADJF=['title','desc','pace','time','km'];
+function applyAdj(){const A=F.adj||{};DAYS.forEach(d=>{Object.assign(d,d._o);const a=A[d.id];if(a)for(const f of ADJF)if(a[f]!=null&&a[f]!=='')d[f]=f==='km'?(+String(a[f]).replace(',','.')||d._o.km):String(a[f])})}
+applyAdj();
 const WORK=DAYS.filter(d=>d.type!=='rest');
 const CIDS=CL.map((c,k)=>`c${k}`),ALL=DAYS.map(d=>d.id).concat(CIDS);
 const kmT=d=>d.km?String(d.km).replace('.',',')+' km':'';
@@ -890,7 +916,7 @@ function actHTML(d,when,n,compact){
     <div class="body">${compact?'':`<div class="pl">${esc(P.name)} · semana ${d.i+1}</div>`}<div class="hl">${esc(head(d))}</div>
       ${d.type==='rest'?'<div class="gl g">Descansar também faz parte do treino. Marca quando o dia acabar.</div>':`<div class="gl"><span class="tag ${icoCls(d)}">${tagN[d.type]}</span><span>${esc(d.type==='af'?'ActiveFlow':goal(d).replace(/^[^·]+· /,''))}</span></div>
       ${pt?`<ol class="steps">${pt.map(p=>`<li class="${p[1]?'m':''}">${esc(p[0])}</li>`).join('')}</ol>`:''}
-      <div class="stats">${stats(d).map(s=>`<div><span>${esc(s[0].replace(/^Ritmo .+/,'Ritmo'))}</span><b>${esc(s[1])}</b></div>`).join('')}</div>`}</div></div>`;
+      <div class="stats">${stats(d).map(s=>`<div><span>${esc(s[0].replace(/^Ritmo .+/,'Ritmo'))}</span><b>${esc(s[1])}</b></div>`).join('')}</div>${isRun(d)&&on?`<button class="rbtn${runOf(d.id)?'':' p'}" data-runa="${d.id}">${runOf(d.id)?(pendAdj(d.id)?'Tens ajustes para aprovar':'Ver a análise da corrida'):'Como correu? Regista a corrida'}</button>`:''}${(F.adj||{})[d.id]&&!on?'<div class="g" style="font-size:12.5px;margin-top:10px">Ajustado depois da análise de uma corrida.</div>':''}`}</div></div>`;
 }
 const rowHTML=d=>{const on=!!S[d.id],rest=d.type==='rest';
   const ttl=rest?'Descanso':d.type==='af'?'Força · ActiveFlow':`${kmT(d)} · ${kind(d)}`;
@@ -939,6 +965,7 @@ const newWeekDue=v=>(F.lastWeek||'')!==v.wk&&today>=add(v.pl.mon,-7);
 
 // ---------- HOME ----------
 function renderHome(){
+  renderRunNudge();
   const f=focusInfo();
   const fid=f?f.d.id:'',chg=window._fid!==undefined&&window._fid!==fid;window._fid=fid;
   $('hAct').className='card act tcard'+(f&&(f.d.type==='af'||f.d.type==='rest')?' '+f.d.type:'');
@@ -1053,10 +1080,133 @@ function openNewWeek(){const v=shopView(),items=v.items.filter(r=>r.dur);
     <div class="card home" style="padding:2px 16px">${items.map(r=>{const d=def(r);return `<div class="hrow"><div class="nm">${esc(r.c.n)}</div><div class="tg"><button data-nw="${r.p}" data-v="tenho" aria-pressed="${d==='tenho'}">Tenho</button><button class="f" data-nw="${r.p}" data-v="falta" aria-pressed="${d==='falta'}">Falta</button></div></div>`}).join('')}</div>
     <div class="bts"><button class="o" data-nwok="1" style="flex:1">Começar nova semana</button></div>`)}
 
+// ---------- análise das corridas (por regras, sem IA) ----------
+const isRun=d=>d&&['run','long','race'].includes(d.type);
+const isQual=d=>['Séries','Ritmo forte','Ritmo de prova'].includes(kind(d));
+const runOf=id=>(F.runs||{})[id]||null;
+const pendAdj=id=>{const a=runOf(id);return a&&(a.ajustes||[]).filter(x=>!x.st).length||0};
+const ADJN={pace:'Ritmo',time:'Duração',km:'Distância',title:'Treino',desc:'Descrição'};
+const RPEL=['','1 · Muito fácil','2 · Muito fácil','3 · Fácil, a conversar','4 · Fácil, a conversar','5 · Moderado','6 · Moderado, já custa falar','7 · Duro','8 · Duro','9 · Muito duro','10 · O máximo'];
+const secOf=t=>{if(t==null)return null;const p=String(t).trim().replace(/[.,]/g,':').split(':').map(Number);if(p.some(isNaN)||!p.length)return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:null};
+const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600);return h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):mmss(s)};
+const tgtOf=d=>{const m=String(d.pace||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+const shiftPace=(str,sec)=>String(str).replace(/(\d{1,2}):(\d{2})/g,m=>mmss(secOf(m)+sec));
+const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:null};
+let runRpe=0;
+// ler o print do Strava no telemóvel (OCR gratuito, sem IA)
+let ocrLib=null;
+const loadOcr=()=>ocrLib||(ocrLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{ocrLib=null;rej(new Error('Sem ligação para ler o print.'))};document.head.appendChild(sc)}));
+function prepImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(2,1600/im.width),w=Math.round(im.width*sc),h=Math.round(im.height*sc),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);
+  const id=x.getImageData(0,0,w,h),p=id.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=.3*p[i]+.59*p[i+1]+.11*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+  if(sum/(p.length/4)<128)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}x.putImageData(id,0,0);URL.revokeObjectURL(u);res(cv)};im.onerror=()=>rej(new Error('Não consegui abrir a imagem.'));im.src=u})}
+function parseStrava(t){t=t.replace(/\r/g,'');const o={};
+  const km=t.match(/(\d{1,2}[.,]\d{1,2})\s*km\b(?!\s*\/)/i)||t.match(/(\d{1,2}[.,]\d{1,2})\s*\n?\s*km\b/i);if(km)o.km=num(km[1]);
+  const pc=t.match(/(\d{1,2}[:.]\d{2})\s*\/\s*km/i);if(pc)o.pace=secOf(pc[1]);
+  const hr=t.match(/(\d{2,3})\s*bpm/i);if(hr)o.hr=+hr[1];
+  const el=t.match(/(?:eleva\S*|elevation|desn\S*|subida|ganho)[^\d]{0,40}(\d{1,4})\s*m\b/i);if(el)o.gain=+el[1];
+  const lines=t.split('\n');let tm=null;
+  for(let i=0;i<lines.length&&tm==null;i++)if(/tempo|moving|time/i.test(lines[i])&&!/decorrido|elapsed/i.test(lines[i]))for(const l of [lines[i],lines[i+1]||'',lines[i+2]||'']){const m=l.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/)/);if(m){tm=secOf(m[1]);break}}
+  if(tm==null){const all=[...t.matchAll(/(?<!às\s|at\s)\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/)/gi)].map(m=>secOf(m[1])).filter(x=>x>300);
+    if(all.length)tm=o.km&&o.pace?all.sort((a,b)=>Math.abs(a-o.km*o.pace)-Math.abs(b-o.km*o.pace))[0]:Math.max(...all)}
+  if(tm!=null)o.time=tm;
+  if(!o.pace&&o.km&&o.time)o.pace=o.time/o.km;
+  if(!o.time&&o.km&&o.pace)o.time=o.km*o.pace;
+  return o}
+async function readShot(file){const m=$('rMsg');m.innerHTML='<span class="spin"></span>A ler o print…';
+  try{const T=await loadOcr(),cv=await prepImg(file),r=await T.recognize(cv,'eng'),o=parseStrava(r.data.text||'');
+    const set=(i,v)=>{if(v!=null&&$(i)&&!$(i).value)$(i).value=v};
+    set('rKm',o.km!=null?String(o.km).replace('.',','):null);set('rT',o.time?hms(o.time):null);set('rG',o.gain);set('rH',o.hr);
+    const n=['km','time','gain','hr'].filter(k=>o[k]!=null).length;
+    m.textContent=n?`Li ${n} ${n>1?'valores':'valor'} do print. Confirma e completa o que faltar.`:'Não consegui ler os números. Escreve-os à mão.';runValid()}
+  catch(e){m.textContent=e.message+' Escreve os números à mão.'}}
+function runValid(){const b=document.querySelector('[data-ranal]');if(b)b.disabled=!(num($('rKm').value)>0&&secOf($('rT').value)>0&&runRpe)}
+function openRun(id,edit){const d=DAYS.find(x=>x.id===id);if(!d)return;const a=runOf(id);lastFocus=lastFocus||document.activeElement;
+  const top=`<div class="shh"><span class="lab">${esc(dLong(d.date))} · ${esc(kind(d))}</span><h3>${esc(kmT(d))} · ${esc(d.type==='long'?'corrida longa':d.title.replace(/^[\d,.]+ km\s*/,'')||'corrida')}</h3></div>`;
+  if(a&&!edit){sheet(top+runResultHTML(id,a));return}
+  const v=a?a.in:{};runRpe=v.rpe||0;
+  sheet(top+`<p style="font-size:15px;line-height:1.45;margin:0">Como correu? Junta o print do Strava para a app ler os números, ou escreve-os.</p>
+    <button class="aiopt" data-rshot="1"><i>📷</i><span><b>Juntar print do Strava</b><span>Lê a distância, o tempo, a subida e a FC.</span></span></button><input type="file" id="upF" accept="image/*" hidden>
+    <div class="rf"><div><label for="rKm">Distância (km)</label><input id="rKm" inputmode="decimal" placeholder="${esc(String(d.km).replace('.',','))}" value="${v.km!=null?esc(String(v.km).replace('.',',')):''}"></div>
+      <div><label for="rT">Tempo</label><input id="rT" inputmode="text" placeholder="${d.km&&tgtOf(d)?esc(hms(d.km*tgtOf(d))):'38:40'}" value="${v.time?esc(hms(v.time)):''}"></div>
+      <div><label for="rG">Subida (m)</label><input id="rG" inputmode="numeric" placeholder="opcional" value="${v.gain??''}"></div>
+      <div><label for="rH">FC média</label><input id="rH" inputmode="numeric" placeholder="opcional" value="${v.hr??''}"></div>
+      ${isQual(d)?`<div style="grid-column:1/-1"><label for="rF">Ritmo nas partes rápidas</label><input id="rF" inputmode="text" placeholder="alvo ${esc(mmss(tgtOf(d)||0))} · opcional" value="${v.fast?esc(mmss(v.fast)):''}"></div>`:''}</div>
+    <div class="bh">Quão cansativa foi?</div><div class="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-rpe="${n}" aria-pressed="${n===runRpe}">${n}</button>`).join('')}</div><div class="rpel" id="rpeL">${runRpe?RPEL[runRpe]:'1 = muito fácil · 10 = o máximo'}</div>
+    <textarea class="ta" id="rTx" placeholder="Algo a registar? Calor, sono, dores… (opcional)" style="margin-top:12px">${esc(v.note||'')}</textarea>
+    <div class="bts"><button class="or" data-ranal="${id}" disabled>Ver análise</button><button class="o" data-close="1">Agora não</button></div><p class="g" id="rMsg" style="font-size:14px;margin:10px 0 0" role="status"></p>`);
+  $('upF').addEventListener('change',e=>{const f=e.target.files[0];if(f)readShot(f)});
+  ['rKm','rT'].forEach(i=>$(i).addEventListener('input',runValid));runValid()}
+function analyzeRun(id){const d=DAYS.find(x=>x.id===id);
+  const inp={km:num($('rKm').value),time:secOf($('rT').value),gain:num($('rG').value),hr:num($('rH').value),fast:$('rF')?secOf($('rF').value):null,rpe:runRpe,note:$('rTx').value.trim()};
+  const res=runRules(d,inp);res.in=inp;res.t=new Date().toISOString();
+  const old=runOf(id);if(old)(old.ajustes||[]).filter(x=>x.st==='ok').forEach(x=>res.ajustes.unshift(x));
+  F.runs={...(F.runs||{}),[id]:res};keep();saveKV('corrida:'+id,res);openRun(id);renderAll()}
+function runRules(d,v){const T=tgtOf(d),pace=v.time/v.km,gpm=v.gain?v.gain/v.km:0,cred=Math.min(30,gpm*.7),adjP=pace-cred,q=isQual(d),race=d.type==='race',easy=!q&&!race;
+  const bem=[],at=[],aj=[];let resumo='';
+  const dados=[['Distância',String(Math.round(v.km*100)/100).replace('.',',')+' km'],['Tempo',hms(v.time)],['Ritmo',mmss(pace)+'/km'],v.hr?['FC média',Math.round(v.hr)+' bpm']:null,v.gain?['Subida',Math.round(v.gain)+' m']:null,['Esforço',v.rpe+'/10']].filter(Boolean);
+  if(d.km&&v.km>=d.km*.95)bem.push(`Fizeste a distância toda (${kmT(d)}).`);
+  else if(d.km&&v.km<d.km*.85)at.push(`Ficaste ${String(Math.round((d.km-v.km)*10)/10).replace('.',',')} km abaixo dos ${kmT(d)} previstos.`);
+  if(gpm>=8)bem.push(`Com ${Math.round(v.gain)} m de subida, o teu ritmo equivale a cerca de ${mmss(adjP)}/km em plano.`);
+  const diff=T?(gpm>=8?adjP:pace)-T:0,ds=Math.abs(Math.round(diff));
+  if(easy&&T){
+    if(diff<=-20){if(v.rpe<=4){resumo=`Foste ${ds} s/km mais rápido do que os ${mmss(T)} previstos, e ainda assim foi fácil. Bom sinal de forma.`}
+      else{resumo=`Foste ${ds} s/km mais rápido do que os ${mmss(T)} previstos, com esforço ${v.rpe}/10.`;at.push(`Nas corridas fáceis o esforço deve ficar em 3–4. Abranda para perto de ${mmss(T)}/km, para chegares fresco às séries e à longa.`)}}
+    else if(diff<20){if(v.rpe<=5){resumo='Corrida fácil no ponto: ritmo e esforço certos.';bem.push(`Ritmo perto dos ${mmss(T)} previstos.`)}
+      else{resumo=`Ritmo certo, mas o esforço (${v.rpe}/10) foi alto para uma corrida fácil.`;at.push('Pode ser cansaço, calor ou pouco sono. Vê como te sentes na próxima.')}}
+    else{if(v.rpe>=6){resumo=`Saiu ${ds} s/km mais lento do que o previsto e custou (${v.rpe}/10).`;at.push('Pode ser cansaço acumulado. Dorme bem e come o suficiente antes do próximo treino.')}
+      else{resumo=`Mais lento do que o previsto, mas tranquilo. Para uma corrida fácil, está bem.`}}}
+  if(q&&T){
+    if(v.fast){const dq=v.fast-T,dqs=Math.abs(Math.round(dq));
+      if(dq<=-5&&v.rpe<=7){resumo=`Partes rápidas a ${mmss(v.fast)}, ${dqs} s/km abaixo do alvo, com esforço controlado.`;bem.push('Cumpriste o alvo com margem.')}
+      else if(dq<=5){resumo=`Partes rápidas a ${mmss(v.fast)}: no alvo de ${mmss(T)}.`;bem.push('Treino de qualidade cumprido.')}
+      else{resumo=`Partes rápidas a ${mmss(v.fast)}, ${dqs} s/km acima do alvo de ${mmss(T)}.`;at.push(v.rpe>=8?'Custou bastante e ficaste longe do alvo: o ritmo pode estar ambicioso para esta fase.':'Na próxima, tenta chegar ao alvo nas primeiras repetições sem te queimares.')}}
+    else resumo=`Treino de qualidade feito, com esforço ${v.rpe}/10.`;
+    if(v.rpe>=9)at.push(`Esforço ${v.rpe}/10: muito perto do máximo. As séries devem acabar duras, mas sem rebentar.`);
+    else if(v.rpe<=5)at.push('Esforço baixo para um treino de qualidade. Se te sentires bem, puxa um pouco mais nas partes rápidas.')}
+  if(race)resumo=`Meia maratona feita em ${hms(v.time)} (${mmss(pace)}/km). Parabéns!`;
+  if(/\bdor|doi|lesã|joelho|tornozelo|canela|gémeo/i.test(v.note||''))at.push('Falaste em dor. Se continuar no próximo treino, troca-o por descanso e não forces.');
+  // histórico
+  const prevR=Object.entries(F.runs||{}).filter(([k])=>k!==d.id).map(([k,a])=>({d:DAYS.find(x=>x.id===k),a})).filter(x=>x.d&&x.a.in).sort((a,b)=>a.d.date-b.d.date).slice(-2);
+  if(v.hr&&easy){const pe=[...prevR].reverse().find(x=>!isQual(x.d)&&x.a.in.hr);if(pe){const dh=Math.round(v.hr-pe.a.in.hr),dp=Math.round(pace-pe.a.in.time/pe.a.in.km);
+    if(dh<=-3&&dp<=5)bem.push(`FC média ${-dh} bpm mais baixa do que na última corrida fácil, a um ritmo parecido ou mais rápido.`);else if(dh>=5&&dp>=-5)at.push(`FC média ${dh} bpm mais alta do que na última corrida fácil, sem ires mais rápido.`)}}
+  const sig=(dd,a)=>{const i=a.in,p=i.time/i.km-Math.min(30,(i.gain?i.gain/i.km:0)*.7),t=tgtOf(dd);
+    if(isQual(dd))return i.fast&&t?(i.fast-t<=-5&&i.rpe<=7?1:i.fast-t>5&&i.rpe>=8?-1:0):(i.rpe>=9?-1:0);
+    if(dd.type==='race')return 0;return t&&p-t<=-25&&i.rpe<=4?1:i.rpe>=7?-1:0};
+  const me=sig(d,{in:v}),hist=[...prevR.map(x=>sig(x.d,x.a)),me],up=hist.filter(x=>x>0).length,dn=hist.filter(x=>x<0).length;
+  const nxQ=DAYS.find(x=>x.date>today&&x.date>d.date&&isRun(x)&&isQual(x)),nxL=DAYS.find(x=>x.date>today&&x.date>d.date&&x.type==='long');
+  if(me>0&&(q||up>=2)&&nxQ)aj.push({id:nxQ.id,campo:'pace',valor:shiftPace(nxQ.pace,-5),porque:q?'Cumpriste o alvo com esforço controlado. 5 s/km mais rápido na próxima sessão de qualidade.':'Em várias corridas foste mais rápido com pouco esforço. Estás mais forte do que o plano assume.'});
+  if(me<0&&(dn>=2||v.rpe>=9)){if(nxQ)aj.push({id:nxQ.id,campo:'pace',valor:shiftPace(nxQ.pace,5),porque:'Os últimos treinos custaram mais do que deviam. Alivia 5 s/km na próxima sessão de qualidade.'});
+    if(nxL&&(d.type==='long'||dn>=2)&&nxL.km>8){const k=nxL.km-2;aj.push({id:nxL.id,campo:'km',valor:k,porque:'Corta 2 km à próxima longa, para recuperares sem perder a base.'})}}
+  return {dados,resumo,bem,atencao:at,ajustes:aj.slice(0,2).map(x=>({...x,st:null}))}}
+function runResultHTML(id,a){const li=x=>`<ul>${x.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  const adj=(a.ajustes||[]).map((x,n)=>{const d=DAYS.find(z=>z.id===x.id);if(!d)return '';const was=x.st==='ok'?x.antes:d[x.campo],f=x.campo==='km'?kmT({km:+x.valor}):String(x.valor),wf=x.campo==='km'?kmT({km:+was}):String(was??'');
+    return `<div class="adj"><div class="dl">${esc(dShort(d.date))} · ${esc(kind(d))}</div><div class="ch">${esc(ADJN[x.campo])}: <s>${esc(wf)}</s> → ${esc(f)}</div><div class="why">${esc(x.porque||'')}</div>
+      ${x.st?`<div class="st ${x.st}">${x.st==='ok'?'✓ Aprovado. O plano já foi atualizado.':'Recusado. O plano fica como estava.'}</div>`:`<div class="bb"><button class="y" data-adj="${id}" data-n="${n}" data-v="ok">Aprovar</button><button data-adj="${id}" data-n="${n}" data-v="no">Recusar</button></div>`}</div>`}).join('');
+  const dd=a.dados||[];
+  return `<div class="ra"><div class="card" style="padding:14px 16px"><div class="stats" style="margin:0;row-gap:12px">${dd.map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div></div>
+    ${a.resumo?`<p style="margin-top:14px;font-size:16px">${esc(a.resumo)}</p>`:''}
+    ${(a.bem||[]).length?`<div class="bh">Correu bem</div>${li(a.bem)}`:''}${(a.atencao||[]).length?`<div class="bh">A ter em atenção</div>${li(a.atencao)}`:''}
+    <div class="bh">Ajustes ao plano</div>${adj?`<div class="card" style="padding:2px 16px">${adj}</div>`:'<p class="g" style="font-size:14px">Nada a ajustar. Segue o plano.</p>'}
+    <div class="bts"><button class="o" data-redit="${id}" style="flex:1">Corrigir os dados</button></div></div>`}
+function decideAdj(id,n,v){const a=runOf(id),x=a&&a.ajustes[n];if(!x||x.st)return;const d=DAYS.find(z=>z.id===x.id);
+  if(v==='ok'&&d){x.antes=d[x.campo];const o={[x.campo]:x.valor};
+    if(x.campo==='km'){const T=tgtOf(d);o.title=d.title.replace(/^[\d,.]+(?= km)/,String(x.valor).replace('.',','));if(T)o.time='≈ '+(x.valor*T>=3600?Math.floor(x.valor*T/3600)+'h'+String(Math.round(x.valor*T%3600/60)).padStart(2,'0'):Math.round(x.valor*T/60)+' min')}
+    F.adj={...(F.adj||{}),[d.id]:{...((F.adj||{})[d.id]||{}),...o}};saveKV('ajustes',F.adj);applyAdj()}
+  x.st=v;keep();saveKV('corrida:'+id,a);openRun(id);renderAll();toast(v==='ok'?'Plano ajustado':'Ajuste recusado')}
+function renderRunNudge(){const el=$('hRun');if(!el)return;const lim=add(today,-3);
+  const pend=DAYS.filter(d=>isRun(d)&&pendAdj(d.id)).pop();
+  const miss=!pend&&DAYS.filter(d=>isRun(d)&&S[d.id]&&d.date<=today&&d.date>=lim&&!runOf(d.id)&&!(F.runSkip||{})[d.id]).pop();
+  if(!pend&&!miss){el.innerHTML='';el.className='';el.style.cssText='';return}
+  const d=pend||miss,dd=Math.round((today-d.date)/864e5),when=dd===0?'de hoje':dd===1?'de ontem':'de '+DNL[wd(d.date)].toLowerCase();
+  el.className='card';el.style.cssText='padding:16px 18px;margin-bottom:12px';
+  el.innerHTML=pend?`<b style="font-size:16px">Ajustes ao plano</b><p style="margin:6px 0 0;font-size:14.5px;line-height:1.4" class="g">A análise da corrida ${when} sugere ${pendAdj(d.id)>1?pendAdj(d.id)+' ajustes':'um ajuste'}. Aprovas?</p><div class="bts" style="margin-top:12px"><button class="or" data-runa="${d.id}">Ver ajustes</button></div>`
+    :`<b style="font-size:16px">Como correu a corrida ${when}?</b><p style="margin:6px 0 0;font-size:14.5px;line-height:1.4" class="g">Regista o tempo, a subida e o cansaço, e vê a análise.</p><div class="bts" style="margin-top:12px"><button class="or" data-runa="${d.id}">Registar</button><button class="o" data-rskip="${d.id}">Agora não</button></div>`}
+
 // ---------- ações ----------
 let toastT=null,undoFn=null;
 // ---------- o que há de novo ----------
-const NEWS=[{v:'2027-01-01',d:'1 jan',t:['Novo: pequeno-almoço nas refeições. Conta para a proteína do dia.']},{v:'2026-12-23',d:'23 dez',t:['Compras: nova secção Casa e higiene (pasta de dentes, detergentes, papel…). Marca «Falta» quando acabar e entra na compra.','A previsão do mês já conta com a casa e higiene, e a app Gastos usa este valor.','Widget da proteína: o painel tem o tamanho de um widget pequeno e mostra «–» nas refeições por registar.','Os widgets passam a atualizar-se sozinhos.']}];
+const NEWS=[{v:'2027-01-01',d:'1 jan',t:['Depois de cada corrida, a app pergunta a distância, o tempo, a subida e quão cansativa foi. Podes juntar o print do Strava para ela ler os números.','A análise compara com o plano, desconta as subidas e diz o que correu bem e o que ter em atenção.','Quando se justifica, sugere ajustes aos treinos seguintes. Só mudam se aprovares.','Novo: pequeno-almoço nas refeições. Conta para a proteína do dia.']},{v:'2026-12-23',d:'23 dez',t:['Compras: nova secção Casa e higiene (pasta de dentes, detergentes, papel…). Marca «Falta» quando acabar e entra na compra.','A previsão do mês já conta com a casa e higiene, e a app Gastos usa este valor.','Widget da proteína: o painel tem o tamanho de um widget pequeno e mostra «–» nas refeições por registar.','Os widgets passam a atualizar-se sozinhos.']}];
 function openNews(){const n=NEWS[0];sheet(`<div class="shh"><span class="lab">${n.d}</span><h3>O que há de novo</h3></div><div class="card" style="padding:6px 16px">${n.t.map(x=>`<p style="margin:10px 0;font-size:15px;line-height:1.45">• ${esc(x)}</p>`).join('')}</div><div class="bts"><button class="or" data-newsok="1" style="flex:1">Entendido</button></div>`);try{localStorage.setItem('al-news',n.v)}catch(e){}}
 setTimeout(()=>{try{if(localStorage.getItem('al-news')!==NEWS[0].v&&$('sheet').hidden&&$('accSheet').hidden)openNews()}catch(e){}},1600);
 function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=undo;$('toastUndo').hidden=!undo;t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(hideToast,3500)}
@@ -1066,6 +1216,7 @@ function toggle(id,btn,silent){S[id]=!S[id];keep();save(id,S[id]);
   if(btn&&btn.closest('.sheet')&&S[id])setTimeout(closeSheets,350);
   const dd=DAYS.find(z=>z.id===id);
   if(dd&&S[id]&&!silent)toast(dd.type==='rest'?'Descanso cumprido':`Treino feito · ${head(dd)}`,()=>toggle(id,null,true));
+  if(dd&&S[id]&&!silent&&isRun(dd)&&!runOf(id))setTimeout(()=>{if(S[id])openRun(id)},1000);
   document.querySelectorAll(`[data-done="${id}"]`).forEach(b=>{b.classList.toggle('on',S[id]);b.setAttribute('aria-pressed',S[id]);b.setAttribute('aria-label',S[id]?'Feito. Toca para desmarcar':'Marcar treino como feito');b.closest('.act')?.classList.toggle('done',S[id])});
   if(btn){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   try{navigator.vibrate?.(12)}catch(e){}
@@ -1083,6 +1234,13 @@ document.addEventListener('click',e=>{
   if(d.news){closeSheets();setTimeout(openNews,380);return}
   if(d.newsok){closeSheets();return}
   if(d.done){toggle(d.done,t);return}
+  if(d.runa){openRun(d.runa);return}
+  if(d.rskip){F.runSkip={...(F.runSkip||{}),[d.rskip]:1};keep();renderHome();return}
+  if(d.rshot){$('upF').click();return}
+  if(d.rpe){runRpe=+d.rpe;document.querySelectorAll('[data-rpe]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('rpeL').textContent=RPEL[runRpe];runValid();return}
+  if(d.ranal){analyzeRun(d.ranal);return}
+  if(d.redit){const id=d.redit;openRun(id,true);return}
+  if(d.adj){decideAdj(d.adj,+d.n,d.v);return}
   if(d.act){const x=DAYS.find(z=>z.id===d.act);dayCtx=null;sheet(`<div class="card" style="margin-top:4px">${actHTML(x,dLong(x.date),0,true)}</div>`);return}
   if(d.day){openDay(d.day);return}
   if(d.pick){const dc=dayCtx;openPick(d.k,d.pick);dayCtx=dc;return}
@@ -1183,7 +1341,7 @@ async function pull(){
   if(m.error){dot('off');return}
   const remote={};m.data.forEach(r=>{if(ALL.includes(r.id))remote[r.id]=r.done});
   const up=ALL.filter(id=>S[id]&&!(id in remote));Object.assign(S,remote);
-  if(!kv.error){const rk=new Set();kv.data.forEach(r=>{rk.add(r.k);if(r.k==='compras')F.checked=r.v||{};else if(r.k==='stock')F.stock=r.v||{};else if(r.k==='semana'){F.lastWeek=(r.v||{}).w;F.bought=(r.v||{}).b||{}}else if(r.k.startsWith('dia:'))F.days[r.k.slice(4)]=r.v||{}});
+  if(!kv.error){const rk=new Set();kv.data.forEach(r=>{rk.add(r.k);if(r.k==='compras')F.checked=r.v||{};else if(r.k==='stock')F.stock=r.v||{};else if(r.k==='semana'){F.lastWeek=(r.v||{}).w;F.bought=(r.v||{}).b||{}}else if(r.k.startsWith('dia:'))F.days[r.k.slice(4)]=r.v||{};else if(r.k.startsWith('corrida:'))F.runs={...(F.runs||{}),[r.k.slice(8)]:r.v};else if(r.k==='ajustes')F.adj=r.v||{}});applyAdj();
     for(const k of Object.keys(F.days))if(!rk.has('dia:'+k)&&Object.keys(F.days[k]).length)saveKV('dia:'+k,F.days[k]);
     if(!rk.has('compras')&&Object.keys(F.checked).length)saveKV('compras',F.checked)}
   keep();renderAll();
@@ -1201,7 +1359,7 @@ $('reset').addEventListener('click',async()=>{const b=$('reset'),m=$('rmsg');
   if(!resetArm){resetArm=1;b.textContent='Toca outra vez para confirmar';b.style.borderColor='var(--or)';b.style.color='var(--or)';m.textContent='';setTimeout(()=>{if(resetArm===1){resetArm=0;b.textContent='Apagar tudo e recomeçar';b.style.borderColor='';b.style.color=''}},5000);return}
   resetArm=2;m.textContent='A apagar…';
   try{if(sb&&user){const a=await sb.from('marcas').delete().eq('user_id',user.id);const k=await sb.from('kv').delete().eq('user_id',user.id).neq('k','push');if(a.error||k.error)throw a.error||k.error}
-    for(const x of Object.keys(S))delete S[x];F.days={};F.checked={};F.stock={};F.bought={};F.lastWeek='';keep();
+    for(const x of Object.keys(S))delete S[x];F.days={};F.checked={};F.stock={};F.bought={};F.lastWeek='';F.runs={};F.adj={};F.runSkip={};applyAdj();keep();
     try{localStorage.removeItem('al-avisos-v1')}catch(e){}
     m.textContent='Feito ✓ Está tudo a zeros.';renderAll()}catch(e){m.textContent='Não foi possível apagar: '+e.message}
   resetArm=0;b.textContent='Apagar tudo e recomeçar';b.style.borderColor='';b.style.color=''});
