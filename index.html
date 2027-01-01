@@ -1265,7 +1265,7 @@ function renderRunNudge(){const el=$('hRun');if(!el)return;const lim=add(today,-
 // ---------- registar uma refeição por voz ou texto (sem IA) ----------
 // palavras → produto do catálogo, quantidade habitual e proteína por unidade
 const TXW=[
- [/ovos?\b/,'ovos',2,'un'],[/\bp[ãa]o|torradas?|tostas?\b/,'pan',2,'un'],[/h[uo]m+[uo]s|homus/,'hummus',60,'g'],
+ [/\bovos?\b/,'ovos',2,'un'],[/\bp[ãa]o|torradas?|tostas?\b/,'pan',2,'un'],[/h[uo]m+[uo]s|homus/,'hummus',60,'g'],
  [/fiambre|peru/,'fiambre',4,'un'],[/queijo/,'queijo',1,'un'],[/batido/,'batido',1,'un'],[/iogurte/,'iog',1,'un'],[/gelatina/,'gelprot',1,'un'],
  [/at[uú]m/,'atunlata',1,'un'],[/ma[çc][ãa]s?/,'maca',1,'un'],[/kiwis?/,'kiwi',1,'un'],[/frango|peito/,'pech',120,'g'],[/salm[ãa]o/,'salm',125,'g'],
  [/bacalhau/,'bac',190,'g'],[/langostin|camar[ãa]o/,'lang',100,'g'],[/gr[ãa]o/,'garb',100,'g'],[/arroz/,'arroz',80,'g'],[/massa/,'massa',80,'g'],
@@ -1274,7 +1274,7 @@ const NUMW={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,se
 const NOISE=/\b(do|da|de|no|na|hoje|comi|bebi|também|tambem|mercadona|carrefour|lidl|assad[oa]s?|com ele|com eles|um pouco|uns?|umas?|e|com|o|a|os|as)\b/gi;
 const kcalNone=0;
 let txItems=[],txCtx=null,rec=null;
-const normT=t=>t.toLowerCase().normalize('NFC');
+const normT=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const inShop=k=>{if((F.extra||{})[k])return true;try{return FOOD.nextShop(new Date()).items.some(r=>r.p===k)}catch(e){return true}};
 // alimentos comuns fora da lista: proteína por 100 g (ou por unidade) e dose habitual
 // [padrão, nome, proteína, dose, 'g'|'ml'|'un', tem lactose]
@@ -1294,34 +1294,43 @@ const GEN=[
 const genOf=ch=>{const g=GEN.find(x=>x[0].test(ch));if(!g)return null;const [,n,pr,dose,u,lac]=g,qq=qtyOf(ch,g[0]);
   let q=dose;if(qq){const v=qq.v;q=u==='un'?v:(qq.g?v:v<=10?v*dose:v)}
   const p=u==='un'?q*pr:q*pr/100;return {k:null,n,q:u==='un'?String(q).replace('.',','):Math.round(q)+' '+u,p:Math.round(p*10)/10,nw:1,lac,est:1}};
-const STOPW=new Set(['de','do','da','com','sem','em','para','tamanho','lata','latas','pacote','unidade','cozido','cozidos','fresco','frescos','lavada','filetes','fatias','sem lactose','líquido','proteico','proteica']);
+const STOPW=new Set(['de','do','da','com','sem','em','para','tamanho','lata','latas','pacote','unidade','cozido','cozidos','fresco','frescos','lavada','filetes','fatias','sem lactose','liquido','proteico','proteica']);
 let CIDX=null;const cIdx=()=>CIDX||(CIDX=Object.entries(FOOD.C).filter(([k,c])=>!FOOD.C[k].pantry||['mant'].includes(k)).map(([k,c])=>{const ws=normT(c.n.split(' (')[0]).replace(/-/g,' ').split(/[\s/,]+/).filter(w=>w.length>3&&!STOPW.has(w)).slice(0,2);const t=ws.length>1?[ws.join(' '),ws[0]]:ws.slice();if(c.k&&!t.includes(normT(c.k)))t.push(normT(c.k));return [k,t,ws.length]}).filter(x=>x[1].length));
 const shortN=c=>c.n.split(' (')[0].replace(/ sem lactose$/,'');
-function qtyOf(ch,re){const m=ch.match(re),idx=m?m.index:ch.length,pre=ch.slice(0,idx);
-  const r=pre.match(/(\d+(?:[.,]\d+)?|[a-zà-ú]+)\s*(?:(g|gr|gramas|ml)|fatias?|latas?|unidades?|colheres?|bolas?|tigelas?|pacotes?|copos?|pe[çc]as?)?\s*(?:de\s+)?$/);
-  if(r){const v=/\d/.test(r[1])?num(r[1]):NUMW[r[1]];if(v!=null)return {v,g:!!r[2]}}
-  const g=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas|ml)\b/);if(g)return {v:num(g[1]),g:true};
-  const a=ch.slice(idx).match(/^\S+\s+(\d+(?:[.,]\d+)?)\b/);if(a)return {v:num(a[1]),g:false};
+// quantidade dita antes do alimento (ou "200 gramas" logo a seguir)
+function qtyOf(pre,post){pre=pre.trim();
+  const r=pre.match(/(\d+(?:[.,]\d+)?|[a-z]+)\s*(?:(g|gr|gramas|ml)|(colher(?:es|adas?)?(?:\s+de\s+sopa)?)|(colher(?:es|adas?)?\s+de\s+cha)|fatias?|latas?|unidades?|bolas?|tigelas?|pacotes?|copos?|pecas?|bifes?|lombos?|filetes?|punhados?)?(?:\s+de)?\s*$/);
+  if(r){const v=/\d/.test(r[1])?num(r[1]):NUMW[r[1]];if(v!=null)return {v,k:r[2]?'g':r[3]?'sp':r[4]?'tsp':'n'}}
+  if(/\b(bocadinho|pouco|pouquinho)\b/.test(pre))return {v:.5,k:'mult'};
+  const g=(post||'').match(/^\s*(?:de\s+)?(\d+(?:[.,]\d+)?)\s*(g|gr|gramas|ml)\b/);if(g)return {v:num(g[1]),k:'g'};
   return null}
-function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',').replace(/\btamanho\s+\S+/g,' ').replace(/\b(ovos?)\s+(xl|l|m|s|50|grandes?|m[eé]dios?)\b/g,'$1');
-  const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+/).map(x=>x.trim()).filter(Boolean);const out=[];
-  for(const ch of chunks){if(GEN.some(g=>/ /.test(g[0].source)&&g[0].test(ch))){const gn=genOf(ch);if(gn&&!out.some(o=>o.n===gn.n))out.push(gn);continue}
-    const w=TXW.find(([re])=>re.test(ch));
-    if(w){const c=FOOD.C[w[1]],qq=qtyOf(ch,w[0]);
-      let q=w[2];if(qq){q=qq.v;if(w[3]==='g'&&!qq.g&&q<20)q=q*w[2]}
-      const p=c&&c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0;
-      const prev=out.find(o=>o.k===w[1]);if(prev){continue}
-      out.push({k:w[1],n:c?shortN(c):ch,q:w[3]==='g'?Math.round(q)+' g':String(q).replace('.',','),qn:q,u:w[3],p:Math.round(p*10)/10,nw:c&&!inShop(w[1])?1:0})}
-    else{const hit=(w)=>new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b').test(ch.replace(/-/g,' '));let cm=null,best=0;for(const [k,ws,nw] of cIdx())for(const w of ws){const sc=w.length+(nw===1?.5:0);if(sc>best&&hit(w)){best=sc;cm=[k,w]}}
-      if(cm&&!out.some(o=>o.k===cm[0])){const c=FOOD.C[cm[0]],qq=qtyOf(ch,new RegExp(cm[1].replace(/s$/,'')));let q=c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(cm[0])?.5:1;if(qq)q=c.u==='g'&&!qq.g&&qq.v<20?qq.v*q:qq.v;
-        out.push({k:cm[0],n:shortN(c),q:c.u==='g'?q+' g':String(q).replace('.',','),p:Math.round((c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0)*10)/10,nw:inShop(cm[0])?0:1});continue}
-      const gn=genOf(ch);if(gn){if(!out.some(o=>o.n===gn.n))out.push(gn);continue}
-      const clean=ch.replace(NOISE,' ').replace(/\s+/g,' ').trim();if(clean.length<3)continue;
-      const last=out[out.length-1],lc=last&&FOOD.C[last.k];
-      const words=clean.split(' ').filter(x=>x.length>3);
-      if(lc&&words.length&&words.every(x=>normT(lc.n+' '+(lc.es||'')).includes(x.replace(/del$/,''))||/^(del|de)$/.test(x)))continue;
-      if(lc&&words.some(x=>normT(lc.n+' '+(lc.es||'')).includes(x)))continue;
-      out.push({k:null,n:clean.charAt(0).toUpperCase()+clean.slice(1),q:'1',p:0,nw:1})}}
+function qtyApply(qq,def,u){if(!qq)return def;const v=qq.v;
+  if(u==='g'||u==='ml'){if(qq.k==='g')return v;if(qq.k==='sp')return v*15;if(qq.k==='tsp')return v*5;return v<20?v*def:v}
+  if(qq.k==='mult')return Math.max(.5,v*def);if(qq.k==='g'||qq.k==='sp'||qq.k==='tsp')return def;return v}
+const GENERIC=new Set(['queijo','iog']);
+const SEASON=/^(pimenta|sal|azeite|alho|oregaos|especiarias|tempero|vinagre|limao|molho|agua|cafe)$/;
+const FILL=/\b(entao|pequeno almoco|almoco|jantar|lanche|por fim|depois|ainda|eu|comi|bebi|tambem|umas?|uns?|bocadinho|pouquinho|pouco|nos?|nas?|hoje|do|da|de|o|a|os|as|mercadona|carrefour|lidl|assad[oa]s?|tipo|mais ou menos|foi|era|tinha)\b/g;
+function parseMeal(text){
+  let t=normT(text).replace(/[.;!?]/g,',').replace(/\btamanho\s+(xl|l|m|s|50|grandes?|medios?)\b/g,' ').replace(/\btamanho\b/g,' ').replace(/\b(ovos?)\s+(xl|l|grandes?|medios?)\b/g,'$1').replace(/\s+/g,' ');
+  const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+|\s+por fim\s+|\s+depois\s+/).map(x=>x.trim()).filter(Boolean),out=[],seen=new Set();
+  const add=it=>{const key=it.k||it.n;if(seen.has(key))return;seen.add(key);out.push(it)};
+  for(const ch of chunks){const ms=[];
+    for(const w of TXW)for(const m of ch.matchAll(new RegExp(w[0].source,'g')))ms.push({s:m.index,e:m.index+m[0].length,t:'c',w});
+    for(const g of GEN)for(const m of ch.matchAll(new RegExp(g[0].source,'g')))ms.push({s:m.index,e:m.index+m[0].length,t:'g',g});
+    for(const [k,ws,nw] of cIdx())for(const w of ws){const re=new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b','g');for(const m of ch.replace(/-/g,' ').matchAll(re))ms.push({s:m.index,e:m.index+m[0].length,t:'x',k,nw})}
+    const TO={c:0,x:1,g:2};ms.sort((a,b)=>a.s-b.s||(b.e-b.s)-(a.e-a.s)||TO[a.t]-TO[b.t]);
+    const keep=[];for(const m of ms){const o=keep.find(x=>m.s<x.e&&x.s<m.e);if(!o){keep.push(m);continue}if(m.e-m.s>o.e-o.s)keep[keep.indexOf(o)]=m}
+    keep.sort((a,b)=>a.s-b.s);
+    const fin=keep.filter((m,i)=>{const nx=keep[i+1],key=m.t==='c'?m.w[1]:m.k;return !(GENERIC.has(key)&&nx&&nx.s-m.e<=12)});
+    if(!fin.length){const clean=ch.replace(FILL,' ').replace(/\s+/g,' ').trim();if(clean.length<3||SEASON.test(clean))continue;
+      const last=out[out.length-1],ln=last?normT(last.n+' '+((last.k&&FOOD.C[last.k]&&FOOD.C[last.k].es)||'')):'';
+      if(last&&clean.split(' ').some(x=>x.length>3&&ln.includes(x.slice(0,5))))continue;
+      add({k:null,n:clean.charAt(0).toUpperCase()+clean.slice(1),q:'1',p:0,nw:1});continue}
+    fin.forEach((m,i)=>{const pre=ch.slice(i?fin[i-1].e:0,m.s),post=ch.slice(m.e,fin[i+1]?fin[i+1].s:ch.length),qq=qtyOf(pre,post);
+      if(m.t==='g'){const [,n,pr,dose,u,lac]=m.g,q=qtyApply(qq,dose,u);add({k:null,n,q:u==='un'?String(q).replace('.',','):Math.round(q)+' '+u,p:Math.round((u==='un'?q*pr:q*pr/100)*10)/10,nw:1,lac,est:1});return}
+      const key=m.t==='c'?m.w[1]:m.k,c=FOOD.C[key];if(!c)return;
+      const def=m.t==='c'?m.w[2]:c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(key)?.5:1,u=m.t==='c'?m.w[3]:c.u,q=qtyApply(qq,def,u);
+      add({k:key,n:shortN(c),q:u==='g'?Math.round(q)+' g':String(q).replace('.',','),p:Math.round((c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0)*10)/10,nw:inShop(key)?0:1})})}
   return out}
 const MIC='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const MICS='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
