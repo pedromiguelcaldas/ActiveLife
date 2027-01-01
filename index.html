@@ -505,6 +505,7 @@ main{padding-top:6px}
 .dic.typing{align-items:stretch;text-align:left}.dic.typing .dq{display:none}
 .kbh{font-size:13px;color:var(--mute);margin:8px 2px 0}
 .txt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 10px}.txt b{font-size:30px;letter-spacing:-.02em}.txt div span{font-size:14px;color:var(--mute);margin-left:6px}.txt small{font-size:13px;color:var(--mute)}
+.unk{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:13px;color:var(--mute)}.unk .lnk{padding:4px 0;white-space:nowrap}
 .tri{border-top:1px solid var(--line)}.tri:first-child{border-top:0}
 .trh{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;background:none}
 .tn{flex:1;min-width:0}.tn b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn span{font-size:13px;color:var(--mute)}.tn em{font-style:normal;color:var(--or)}
@@ -1309,10 +1310,10 @@ function qtyApply(qq,def,u){if(!qq)return def;const v=qq.v;
   if(qq.k==='mult')return Math.max(.5,v*def);if(qq.k==='g'||qq.k==='sp'||qq.k==='tsp')return def;return v}
 const GENERIC=new Set(['queijo','iog']);
 const SEASON=/^(pimenta|sal|azeite|alho|oregaos|especiarias|tempero|vinagre|limao|molho|agua|cafe)$/;
-const FILL=/\b(entao|pequeno almoco|almoco|jantar|lanche|por fim|depois|ainda|eu|comi|bebi|tambem|umas?|uns?|bocadinho|pouquinho|pouco|nos?|nas?|hoje|do|da|de|o|a|os|as|mercadona|carrefour|lidl|assad[oa]s?|tipo|mais ou menos|foi|era|tinha)\b/g;
+const FILL=/\b(um|uma|entao|pequeno almoco|almoco|jantar|lanche|por fim|depois|ainda|eu|comi|bebi|tambem|umas?|uns?|bocadinho|pouquinho|pouco|nos?|nas?|hoje|do|da|de|o|a|os|as|mercadona|carrefour|lidl|assad[oa]s?|tipo|mais ou menos|foi|era|tinha)\b/g;
 function parseMeal(text){
   let t=normT(text).replace(/[.;!?]/g,',').replace(/\btamanho\s+(xl|l|m|s|50|grandes?|medios?)\b/g,' ').replace(/\btamanho\b/g,' ').replace(/\b(ovos?)\s+(xl|l|grandes?|medios?)\b/g,'$1').replace(/\s+/g,' ');
-  const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+|\s+por fim\s+|\s+depois\s+/).map(x=>x.trim()).filter(Boolean),out=[],seen=new Set();
+  const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+|\s+por fim\s+|\s+depois\s+/).map(x=>x.trim()).filter(Boolean),out=[],seen=new Set(),unk=[];
   const add=it=>{const key=it.k||it.n;if(seen.has(key))return;seen.add(key);out.push(it)};
   for(const ch of chunks){const ms=[];
     for(const w of TXW)for(const m of ch.matchAll(new RegExp(w[0].source,'g')))ms.push({s:m.index,e:m.index+m[0].length,t:'c',w});
@@ -1325,13 +1326,15 @@ function parseMeal(text){
     if(!fin.length){const clean=ch.replace(FILL,' ').replace(/\s+/g,' ').trim();if(clean.length<3||SEASON.test(clean))continue;
       const last=out[out.length-1],ln=last?normT(last.n+' '+((last.k&&FOOD.C[last.k]&&FOOD.C[last.k].es)||'')):'';
       if(last&&clean.split(' ').some(x=>x.length>3&&ln.includes(x.slice(0,5))))continue;
-      add({k:null,n:clean.charAt(0).toUpperCase()+clean.slice(1),q:'1',p:0,nw:1});continue}
+      // o que não reconheço não entra sozinho: fica como sugestão para juntar, se for comida
+      if(/\b(ok|okay|este|esta|isto|isso|foi|meu|minha|que|acho|pronto|obrigado|basicamente|registar|regista|pronto|so|dia|hoje|manha|tarde|noite|refeicao)\b/.test(ch)||clean.split(' ').length>4)continue;
+      unk.push(clean.charAt(0).toUpperCase()+clean.slice(1));continue}
     fin.forEach((m,i)=>{const pre=ch.slice(i?fin[i-1].e:0,m.s),post=ch.slice(m.e,fin[i+1]?fin[i+1].s:ch.length),qq=qtyOf(pre,post);
       if(m.t==='g'){const [,n,pr,dose,u,lac]=m.g,q=qtyApply(qq,dose,u);add({k:null,n,q:u==='un'?String(q).replace('.',','):Math.round(q)+' '+u,p:Math.round((u==='un'?q*pr:q*pr/100)*10)/10,nw:1,lac,est:1});return}
       const key=m.t==='c'?m.w[1]:m.k,c=FOOD.C[key];if(!c)return;
       const def=m.t==='c'?m.w[2]:c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(key)?.5:1,u=m.t==='c'?m.w[3]:c.u,q=qtyApply(qq,def,u);
       add({k:key,n:shortN(c),q:u==='g'?Math.round(q)+' g':String(q).replace('.',','),p:Math.round((c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0)*10)/10,nw:inShop(key)?0:1})})}
-  return out}
+  out.unk=unk;return out}
 const MIC='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const MICS='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const STOPI='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
@@ -1383,6 +1386,7 @@ function drawTx(live){const el=$('txL');if(!el)return;const tot=txItems.reduce((
   el.innerHTML=`<div class="txt"><div><b id="txTot">${Math.round(tot)} g</b><span>de proteína</span></div><small id="txDay">Hoje ficas com ${Math.round(day+tot)} de ${GOALP} g</small></div>
     <div class="card tr" style="padding:2px 16px">${txItems.map((x,i)=>`<div class="tri${i===txOpen?' open':''}"><button class="trh" data-txe="${i}"><span class="tn"><b>${esc(x.n||'Alimento')}</b><span>${esc(qLab(x)||'')}${x.nw?` · <em>${x.k?'fora da lista':x.est?'estimado':'novo'}</em>`:''}${x.lac?' · <em>tem lactose</em>':''}</span></span><span class="tp">${fmtP(+x.p||0)} g</span></button>
       ${i===txOpen?`<div class="tre"><label>Nome<input data-txn="${i}" value="${esc(x.n)}"></label><div class="tr2"><label>Quantidade<input data-txq="${i}" value="${esc(x.q)}"></label><label>Proteína (g)<input data-txp="${i}" inputmode="decimal" value="${fmtP(+x.p||0)}"></label></div><button class="lnk" data-txrm="${i}" style="color:var(--or)">Tirar</button></div>`:''}</div>`).join('')||'<p class="g" style="font-size:14px;padding:12px 0">Não reconheci nada. Junta à mão.</p>'}
+      ${(txItems.unk||[]).map((u,i)=>`<div class="unk"><span>Não reconheci «${esc(u)}»</span><button class="lnk" data-unk="${i}">É comida, juntar</button></div>`).join('')}
       <button class="lnk" data-txadd="1" style="margin:10px 0 12px;color:var(--ink);font-weight:600">+ Juntar alimento</button></div>
     ${txItems.some(x=>x.est||!x.k)?'<p class="g" style="font-size:12.5px;margin:8px 2px 0">Nos alimentos fora da lista, a proteína é estimada para uma dose normal. Toca para corrigir.</p>':''}
     <div class="sfoot"><button class="or" data-txsave="1">Guardar</button></div>`;
@@ -1441,6 +1445,7 @@ document.addEventListener('click',e=>{
   if(d.txrm){txItems.splice(+d.txrm,1);txOpen=-1;drawTx(1);return}
   if(d.txe!=null&&d.txe!==''){const n=+d.txe;txOpen=txOpen===n?-1:n;drawTx(1);if(txOpen>=0)setTimeout(()=>document.querySelector(`[data-txq="${n}"]`)?.focus(),50);return}
   if(d.txtype){typeMode();return}
+  if(d.unk!=null&&d.unk!==''){const u=txItems.unk.splice(+d.unk,1)[0];txItems.push({k:null,n:u,q:'1',p:0,nw:1});txOpen=txItems.length-1;drawTx(1);setTimeout(()=>document.querySelector(`[data-txp="${txOpen}"]`)?.focus(),50);return}
   if(d.txcancel){const b=document.querySelector('[data-mic]');if(b)b.dataset.rec='';recUser='cancel';if(rec){try{rec.abort?rec.abort():rec.stop()}catch(e){recFinish()}}else recFinish();return}
   if(d.txadd){txItems.push({n:'',q:'1',p:0,k:null,nw:1});txOpen=txItems.length-1;drawTx(1);setTimeout(()=>document.querySelector(`[data-txn="${txOpen}"]`)?.focus(),50);return}
   if(d.txsave){txSave();return}
