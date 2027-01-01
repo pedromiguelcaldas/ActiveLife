@@ -1075,8 +1075,14 @@ function renderCompras(){
 
 // ---------- folhas ----------
 let lastFocus=null,pickCtx=null,dayCtx=null;
-function show(el){$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
-function closeSheets(){document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('drag');el.style.transform='';el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);pickCtx=null;dayCtx=null;lastFocus?.focus?.({preventScroll:true})}
+// com uma gaveta aberta, a página de trás não mexe (o iPhone passava o scroll para trás)
+let lockY=null;
+function lockScroll(){if(lockY!=null)return;lockY=scrollY;const b=document.body.style;b.position='fixed';b.top=-lockY+'px';b.left='0';b.right='0';b.width='100%'}
+function unlockScroll(){if(lockY==null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';scrollTo(0,lockY);lockY=null}
+function fitSheets(){const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.querySelectorAll('.sheet').forEach(el=>{el.style.bottom=kb?kb+'px':'';el.style.maxHeight=kb?Math.round(vv.height*.94)+'px':''})}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitSheets);visualViewport.addEventListener('scroll',fitSheets)}
+function show(el){lockScroll();$('scrim').hidden=false;el.hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');el.classList.add('on')});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
+function closeSheets(){setTimeout(()=>{if(!document.querySelector('.sheet.on'))unlockScroll()},360);document.querySelectorAll('.sheet.on').forEach(el=>{el.classList.remove('drag');el.style.transform='';el.classList.remove('on');setTimeout(()=>el.hidden=true,350)});$('scrim').classList.remove('on');setTimeout(()=>$('scrim').hidden=true,260);pickCtx=null;dayCtx=null;lastFocus?.focus?.({preventScroll:true})}
 function sheet(html){lastFocus=lastFocus||document.activeElement;$('sheetBody').innerHTML=html;$('sheet').scrollTop=0;if($('sheet').hidden)show($('sheet'))}
 function recipeHTML(r){return `<div class="bh">Ingredientes${r.cat==='sopa'?' · 4 tigelas':''}</div><ul class="ing">${Object.entries(r.ing).filter(([x,q])=>FOOD.C[x]&&q).map(([x,q])=>`<li><span>${esc(FOOD.C[x].n)}</span><b>${esc(FOOD.hq(x,q))}</b></li>`).join('')}</ul><div class="bh">Como fazer</div><ol class="how">${r.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${r.note?`<p class="note">${esc(r.note)}</p>`:''}`}
 function openRecipe(id,ctx){const r=FOOD.byId(id);if(!r)return;
@@ -1090,7 +1096,6 @@ function pickHTML(){const {s,k,q,cat,prot}=pickCtx,cur=slotOf(k,s),qq=q.trim().t
   return list.map(r=>`<div class="prow${cur&&cur.r===r.id?' cur':''}"><button class="pc" data-choose="${r.id}"><b>${esc(r.name)}</b><span>${esc(meta(r))}</span></button><button class="pv2" data-recipe="${r.id}" data-inpick="1">Receita</button></div>`).join('')||'<p class="g">Nada encontrado.</p>'}
 function openPick(k,s,keep){if(!keep)pickCtx={k,s,q:'',cat:s==='B'?'peq':s==='S'||s==='X'?'lanche':'todas',prot:'todas'};
   sheet(`<div class="shh"><span class="lab">${esc(SLN[pickCtx.s])} · ${pickCtx.k===TK?'hoje':esc(dLong(pd(pickCtx.k)))}</span><h3>O que comeste?</h3></div>
-    <button class="aiopt" data-txmeal="${pickCtx.s}" data-k="${pickCtx.k}" style="margin-top:0"><i>🎙️</i><span><b>Dizer ou escrever o que comeste</b><span>Ex.: «pão com 3 ovos e hummus»</span></span></button>
     <input class="srch" id="pq" type="search" placeholder="Procurar (ex.: frango, salmão, sopa)" value="${esc(pickCtx.q)}" autocomplete="off" style="background:var(--card)">
     <div class="dds" style="margin:8px 0"><select class="dd" id="pcat" aria-label="Tipo">${[['todas','Todos os tipos'],['prato','Pratos'],['sopa','Sopas'],['peq','Pequeno-almoço'],['lanche','Lanches e extras']].map(([v,l])=>`<option value="${v}"${v===pickCtx.cat?' selected':''}>${l}</option>`).join('')}</select><select class="dd" id="pprot" aria-label="Proteína">${[['todas','Toda a proteína'],['carne','Carne'],['peixe','Peixe e marisco'],['outros','Outros']].map(([v,l])=>`<option value="${v}"${v===pickCtx.prot?' selected':''}>${l}</option>`).join('')}</select></div>
     <div class="card" style="padding:2px 16px" id="plist">${pickHTML()}</div>`)}
@@ -1271,7 +1276,8 @@ let CIDX=null;const cIdx=()=>CIDX||(CIDX=Object.entries(FOOD.C).filter(([k,c])=>
 const shortN=c=>c.n.split(' (')[0].replace(/ sem lactose$/,'');
 function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
   const chunks=t.split(/,|\s+e\s+|\s+com\s+|\s+mais\s+|\s+\+\s+/).map(x=>x.trim()).filter(Boolean);const out=[];
-  for(const ch of chunks){const w=TXW.find(([re])=>re.test(ch));
+  for(const ch of chunks){if(GEN.some(g=>/ /.test(g[0].source)&&g[0].test(ch))){const gn=genOf(ch);if(gn&&!out.some(o=>o.n===gn.n))out.push(gn);continue}
+    const w=TXW.find(([re])=>re.test(ch));
     if(w){const c=FOOD.C[w[1]],m=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas)?/)||null,wn=Object.keys(NUMW).find(n=>new RegExp('\\b'+n+'\\b').test(ch));
       let q=w[2];if(m){q=num(m[1]);if(w[3]==='g'&&!m[2]&&q<20)q=q*w[2]}else if(wn)q=w[3]==='g'?NUMW[wn]*w[2]:NUMW[wn];
       const p=c&&c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0;
@@ -1291,7 +1297,8 @@ function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
 function openTxMeal(k,s){txCtx={k,s};txItems=[];lastFocus=lastFocus||document.activeElement;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   sheet(`<div class="shh"><span class="lab">${esc(SLN[s])} · ${k===TK?'hoje':esc(dLong(pd(k)))}</span><h3>O que comeste?</h3></div>
     <div style="display:flex;gap:12px;align-items:flex-start"><button class="mic" data-mic="1" aria-label="Ditar">🎙️</button><textarea class="ta" id="txT" placeholder="Ex.: pão com 3 ovos e hummus" style="flex:1"></textarea></div>
-    <p class="g" style="font-size:13px;margin:8px 0 0" id="txM">Toca no microfone e diz o que comeste, de forma simples: «pão com 3 ovos e hummus». A app sabe quais são os produtos da tua lista.</p><div id="txL"></div>`);
+    <p class="g" style="font-size:13px;margin:8px 0 0" id="txM">Toca no microfone e diz o que comeste, de forma simples: «pão com 3 ovos e hummus». A app sabe quais são os produtos da tua lista.</p><div id="txL"></div>
+    <button class="xrm" data-rpick="${s}" data-k="${k}" style="display:block;margin:18px auto 0">ou escolher uma receita</button>`);
   let tmo=null;$('txT').addEventListener('input',()=>{clearTimeout(tmo);tmo=setTimeout(()=>{if($('txT').value.trim())txParse(1)},700)})}
 function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR){const t=$('txT');t.focus();$('txM').innerHTML='Neste modo o iPhone não deixa a app usar o microfone. Toca no <b>🎤 do teclado</b> (em baixo, à direita) e fala.';return}
   if(rec){rec.stop();return}
@@ -1374,7 +1381,8 @@ document.addEventListener('click',e=>{
   if(d.adj){decideAdj(d.adj,+d.n,d.v);return}
   if(d.act){const x=DAYS.find(z=>z.id===d.act);dayCtx=null;sheet(`<div class="card" style="margin-top:4px">${actHTML(x,dLong(x.date),0,true)}</div>`);return}
   if(d.day){openDay(d.day);return}
-  if(d.pick){const dc=dayCtx;openPick(d.k,d.pick);dayCtx=dc;return}
+  if(d.pick){const dc=dayCtx;openTxMeal(d.k,d.pick);dayCtx=dc;return}
+  if(d.rpick){const dc=dayCtx;openPick(d.k,d.rpick);dayCtx=dc;return}
   if(d.meal){const dc=dayCtx;openMeal(d.k,d.meal);dayCtx=dc;return}
   if(d.rm){setMeal(d.k,d.rm,null);dayCtx?openDay(dayCtx):closeSheets();return}
   if(d.recipe){const dc=dayCtx;openRecipe(d.recipe,d.inpick?pickCtx:null);dayCtx=dc;return}
