@@ -1,7 +1,7 @@
 {
- "atualizado": "2027-01-01T06:06:51.495Z",
+ "atualizado": "2027-01-01T09:12:43.847Z",
  "fonte": "tienda.mercadona.es (bcn1)",
- "ok": 39,
+ "ok": 40,
  "falhou": [],
  "precos": {
   "picada": 5.5,
@@ -42,7 +42,8 @@
   "oregaos": 1,
   "soja": 1.2,
   "mant": 2.65,
-  "ovos6": 1.8
+  "ovos6": 1.8,
+  "hummus": 1.45
  },
  "ref": {
   "data": "2026-12-28",
@@ -88,5 +89,5 @@
    "ovos6": 1.8
   }
  },
- "tentativa": "2027-01-01T06:06:51.496Z"
+ "tentativa": "2027-01-01T09:12:43.847Z"
 }
