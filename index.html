@@ -491,6 +491,29 @@ main{padding-top:6px}
 .tl input{width:100%;font:inherit;font-size:15px;border:0;border-radius:10px;background:var(--bg);padding:0 8px;min-height:38px;color:var(--ink)}
 .tl .row input.q,.tl .row input.p{text-align:center}.tl .nw{font-size:11.5px;color:var(--or);font-weight:600}.tl .x{font-size:20px;color:var(--mute);background:none}
 .tlh{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 28px;gap:8px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:0 0 4px}
+.dic{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 4px}
+.dq{font-size:18px;line-height:1.4;color:var(--mute);min-height:50px;max-width:320px;padding:4px 0 14px}.dq.live{color:var(--ink);font-weight:500}
+.micb{position:relative;width:76px;height:76px;border-radius:50%;background:var(--or);color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(255,90,20,.28);transition:transform .15s}
+.micb:active{transform:scale(.94)}
+.dic.on .micb{background:var(--ink);color:var(--bg);box-shadow:none}
+.dic.on .micb::before,.dic.on .micb::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--or);animation:ring 1.6s ease-out infinite}
+.dic.on .micb::after{animation-delay:.8s}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+.ms{font-size:13.5px;color:var(--mute);margin-top:12px;min-height:18px}
+.lnk{background:none;border:0;font-size:13.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:8px}
+.dic .lnk{margin-top:6px}
+.dic.typing{align-items:stretch;text-align:left}.dic.typing .dq{display:none}
+.kbh{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.txt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 10px}.txt b{font-size:30px;letter-spacing:-.02em}.txt div span{font-size:14px;color:var(--mute);margin-left:6px}.txt small{font-size:13px;color:var(--mute)}
+.tri{border-top:1px solid var(--line)}.tri:first-child{border-top:0}
+.trh{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;background:none}
+.tn{flex:1;min-width:0}.tn b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn span{font-size:13px;color:var(--mute)}.tn em{font-style:normal;color:var(--or)}
+.tp{font-size:15.5px;font-weight:600;white-space:nowrap}
+.tre{padding:0 0 12px}.tre label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-top:8px}
+.tre input{display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;border:0;border-radius:12px;background:var(--bg);padding:0 12px;min-height:42px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.tr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sfoot{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 30%);padding:18px 0 calc(24px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}
+.sfoot button{width:100%;text-align:center;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;border-radius:99px;min-height:52px;background:var(--or);color:#111;border:0}
 .mic{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:24px;flex:none}.mic.on{background:var(--or);animation:pu 1.2s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.08)}}
 .nwp{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.nwp:first-child{border-top:0}.nwp .nm{flex:1;font-size:15px}.nwp .nm small{display:block;color:var(--mute);font-size:12.5px}
 .nwp .tg button{min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid var(--ink);font-weight:700;font-size:12.5px}.nwp .tg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -1294,29 +1317,52 @@ function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
       if(lc&&words.some(x=>normT(lc.n+' '+(lc.es||'')).includes(x)))continue;
       out.push({k:null,n:clean.charAt(0).toUpperCase()+clean.slice(1),q:'1',p:0,nw:1})}}
   return out}
-function openTxMeal(k,s){txCtx={k,s};txItems=[];lastFocus=lastFocus||document.activeElement;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const MICS='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const STOPI='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
+const hasSR=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&localStorage.getItem('al-nosr')!=='1';
+let txOpen=-1,silT=null;
+function openTxMeal(k,s){txCtx={k,s};txItems=[];txOpen=-1;lastFocus=lastFocus||document.activeElement;const sr=hasSR();
   sheet(`<div class="shh"><span class="lab">${esc(SLN[s])} · ${k===TK?'hoje':esc(dLong(pd(k)))}</span><h3>O que comeste?</h3></div>
-    <div style="display:flex;gap:12px;align-items:flex-start"><button class="mic" data-mic="1" aria-label="Ditar">🎙️</button><textarea class="ta" id="txT" placeholder="Ex.: pão com 3 ovos e hummus" style="flex:1"></textarea></div>
-    <p class="g" style="font-size:13px;margin:8px 0 0" id="txM">Toca no microfone e diz o que comeste, de forma simples: «pão com 3 ovos e hummus». A app sabe quais são os produtos da tua lista.</p><div id="txL"></div>
-    <button class="xrm" data-rpick="${s}" data-k="${k}" style="display:block;margin:18px auto 0">ou escolher uma receita</button>`);
-  let tmo=null;$('txT').addEventListener('input',()=>{clearTimeout(tmo);tmo=setTimeout(()=>{if($('txT').value.trim())txParse(1)},700)})}
-function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR){const t=$('txT');t.focus();$('txM').innerHTML='Neste modo o iPhone não deixa a app usar o microfone. Toca no <b>🎤 do teclado</b> (em baixo, à direita) e fala.';return}
-  if(rec){rec.stop();return}
-  rec=new SR();rec.lang='pt-PT';rec.interimResults=true;rec.continuous=false;const base=$('txT').value.trim();
-  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('txT').value=(base?base+', ':'')+t};
-  rec.onerror=e=>{const t=$('txT');if(e.error==='not-allowed'||e.error==='service-not-allowed'){t.focus();$('txM').innerHTML='Não tenho acesso ao microfone. Toca no <b>🎤 do teclado</b> e fala.'}else $('txM').textContent='Não percebi. Tenta outra vez.'};
-  rec.onend=()=>{rec=null;b&&b.classList.remove('on');if($('txT').value.trim())txParse()};
-  b.classList.add('on');$('txM').textContent='A ouvir…';try{rec.start()}catch(e){rec=null;b.classList.remove('on')}}
-function txParse(live){const t=$('txT').value.trim();if(!t){$('txM').textContent='Diz ou escreve o que comeste.';return}txItems=parseMeal(t);txCtx.txt=t;drawTx(live)}
-function drawTx(live){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)=>a+(+x.p||0),0);
-  el.innerHTML=`<div class="bh">O que percebi · confirma</div><div class="card tl" style="padding:10px 14px"><div class="tlh"><span>Alimento</span><span style="text-align:center">Qtd.</span><span style="text-align:center">Prot. g</span><span></span></div>
-    ${txItems.map((x,i)=>`<div class="row"><div><input data-txn="${i}" value="${esc(x.n)}" aria-label="Alimento">${x.nw?`<div class="nw">${x.k?'Não está na lista de compras':x.est?'Produto novo · proteína estimada':'Produto novo'}${x.lac?' · tem lactose':''}</div>`:''}</div><input class="q" data-txq="${i}" value="${esc(x.q)}" aria-label="Quantidade"><input class="p" data-txp="${i}" inputmode="decimal" value="${String(x.p).replace('.',',')}" aria-label="Proteína"><button class="x" data-txrm="${i}" aria-label="Tirar">×</button></div>`).join('')||'<p class="g" style="font-size:14px">Não reconheci nada. Junta à mão.</p>'}
-    <button class="xrm" data-txadd="1" style="text-decoration:none;color:var(--or);font-weight:600;margin:8px 0 4px">+ Juntar alimento</button></div>
-    <p style="font-size:15px;margin:12px 0 0">Proteína: <b id="txTot">${Math.round(tot)} g</b></p>
-    <p class="g" style="font-size:13px;margin:4px 0 0">Nos produtos novos a proteína é uma estimativa para uma dose normal. Corrige se souberes (vem no rótulo).</p>
-    <div class="bts"><button class="or" data-txsave="1">Guardar</button></div>`;
-  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const n=+(i.dataset.txn??i.dataset.txq??i.dataset.txp);if(i.dataset.txn!=null)txItems[n].n=i.value;else if(i.dataset.txq!=null){const x=txItems[n],c=x.k&&FOOD.C[x.k];x.q=i.value;const v=num(i.value);if(c&&v!=null&&c.pr!=null){x.p=Math.round((c.u==='g'?v*c.pr/100:v*c.pr)*10)/10;const pi=el.querySelector(`[data-txp="${n}"]`);if(pi)pi.value=String(x.p).replace('.',',')}}else txItems[n].p=num(i.value)||0;$('txTot').textContent=Math.round(txItems.reduce((a,x)=>a+(+x.p||0),0))+' g'}));
-  if(!live)el.scrollIntoView({block:'start',behavior:'smooth'})}
+    <div class="dic${sr?'':' typing'}" id="dic">
+      <div class="dq" id="txQ">${sr?'Diz o que comeste, como dirias a um amigo.':''}</div>
+      ${sr?`<button class="micb" data-mic="1" aria-label="Falar">${MIC}</button><div class="ms" id="txM">Toca para falar</div>`:''}
+      <textarea class="ta" id="txT" rows="2" placeholder="Ex.: pão com 3 ovos e hummus"${sr?' hidden':''}></textarea>
+      ${sr?'<button class="lnk" data-txtype="1">Prefiro escrever</button>':`<p class="kbh">Para ditar, toca no ${MICS} do teclado e fala.</p>`}
+    </div>
+    <div id="txL"></div>
+    <button class="lnk" data-rpick="${s}" data-k="${k}" style="display:block;margin:20px auto 0">ou escolher uma receita</button>`);
+  let tmo=null;$('txT').addEventListener('input',()=>{clearTimeout(tmo);tmo=setTimeout(()=>{if($('txT').value.trim())txParse(1)},900)});
+  if(!sr)setTimeout(()=>$('txT').focus(),420)}
+function typeMode(msg){const d=$('dic');if(!d)return;d.classList.add('typing');const t=$('txT');t.hidden=false;if(!t.value&&txCtx&&txCtx.txt)t.value=txCtx.txt;
+  d.querySelector('.micb')?.remove();$('txM')?.remove();const q=$('txQ');if(q)q.textContent='';const l=d.querySelector('[data-txtype]');
+  if(l)l.outerHTML=`<p class="kbh">${msg||`Para ditar, toca no ${MICS} do teclado e fala.`}</p>`;t.focus()}
+function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.querySelector('[data-mic]');if(!SR){typeMode();return}
+  if(rec){try{rec.stop()}catch(e){}return}
+  const before=(txCtx.txt||'').trim();let acc='';
+  rec=new SR();rec.lang='pt-PT';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  const setQ=()=>{const t=(before?before+', ':'')+acc;$('txQ').textContent=t||'A ouvir…';$('txQ').classList.toggle('live',!!t)};
+  rec.onresult=e=>{let a='';for(const r of e.results){const t=r[0].transcript.trim();if(!t)continue;if(a&&t.toLowerCase().startsWith(a.toLowerCase()))a=t;else if(!a.toLowerCase().endsWith(t.toLowerCase()))a=a?a+' '+t:t}acc=a;setQ();
+    clearTimeout(silT);silT=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},2200)};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){try{localStorage.setItem('al-nosr','1')}catch(x){}rec=null;typeMode('A app não tem acesso ao microfone aqui. Toca no '+MICS+' do teclado e fala.')}else if(e.error==='no-speech'){$('txM')&&($('txM').textContent='Não ouvi nada. Toca para tentar outra vez.')}};
+  rec.onend=()=>{clearTimeout(silT);rec=null;const d=$('dic');if(!d)return;d.classList.remove('on');const bb=d.querySelector('.micb');if(bb)bb.innerHTML=MIC;
+    const t=((before?before+', ':'')+acc).trim();if(t){txCtx.txt=t;$('txT').value=t;$('txM').textContent='Toca para juntar mais';const l=d.querySelector('[data-txtype]');if(l)l.textContent='Corrigir o texto';txItems=parseMeal(t);drawTx()}else if($('txM')&&!/Não ouvi/.test($('txM').textContent))$('txM').textContent='Toca para falar'};
+  $('dic').classList.add('on');b.innerHTML=STOPI;$('txM').textContent='A ouvir… toca para parar';setQ();
+  try{rec.start()}catch(e){rec=null;$('dic').classList.remove('on');b.innerHTML=MIC}}
+function txParse(live){const t=$('txT').value.trim();if(!t)return;txItems=parseMeal(t);txCtx.txt=t;drawTx(live)}
+const QU={pan:['fatia','fatias'],fiambre:['fatia','fatias'],queijo:['fatia','fatias'],atunlata:['lata','latas'],ovos:['ovo','ovos'],batido:['batido','batidos'],iog:['iogurte','iogurtes'],maca:['maçã','maçãs'],kiwi:['kiwi','kiwis'],gelprot:['gelatina','gelatinas']};
+const qLab=x=>{const u=QU[x.k];if(u&&/^\d+([.,]\d+)?$/.test(String(x.q).trim())){const n=num(x.q);return x.q+' '+(n===1?u[0]:u[1])}return x.q};
+const fmtP=v=>String(Math.round(v*10)/10).replace('.',',');
+function drawTx(live){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)=>a+(+x.p||0),0),day=dayP(txCtx.k)-((slotOf(txCtx.k,txCtx.s)||{}).p||0);
+  el.innerHTML=`<div class="txt"><div><b id="txTot">${Math.round(tot)} g</b><span>de proteína</span></div><small id="txDay">Hoje ficas com ${Math.round(day+tot)} de ${GOALP} g</small></div>
+    <div class="card tr" style="padding:2px 16px">${txItems.map((x,i)=>`<div class="tri${i===txOpen?' open':''}"><button class="trh" data-txe="${i}"><span class="tn"><b>${esc(x.n||'Alimento')}</b><span>${esc(qLab(x)||'')}${x.nw?` · <em>${x.k?'fora da lista':x.est?'estimado':'novo'}</em>`:''}${x.lac?' · <em>tem lactose</em>':''}</span></span><span class="tp">${fmtP(+x.p||0)} g</span></button>
+      ${i===txOpen?`<div class="tre"><label>Nome<input data-txn="${i}" value="${esc(x.n)}"></label><div class="tr2"><label>Quantidade<input data-txq="${i}" value="${esc(x.q)}"></label><label>Proteína (g)<input data-txp="${i}" inputmode="decimal" value="${fmtP(+x.p||0)}"></label></div><button class="lnk" data-txrm="${i}" style="color:var(--or)">Tirar</button></div>`:''}</div>`).join('')||'<p class="g" style="font-size:14px;padding:12px 0">Não reconheci nada. Junta à mão.</p>'}
+      <button class="lnk" data-txadd="1" style="margin:10px 0 12px;color:var(--ink);font-weight:600">+ Juntar alimento</button></div>
+    ${txItems.some(x=>x.est||!x.k)?'<p class="g" style="font-size:12.5px;margin:8px 2px 0">Nos alimentos fora da lista, a proteína é estimada para uma dose normal. Toca para corrigir.</p>':''}
+    <div class="sfoot"><button class="or" data-txsave="1">Guardar</button></div>`;
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const n=+(i.dataset.txn??i.dataset.txq??i.dataset.txp),x=txItems[n];if(i.dataset.txn!=null)x.n=i.value;else if(i.dataset.txq!=null){const c=x.k&&FOOD.C[x.k];x.q=i.value;const v=num(i.value);if(c&&v!=null&&c.pr!=null){x.p=Math.round((c.u==='g'?v*c.pr/100:v*c.pr)*10)/10;const pi=el.querySelector(`[data-txp="${n}"]`);if(pi)pi.value=fmtP(x.p)}}else x.p=num(i.value)||0;
+    const row=i.closest('.tri');row.querySelector('.tn b').textContent=x.n||'Alimento';row.querySelector('.tp').textContent=fmtP(+x.p||0)+' g';const t2=txItems.reduce((a,z)=>a+(+z.p||0),0);$('txTot').textContent=Math.round(t2)+' g';$('txDay').textContent=`Hoje ficas com ${Math.round(day+t2)} de ${GOALP} g`}));
+  if(!live)setTimeout(()=>el.scrollIntoView({block:'nearest',behavior:'smooth'}),50)}
 function mealName(t){let s=t.trim().replace(/\s+/g,' ');s=s.replace(/^(hoje\s+)?(comi|bebi)\s+/i,'').replace(/\b(também|tambem)\s+/gi,'').replace(/\s+d[oa]\s+(mercadona|carrefour|lidl|bonpreu)\b/gi,'').replace(/\s+/g,' ').trim();if(s.length>52)s=s.slice(0,s.lastIndexOf(' ',50))+'…';return s.charAt(0).toUpperCase()+s.slice(1)}
 function txSave(){const its=txItems.filter(x=>x.n.trim());if(!its.length)return;const k=txCtx.k,p=Math.round(its.reduce((a,x)=>a+(+x.p||0),0));
   F.days[k]={...(F.days[k]||{})};F.days[k][txCtx.s]={n:mealName(txCtx.txt||its.map(x=>x.n).join(', ')),p,tx:1,it:its.map(x=>({n:x.n,q:x.q}))};
@@ -1366,8 +1412,10 @@ document.addEventListener('click',e=>{
   if(d.txmeal){openTxMeal(d.k,d.txmeal);return}
   if(d.mic){toggleMic();return}
   if(d.txparse){txParse();return}
-  if(d.txrm){txItems.splice(+d.txrm,1);drawTx();return}
-  if(d.txadd){txItems.push({n:'',q:'1',p:0,k:null,nw:1});drawTx();return}
+  if(d.txrm){txItems.splice(+d.txrm,1);txOpen=-1;drawTx(1);return}
+  if(d.txe!=null&&d.txe!==''){const n=+d.txe;txOpen=txOpen===n?-1:n;drawTx(1);if(txOpen>=0)setTimeout(()=>document.querySelector(`[data-txq="${n}"]`)?.focus(),50);return}
+  if(d.txtype){typeMode();return}
+  if(d.txadd){txItems.push({n:'',q:'1',p:0,k:null,nw:1});txOpen=txItems.length-1;drawTx(1);setTimeout(()=>document.querySelector(`[data-txn="${txOpen}"]`)?.focus(),50);return}
   if(d.txsave){txSave();return}
   if(d.nwq){window._nwq[d.nwq]=d.v;document.querySelectorAll(`[data-nwq="${d.nwq}"]`).forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.nwdone){nwDone();return}
