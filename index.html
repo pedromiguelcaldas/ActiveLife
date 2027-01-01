@@ -472,6 +472,7 @@ main{padding-top:6px}
 .rf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rf label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .rf input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;font-weight:600;border:0;border-radius:14px;background:var(--card);padding:0 14px;min-height:48px;color:var(--ink)}
+.eff{display:grid;gap:6px}.eff button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px;padding:0 16px;border-radius:14px;background:var(--card);color:var(--ink)}.eff b{font-size:15px}.eff span{font-size:13px;color:var(--mute);text-align:right}.eff button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.eff button[aria-pressed=true] span{color:inherit;opacity:.75}
 .rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
 .rpe button{min-height:44px;padding:0;text-align:center;border-radius:12px;background:var(--card);font-weight:700;font-size:15px;color:var(--ink)}
 .rpe button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -1086,7 +1087,8 @@ const isQual=d=>['Séries','Ritmo forte','Ritmo de prova'].includes(kind(d));
 const runOf=id=>(F.runs||{})[id]||null;
 const pendAdj=id=>{const a=runOf(id);return a&&(a.ajustes||[]).filter(x=>!x.st).length||0};
 const ADJN={pace:'Ritmo',time:'Duração',km:'Distância',title:'Treino',desc:'Descrição'};
-const RPEL=['','1 · Muito fácil','2 · Muito fácil','3 · Fácil, a conversar','4 · Fácil, a conversar','5 · Moderado','6 · Moderado, já custa falar','7 · Duro','8 · Duro','9 · Muito duro','10 · O máximo'];
+const EFF=[[2,'Muito fácil','Podias conversar à vontade'],[4,'Fácil','Falavas com frases inteiras'],[6,'Moderado','Só conseguias frases curtas'],[8,'Duro','Só umas palavras de cada vez'],[10,'No limite','Não conseguias falar']];
+const effN=r=>(EFF.find(e=>e[0]>=r)||EFF[4])[1];
 const secOf=t=>{if(t==null)return null;const p=String(t).trim().replace(/[.,]/g,':').split(':').map(Number);if(p.some(isNaN)||!p.length)return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:null};
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600);return h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):mmss(s)};
@@ -1104,8 +1106,12 @@ function parseStrava(t){t=t.replace(/\r/g,'');const o={};
   const km=t.match(/(\d{1,2}[.,]\d{1,2})\s*km\b(?!\s*\/)/i)||t.match(/(\d{1,2}[.,]\d{1,2})\s*\n?\s*km\b/i);if(km)o.km=num(km[1]);
   const pc=t.match(/(\d{1,2}[:.]\d{2})\s*\/\s*km/i);if(pc)o.pace=secOf(pc[1]);
   const hr=t.match(/(\d{2,3})\s*bpm/i);if(hr)o.hr=+hr[1];
-  const el=t.match(/(?:eleva\S*|elevation|desn\S*|subida|ganho)[^\d]{0,40}(\d{1,4})\s*m\b/i);if(el)o.gain=+el[1];
-  const lines=t.split('\n');let tm=null;
+  const lines=t.split('\n'),MT=/(?<![\d.,:])(\d{1,4})\s*(?:m|rn|rm|nm)(?![a-z\/])/i,EL=/eleva|elev|gain|desn|subida|ganho|climb/i;
+  for(let i=0;i<lines.length&&o.gain==null;i++)if(EL.test(lines[i])){const af=lines[i].slice(lines[i].search(EL));
+    for(const l of [af,lines[i+1]||'',lines[i+2]||'',lines[i-1]||'',lines[i-2]||'']){const m=l.match(MT);if(m){o.gain=+m[1];break}}}
+  if(o.gain==null){const ms=t.split('\n').map(l=>l.match(MT)).filter(Boolean);if(ms.length===1)o.gain=+ms[0][1]}
+  let tm=null;const TT=/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/)/;
+  for(let i=0;i<lines.length&&tm==null;i++){const j=lines[i].search(/moving|movimento/i);if(j>=0)for(const l of [lines[i].slice(j),lines[i+1]||'',lines[i+2]||'']){const m=l.match(TT);if(m){tm=secOf(m[1]);break}}}
   for(let i=0;i<lines.length&&tm==null;i++)if(/tempo|moving|time/i.test(lines[i])&&!/decorrido|elapsed/i.test(lines[i]))for(const l of [lines[i],lines[i+1]||'',lines[i+2]||'']){const m=l.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/)/);if(m){tm=secOf(m[1]);break}}
   if(tm==null){const all=[...t.matchAll(/(?<!às\s|at\s)\b(\d{1,2}:\d{2}(?::\d{2})?)\b(?!\s*\/)/gi)].map(m=>secOf(m[1])).filter(x=>x>300);
     if(all.length)tm=o.km&&o.pace?all.sort((a,b)=>Math.abs(a-o.km*o.pace)-Math.abs(b-o.km*o.pace))[0]:Math.max(...all)}
@@ -1132,7 +1138,7 @@ function openRun(id,edit){const d=DAYS.find(x=>x.id===id);if(!d)return;const a=r
       <div><label for="rG">Subida (m)</label><input id="rG" inputmode="numeric" placeholder="opcional" value="${v.gain??''}"></div>
       <div><label for="rH">FC média</label><input id="rH" inputmode="numeric" placeholder="opcional" value="${v.hr??''}"></div>
       ${isQual(d)?`<div style="grid-column:1/-1"><label for="rF">Ritmo nas partes rápidas</label><input id="rF" inputmode="text" placeholder="alvo ${esc(mmss(tgtOf(d)||0))} · opcional" value="${v.fast?esc(mmss(v.fast)):''}"></div>`:''}</div>
-    <div class="bh">Quão cansativa foi?</div><div class="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-rpe="${n}" aria-pressed="${n===runRpe}">${n}</button>`).join('')}</div><div class="rpel" id="rpeL">${runRpe?RPEL[runRpe]:'1 = muito fácil · 10 = o máximo'}</div>
+    <div class="bh">Quão cansativa foi?</div><p class="g" style="font-size:13.5px;margin:0 0 8px">Pensa em quanto conseguias falar enquanto corrias.</p><div class="eff">${EFF.map(([n,l,h])=>`<button data-rpe="${n}" aria-pressed="${n===runRpe}"><b>${l}</b><span>${h}</span></button>`).join('')}</div>
     <textarea class="ta" id="rTx" placeholder="Algo a registar? Calor, sono, dores… (opcional)" style="margin-top:12px">${esc(v.note||'')}</textarea>
     <div class="bts"><button class="or" data-ranal="${id}" disabled>Ver análise</button><button class="o" data-close="1">Agora não</button></div><p class="g" id="rMsg" style="font-size:14px;margin:10px 0 0" role="status"></p>`);
   $('upF').addEventListener('change',e=>{const f=e.target.files[0];if(f)readShot(f)});
@@ -1144,25 +1150,25 @@ function analyzeRun(id){const d=DAYS.find(x=>x.id===id);
   F.runs={...(F.runs||{}),[id]:res};keep();saveKV('corrida:'+id,res);openRun(id);renderAll()}
 function runRules(d,v){const T=tgtOf(d),pace=v.time/v.km,gpm=v.gain?v.gain/v.km:0,cred=Math.min(30,gpm*.7),adjP=pace-cred,q=isQual(d),race=d.type==='race',easy=!q&&!race;
   const bem=[],at=[],aj=[];let resumo='';
-  const dados=[['Distância',String(Math.round(v.km*100)/100).replace('.',',')+' km'],['Tempo',hms(v.time)],['Ritmo',mmss(pace)+'/km'],v.hr?['FC média',Math.round(v.hr)+' bpm']:null,v.gain?['Subida',Math.round(v.gain)+' m']:null,['Esforço',v.rpe+'/10']].filter(Boolean);
+  const dados=[['Distância',String(Math.round(v.km*100)/100).replace('.',',')+' km'],['Tempo',hms(v.time)],['Ritmo',mmss(pace)+'/km'],v.hr?['FC média',Math.round(v.hr)+' bpm']:null,v.gain?['Subida',Math.round(v.gain)+' m']:null,['Esforço',effN(v.rpe)]].filter(Boolean);
   if(d.km&&v.km>=d.km*.95)bem.push(`Fizeste a distância toda (${kmT(d)}).`);
   else if(d.km&&v.km<d.km*.85)at.push(`Ficaste ${String(Math.round((d.km-v.km)*10)/10).replace('.',',')} km abaixo dos ${kmT(d)} previstos.`);
   if(gpm>=8)bem.push(`Com ${Math.round(v.gain)} m de subida, o teu ritmo equivale a cerca de ${mmss(adjP)}/km em plano.`);
   const diff=T?(gpm>=8?adjP:pace)-T:0,ds=Math.abs(Math.round(diff));
   if(easy&&T){
     if(diff<=-20){if(v.rpe<=4){resumo=`Foste ${ds} s/km mais rápido do que os ${mmss(T)} previstos, e ainda assim foi fácil. Bom sinal de forma.`}
-      else{resumo=`Foste ${ds} s/km mais rápido do que os ${mmss(T)} previstos, com esforço ${v.rpe}/10.`;at.push(`Nas corridas fáceis o esforço deve ficar em 3–4. Abranda para perto de ${mmss(T)}/km, para chegares fresco às séries e à longa.`)}}
+      else{resumo=`Foste ${ds} s/km mais rápido do que os ${mmss(T)} previstos, e o esforço foi ${effN(v.rpe).toLowerCase()}.`;at.push(`Nas corridas fáceis deves conseguir falar com frases inteiras. Abranda para perto de ${mmss(T)}/km, para chegares fresco às séries e à longa.`)}}
     else if(diff<20){if(v.rpe<=5){resumo='Corrida fácil no ponto: ritmo e esforço certos.';bem.push(`Ritmo perto dos ${mmss(T)} previstos.`)}
-      else{resumo=`Ritmo certo, mas o esforço (${v.rpe}/10) foi alto para uma corrida fácil.`;at.push('Pode ser cansaço, calor ou pouco sono. Vê como te sentes na próxima.')}}
-    else{if(v.rpe>=6){resumo=`Saiu ${ds} s/km mais lento do que o previsto e custou (${v.rpe}/10).`;at.push('Pode ser cansaço acumulado. Dorme bem e come o suficiente antes do próximo treino.')}
+      else{resumo=`Ritmo certo, mas foi ${effN(v.rpe).toLowerCase()}, demasiado para uma corrida fácil.`;at.push('Pode ser cansaço, calor ou pouco sono. Vê como te sentes na próxima.')}}
+    else{if(v.rpe>=6){resumo=`Saiu ${ds} s/km mais lento do que o previsto e foi ${effN(v.rpe).toLowerCase()}.`;at.push('Pode ser cansaço acumulado. Dorme bem e come o suficiente antes do próximo treino.')}
       else{resumo=`Mais lento do que o previsto, mas tranquilo. Para uma corrida fácil, está bem.`}}}
   if(q&&T){
     if(v.fast){const dq=v.fast-T,dqs=Math.abs(Math.round(dq));
       if(dq<=-5&&v.rpe<=7){resumo=`Partes rápidas a ${mmss(v.fast)}, ${dqs} s/km abaixo do alvo, com esforço controlado.`;bem.push('Cumpriste o alvo com margem.')}
       else if(dq<=5){resumo=`Partes rápidas a ${mmss(v.fast)}: no alvo de ${mmss(T)}.`;bem.push('Treino de qualidade cumprido.')}
       else{resumo=`Partes rápidas a ${mmss(v.fast)}, ${dqs} s/km acima do alvo de ${mmss(T)}.`;at.push(v.rpe>=8?'Custou bastante e ficaste longe do alvo: o ritmo pode estar ambicioso para esta fase.':'Na próxima, tenta chegar ao alvo nas primeiras repetições sem te queimares.')}}
-    else resumo=`Treino de qualidade feito, com esforço ${v.rpe}/10.`;
-    if(v.rpe>=9)at.push(`Esforço ${v.rpe}/10: muito perto do máximo. As séries devem acabar duras, mas sem rebentar.`);
+    else resumo=`Treino de qualidade feito, com esforço ${effN(v.rpe).toLowerCase()}.`;
+    if(v.rpe>=9)at.push(`Foi no limite. As séries devem acabar duras, mas sem rebentar.`);
     else if(v.rpe<=5)at.push('Esforço baixo para um treino de qualidade. Se te sentires bem, puxa um pouco mais nas partes rápidas.')}
   if(race)resumo=`Meia maratona feita em ${hms(v.time)} (${mmss(pace)}/km). Parabéns!`;
   if(/\bdor|doi|lesã|joelho|tornozelo|canela|gémeo/i.test(v.note||''))at.push('Falaste em dor. Se continuar no próximo treino, troca-o por descanso e não forces.');
@@ -1206,7 +1212,7 @@ function renderRunNudge(){const el=$('hRun');if(!el)return;const lim=add(today,-
 // ---------- ações ----------
 let toastT=null,undoFn=null;
 // ---------- o que há de novo ----------
-const NEWS=[{v:'2027-01-01',d:'1 jan',t:['Depois de cada corrida, a app pergunta a distância, o tempo, a subida e quão cansativa foi. Podes juntar o print do Strava para ela ler os números.','A análise compara com o plano, desconta as subidas e diz o que correu bem e o que ter em atenção.','Quando se justifica, sugere ajustes aos treinos seguintes. Só mudam se aprovares.','Novo: pequeno-almoço nas refeições. Conta para a proteína do dia.']},{v:'2026-12-23',d:'23 dez',t:['Compras: nova secção Casa e higiene (pasta de dentes, detergentes, papel…). Marca «Falta» quando acabar e entra na compra.','A previsão do mês já conta com a casa e higiene, e a app Gastos usa este valor.','Widget da proteína: o painel tem o tamanho de um widget pequeno e mostra «–» nas refeições por registar.','Os widgets passam a atualizar-se sozinhos.']}];
+const NEWS=[{v:'2027-01-01',d:'1 jan',t:['Depois de cada corrida, a app pergunta a distância, o tempo, a subida e quão cansativa foi (de «muito fácil» a «no limite»). Podes juntar o print do Strava para ela ler os números.','A análise compara com o plano, desconta as subidas e diz o que correu bem e o que ter em atenção.','Quando se justifica, sugere ajustes aos treinos seguintes. Só mudam se aprovares.','Novo: pequeno-almoço nas refeições. Conta para a proteína do dia.']},{v:'2026-12-23',d:'23 dez',t:['Compras: nova secção Casa e higiene (pasta de dentes, detergentes, papel…). Marca «Falta» quando acabar e entra na compra.','A previsão do mês já conta com a casa e higiene, e a app Gastos usa este valor.','Widget da proteína: o painel tem o tamanho de um widget pequeno e mostra «–» nas refeições por registar.','Os widgets passam a atualizar-se sozinhos.']}];
 function openNews(){const n=NEWS[0];sheet(`<div class="shh"><span class="lab">${n.d}</span><h3>O que há de novo</h3></div><div class="card" style="padding:6px 16px">${n.t.map(x=>`<p style="margin:10px 0;font-size:15px;line-height:1.45">• ${esc(x)}</p>`).join('')}</div><div class="bts"><button class="or" data-newsok="1" style="flex:1">Entendido</button></div>`);try{localStorage.setItem('al-news',n.v)}catch(e){}}
 setTimeout(()=>{try{if(localStorage.getItem('al-news')!==NEWS[0].v&&$('sheet').hidden&&$('accSheet').hidden)openNews()}catch(e){}},1600);
 function toast(msg,undo){const t=$('toast');$('toastTx').textContent=msg;undoFn=undo;$('toastUndo').hidden=!undo;t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(hideToast,3500)}
@@ -1237,7 +1243,7 @@ document.addEventListener('click',e=>{
   if(d.runa){openRun(d.runa);return}
   if(d.rskip){F.runSkip={...(F.runSkip||{}),[d.rskip]:1};keep();renderHome();return}
   if(d.rshot){$('upF').click();return}
-  if(d.rpe){runRpe=+d.rpe;document.querySelectorAll('[data-rpe]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('rpeL').textContent=RPEL[runRpe];runValid();return}
+  if(d.rpe){runRpe=+d.rpe;document.querySelectorAll('[data-rpe]').forEach(b=>b.setAttribute('aria-pressed',b===t));runValid();return}
   if(d.ranal){analyzeRun(d.ranal);return}
   if(d.redit){const id=d.redit;openRun(id,true);return}
   if(d.adj){decideAdj(d.adj,+d.n,d.v);return}
