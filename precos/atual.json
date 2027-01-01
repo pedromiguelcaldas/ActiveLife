@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-31T06:02:25.545Z",
+ "atualizado": "2027-01-01T06:06:51.495Z",
  "fonte": "tienda.mercadona.es (bcn1)",
  "ok": 39,
  "falhou": [],
@@ -20,8 +20,8 @@
   "salada": 0.85,
   "maca": 0.65,
   "pepino": 0.33,
-  "manga": 1.2,
-  "batdoce": 1.02,
+  "manga": 1.23,
+  "batdoce": 1.05,
   "pat": 0.36,
   "ceb": 1.4,
   "cen": 0.8,
@@ -88,5 +88,5 @@
    "ovos6": 1.8
   }
  },
- "tentativa": "2026-12-31T06:02:25.546Z"
+ "tentativa": "2027-01-01T06:06:51.496Z"
 }
