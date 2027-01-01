@@ -1248,6 +1248,24 @@ const kcalNone=0;
 let txItems=[],txCtx=null,rec=null;
 const normT=t=>t.toLowerCase().normalize('NFC');
 const inShop=k=>{if((F.extra||{})[k])return true;try{return FOOD.nextShop(new Date()).items.some(r=>r.p===k)}catch(e){return true}};
+// alimentos comuns fora da lista: proteína por 100 g (ou por unidade) e dose habitual
+// [padrão, nome, proteína, dose, 'g'|'ml'|'un', tem lactose]
+const GEN=[
+ [/mozz?arell?a/,'Mozzarella',18,60,'g',1],[/burrata/,'Burrata',12,60,'g',1],[/queijo fresco|requeij/,'Queijo fresco',11,60,'g',1],[/parmes|grana/,'Parmesão',33,15,'g',0],[/feta/,'Queijo feta',14,40,'g',1],[/queijo de cabra/,'Queijo de cabra',20,40,'g',1],
+ [/\bleite\b(?! de| sem)/,'Leite',3.3,250,'ml',1],[/leite sem lactose/,'Leite sem lactose',3.3,250,'ml',0],[/bebida de aveia|leite de aveia/,'Bebida de aveia',1,250,'ml',0],[/bebida de soja|leite de soja/,'Bebida de soja',3.3,250,'ml',0],
+ [/skyr/,'Skyr',10,150,'g',1],[/iogurte grego/,'Iogurte grego',6,125,'g',1],[/kefir/,'Kefir',3.5,200,'g',1],[/iogurte/,'Iogurte natural',4,1,'un',1],
+ [/\bbananas?\b/,'Banana',1.3,1,'un',0],[/laranjas?/,'Laranja',1,1,'un',0],[/peras?\b/,'Pera',.5,1,'un',0],[/morangos?/,'Morangos',.7,150,'g',0],[/uvas?\b/,'Uvas',.6,150,'g',0],[/mirtilos?|ar[aá]ndanos?/,'Mirtilos',.7,100,'g',0],[/abacate|aguacate/,'Abacate',2,80,'g',0],[/tomates?/,'Tomate',.9,100,'g',0],
+ [/aveia|flocos/,'Flocos de aveia',13,40,'g',0],[/granola/,'Granola',9,45,'g',0],[/cereais/,'Cereais',8,40,'g',0],[/croissant|cruas?s[aã]/,'Croissant',8,60,'g',1],[/bolachas?|galletas?/,'Bolachas',6,30,'g',0],[/chocolate/,'Chocolate',7,20,'g',0],
+ [/amendoins?|cacahuetes?/,'Amendoins',26,30,'g',0],[/manteiga de amendoim/,'Manteiga de amendoim',25,20,'g',0],[/am[eê]ndoas?/,'Amêndoas',21,30,'g',0],[/nozes/,'Nozes',15,30,'g',0],[/cajus?/,'Cajus',18,30,'g',0],
+ [/presunto|jam[oó]n/,'Presunto',30,40,'g',0],[/chouri[çc]o/,'Chouriço',24,30,'g',0],[/salpic[aã]o|lombo fumado/,'Lombo fumado',25,40,'g',0],[/bacon|bacon/,'Bacon',13,40,'g',0],
+ [/hamb[uú]rguer/,'Hambúrguer de vaca',17,125,'g',0],[/bife|vitela|novilho/,'Bife de vaca',26,150,'g',0],[/porco|lombo|secretos?|entrecosto/,'Carne de porco',22,150,'g',0],[/\bperu\b/,'Peito de peru',24,150,'g',0],[/salsichas?/,'Salsichas',12,100,'g',0],
+ [/pescada|merluza/,'Pescada',17,150,'g',0],[/dourada|robalo|corvina/,'Peixe branco (dourada, robalo)',20,150,'g',0],[/sardinhas?/,'Sardinhas',20,100,'g',0],[/polvo|pulpo/,'Polvo',15,150,'g',0],[/lulas?|calamares/,'Lulas',16,150,'g',0],[/sushi/,'Sushi',6,250,'g',0],
+ [/tofu/,'Tofu',12,125,'g',0],[/lentilhas?/,'Lentilhas cozidas',9,150,'g',0],[/feij[aã]o/,'Feijão cozido',7,150,'g',0],[/edamame/,'Edamame',11,100,'g',0],
+ [/pizza/,'Pizza',11,300,'g',1],[/lasanha/,'Lasanha',8,300,'g',1],[/tortilha|tortilla/,'Tortilha de batata',7,150,'g',0],[/francesinha/,'Francesinha',12,500,'g',1],[/kebab|d[oö]ner/,'Kebab',12,300,'g',0],[/burrito/,'Burrito',8,300,'g',1],
+ [/batatas fritas|patatas fritas/,'Batatas fritas',3,150,'g',0],[/p[aã]o\b|baguete|pan\b/,'Pão',9,60,'g',0],[/whey|prote[ií]na em p[oó]/,'Proteína em pó',75,30,'g',0],[/barr(a|ita) (de )?prote/,'Barra proteica',20,1,'un',0],[/cerveja/,'Cerveja',.5,330,'ml',0],[/vinho/,'Vinho',0,150,'ml',0]];
+const genOf=ch=>{const g=GEN.find(x=>x[0].test(ch));if(!g)return null;const [,n,pr,dose,u,lac]=g,m=ch.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas|ml)?\b/),wn=Object.keys(NUMW).find(w=>new RegExp('\\b'+w+'\\b').test(ch));
+  let q=dose;if(m){const v=num(m[1]);q=u==='un'?v:(m[2]?v:v<=10?v*dose:v)}else if(wn)q=u==='un'?NUMW[wn]:NUMW[wn]*dose;
+  const p=u==='un'?q*pr:q*pr/100;return {k:null,n,q:u==='un'?String(q).replace('.',','):Math.round(q)+' '+u,p:Math.round(p*10)/10,nw:1,lac,est:1}};
 const STOPW=new Set(['de','do','da','com','sem','em','para','tamanho','lata','latas','pacote','unidade','cozido','cozidos','fresco','frescos','lavada','filetes','fatias','sem lactose','líquido','proteico','proteica']);
 let CIDX=null;const cIdx=()=>CIDX||(CIDX=Object.entries(FOOD.C).filter(([k,c])=>!FOOD.C[k].pantry||['mant'].includes(k)).map(([k,c])=>{const ws=normT(c.n.split(' (')[0]).replace(/-/g,' ').split(/[\s/,]+/).filter(w=>w.length>3&&!STOPW.has(w)).slice(0,2);const t=ws.length>1?[ws.join(' '),ws[0]]:ws.slice();if(c.k&&!t.includes(normT(c.k)))t.push(normT(c.k));return [k,t,ws.length]}).filter(x=>x[1].length));
 const shortN=c=>c.n.split(' (')[0].replace(/ sem lactose$/,'');
@@ -1262,6 +1280,7 @@ function parseMeal(text){const t=normT(text).replace(/[.;!?]/g,',');
     else{const hit=(w)=>new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b').test(ch.replace(/-/g,' '));let cm=null,best=0;for(const [k,ws,nw] of cIdx())for(const w of ws){const sc=w.length+(nw===1?.5:0);if(sc>best&&hit(w)){best=sc;cm=[k]}}
       if(cm&&!out.some(o=>o.k===cm[0])){const c=FOOD.C[cm[0]],mm=ch.match(/(\d+(?:[.,]\d+)?)/),wn=Object.keys(NUMW).find(n=>new RegExp('\\b'+n+'\\b').test(ch));let q=c.u==='g'?Math.min(100,c.size||100):['broc','abob','calab','manga','pepino'].includes(cm[0])?.5:1;if(mm)q=num(mm[1]);else if(wn&&c.u!=='g')q=NUMW[wn];
         out.push({k:cm[0],n:shortN(c),q:c.u==='g'?q+' g':String(q).replace('.',','),p:Math.round((c.pr!=null?(c.u==='g'?q*c.pr/100:q*c.pr):0)*10)/10,nw:inShop(cm[0])?0:1});continue}
+      const gn=genOf(ch);if(gn){if(!out.some(o=>o.n===gn.n))out.push(gn);continue}
       const clean=ch.replace(NOISE,' ').replace(/\s+/g,' ').trim();if(clean.length<3)continue;
       const last=out[out.length-1],lc=last&&FOOD.C[last.k];
       const words=clean.split(' ').filter(x=>x.length>3);
@@ -1284,10 +1303,10 @@ function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecog
 function txParse(live){const t=$('txT').value.trim();if(!t){$('txM').textContent='Diz ou escreve o que comeste.';return}txItems=parseMeal(t);txCtx.txt=t;drawTx(live)}
 function drawTx(live){const el=$('txL');if(!el)return;const tot=txItems.reduce((a,x)=>a+(+x.p||0),0);
   el.innerHTML=`<div class="bh">O que percebi · confirma</div><div class="card tl" style="padding:10px 14px"><div class="tlh"><span>Alimento</span><span style="text-align:center">Qtd.</span><span style="text-align:center">Prot. g</span><span></span></div>
-    ${txItems.map((x,i)=>`<div class="row"><div><input data-txn="${i}" value="${esc(x.n)}" aria-label="Alimento">${x.nw?`<div class="nw">${x.k?'Não está na lista de compras':'Produto novo'}</div>`:''}</div><input class="q" data-txq="${i}" value="${esc(x.q)}" aria-label="Quantidade"><input class="p" data-txp="${i}" inputmode="decimal" value="${String(x.p).replace('.',',')}" aria-label="Proteína"><button class="x" data-txrm="${i}" aria-label="Tirar">×</button></div>`).join('')||'<p class="g" style="font-size:14px">Não reconheci nada. Junta à mão.</p>'}
+    ${txItems.map((x,i)=>`<div class="row"><div><input data-txn="${i}" value="${esc(x.n)}" aria-label="Alimento">${x.nw?`<div class="nw">${x.k?'Não está na lista de compras':x.est?'Produto novo · proteína estimada':'Produto novo'}${x.lac?' · tem lactose':''}</div>`:''}</div><input class="q" data-txq="${i}" value="${esc(x.q)}" aria-label="Quantidade"><input class="p" data-txp="${i}" inputmode="decimal" value="${String(x.p).replace('.',',')}" aria-label="Proteína"><button class="x" data-txrm="${i}" aria-label="Tirar">×</button></div>`).join('')||'<p class="g" style="font-size:14px">Não reconheci nada. Junta à mão.</p>'}
     <button class="xrm" data-txadd="1" style="text-decoration:none;color:var(--or);font-weight:600;margin:8px 0 4px">+ Juntar alimento</button></div>
     <p style="font-size:15px;margin:12px 0 0">Proteína: <b id="txTot">${Math.round(tot)} g</b></p>
-    <p class="g" style="font-size:13px;margin:4px 0 0">Nos produtos novos, põe a proteína se souberes (vem no rótulo).</p>
+    <p class="g" style="font-size:13px;margin:4px 0 0">Nos produtos novos a proteína é uma estimativa para uma dose normal. Corrige se souberes (vem no rótulo).</p>
     <div class="bts"><button class="or" data-txsave="1">Guardar</button></div>`;
   el.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const n=+(i.dataset.txn??i.dataset.txq??i.dataset.txp);if(i.dataset.txn!=null)txItems[n].n=i.value;else if(i.dataset.txq!=null){const x=txItems[n],c=x.k&&FOOD.C[x.k];x.q=i.value;const v=num(i.value);if(c&&v!=null&&c.pr!=null){x.p=Math.round((c.u==='g'?v*c.pr/100:v*c.pr)*10)/10;const pi=el.querySelector(`[data-txp="${n}"]`);if(pi)pi.value=String(x.p).replace('.',',')}}else txItems[n].p=num(i.value)||0;$('txTot').textContent=Math.round(txItems.reduce((a,x)=>a+(+x.p||0),0))+' g'}));
   if(!live)el.scrollIntoView({block:'start',behavior:'smooth'})}
